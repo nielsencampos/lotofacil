@@ -42,7 +42,7 @@ camada `bronze` tipada, uma camada `silver` em esquema estrela (dimensões e
 fatos) e uma camada `gold` com cinco tabelas pensadas para quem vai ler os
 dados (um cubo largo por concurso, similaridade entre concursos, frequência
 das dezenas, atraso das dezenas e quinas de dezenas). Veja o
-[ROADMAP.md](ROADMAP.md) para os próximos passos.
+[ROADMAP.pt-BR.md](ROADMAP.pt-BR.md) para os próximos passos.
 
 ## Arquitetura
 
@@ -54,7 +54,7 @@ Caixa API  -->  data/raw/*.json  -->  transient.raw (Postgres)  -->  bronze  -->
 - **Fonte**: `https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil/{contest_number}`
   (sem o número do concurso, devolve o sorteio mais recente; um número que
   ainda não existe devolve um erro HTTP).
-- **`data/raw/`**: um arquivo JSON por concurso (por exemplo `data/raw/1.json`,
+- **`data/raw/`**: um arquivo JSON por concurso (por exemplo, `data/raw/1.json`,
   `data/raw/2.json`, ...), guardado como a fonte da verdade, bruta e
   versionada. A API não tem um endpoint que liste todos os concursos, então o
   atualizador percorre os números a partir do 1 e para assim que a API dá
@@ -65,7 +65,7 @@ Caixa API  -->  data/raw/*.json  -->  transient.raw (Postgres)  -->  bronze  -->
 - **dbt (camada bronze)**: uma tabela por atributo do JSON que tem dado de
   verdade, com tipos e nomes em inglês, mas sem regra de negócio, joins ou
   colunas derivadas:
-  - `draws`: todos os atributos escalares do JSON (datas, valores, flags
+  - `draws`: todos os atributos escalares do JSON (datas, valores, flags,
     etc.). Os campos que não carregam informação (sempre nulos, sempre com o
     mesmo valor ou redundantes com `contest_number`) ficam de fora; os
     motivos estão no cabeçalho de `dbt/models/bronze/draws.sql`.
@@ -84,20 +84,20 @@ Caixa API  -->  data/raw/*.json  -->  transient.raw (Postgres)  -->  bronze  -->
     não precisa de rede; rode de novo mais ou menos uma vez por ano para
     estender o calendário.
 
-  Toda tabela e todo seed da bronze tem chave primária garantida no
+  Toda tabela e todo seed da camada bronze tem chave primária garantida no
   PostgreSQL (um post-hook `alter table` depois de cada build; veja
   `dbt/dbt_project.yml` e o `config(post_hook=...)` de cada modelo). As
   chaves compostas são verificadas por um pequeno teste genérico customizado
   (`unique_combination_of_columns`, em `dbt/macros/`), porque o teste
   `unique` nativo do dbt só cobre uma coluna.
-  A bronze não tem chaves estrangeiras; a silver tem (veja abaixo).
+  A camada bronze não tem chaves estrangeiras; a silver tem (veja abaixo).
   Toda tabela e coluna tem descrição em inglês nos arquivos yml do dbt, e o
   `persist_docs` grava essas descrições no PostgreSQL como `COMMENT ON
   TABLE`/`COMMENT ON COLUMN` de verdade (visíveis com `\d+` no psql).
   `transient.raw` não é gerenciada pelo dbt, então os comentários dela ficam
   direto em `sql/schema.sql`.
 
-- **dbt (camada silver)**: um esquema estrela construído a partir da bronze,
+- **dbt (camada silver)**: um esquema estrela construído a partir da camada bronze,
   limpo e renomeado segundo o glossário abaixo.
 
   ```mermaid
@@ -131,7 +131,7 @@ Caixa API  -->  data/raw/*.json  -->  transient.raw (Postgres)  -->  bronze  -->
   - **CTEs de importação**: todo modelo traz cada tabela que lê numa CTE
     própria no início do `with` (com o nome da origem e só as colunas
     usadas), e faz os joins e agregações em cima dessas CTEs, nunca em cima
-    de um `{{ ref(...) }}` solto dentro de um `from`/`join`. Assim cada
+    de um `{{ ref(...) }}` solto num `from`/`join`. Assim cada
     modelo documenta exatamente de quais colunas depende.
   - **`dim_location`** é compartilhada pelos sorteios (local + cidade +
     estado) e pelas apostas ganhadoras (só cidade + estado, com local
@@ -189,7 +189,7 @@ via [uv](https://docs.astral.sh/uv/) e se conectam ao banco pela porta que
 o Docker publica em `localhost`.
 
 Como `data/raw/` é a fonte da verdade e nada no Postgres é incremental (toda
-tabela e todo seed da bronze é reconstruído do zero a cada execução), dá
+tabela e todo seed da camada bronze é reconstruído do zero a cada execução), dá
 para derrubar o PostgreSQL sempre que ele não estiver em uso
 (`docker compose down -v` apaga tudo, inclusive o volume) e trazê-lo de
 volta com `./rebuild.sh`, sem perder nada.
@@ -205,8 +205,14 @@ docker-compose.yml      Serviço do PostgreSQL
 update.sh               Busca concursos novos para data/raw/ (sem Docker)
 load.sh                 Carrega data/raw/ na transient.raw do PostgreSQL
 rebuild.sh              load.sh + dbt seed/run/test: rebuild completo num passo só
+scripts/                Gerador do dicionário de dados e checagem dos documentos em pt-BR com o LanguageTool
 workspace/              Notebooks Jupyter para exploração (fora do lint)
 docs/assets/            Identidade visual (logo)
+docs/DATA_DICTIONARY.md Todas as tabelas e colunas, gerado a partir dos yml do dbt
+docs/SESSION_PROMPT.md  Prompt para colar no começo de uma sessão com um assistente de IA
+CLAUDE.md               Regras do projeto para assistentes de IA
+.claude/skills/         Skills de revisão para assistentes de IA (ponytail-review, ponytail-audit)
+.pre-commit-config.yaml Checagens que rodam a cada commit e no CI
 .github/workflows/      CI (lint + dbt build/test)
 .actrc                  Fixa a imagem do runner para rodar o CI localmente com act
 .env                    Credenciais e host locais (no .gitignore)
@@ -245,7 +251,7 @@ docs/assets/            Identidade visual (logo)
    ./rebuild.sh
    ```
 
-   Sobe o container `db` (se ainda não estiver rodando), cria o schema e a
+   Sobe o contêiner `db` (se ainda não estiver rodando), cria o schema e a
    tabela `transient.raw`, (re)carrega todos os JSON de `data/raw/` e depois
    roda `dbt seed`, `dbt run` e `dbt test`. Pode rodar de novo quando
    quiser, inclusive logo depois de apagar o PostgreSQL por completo (veja
@@ -304,10 +310,14 @@ a partir da silver, sem nenhuma chave além da natural.
 | gold    | `ball_gap`                  | uma linha por dezena (1-25)                  | `ball_nbr`                            |
 | gold    | `ball_quintets`             | uma linha por combinação possível de 5 dezenas | `(ball_1_nbr .. ball_5_nbr)`        |
 
+Todas as colunas de todas as tabelas estão descritas no
+[dicionário de dados](docs/DATA_DICTIONARY.pt-BR.md), gerado a partir dos yml
+do dbt.
+
 `cube_contest` traz a data e o local do sorteio, as dezenas sorteadas em dois
 arrays de inteiros (`balls_draw_order`, na ordem em que saíram, e
 `balls_sorted`, em ordem numérica), os ganhadores e o prêmio de cada faixa
-(`tier_15_*` ... `tier_11_*`), os municípios ganhadores da faixa de 15
+(de `tier_15_*` a `tier_11_*`), os municípios ganhadores da faixa de 15
 acertos (`tier_15_winning_locations`, um array JSON; a fonte não diz a
 faixa, mas a lista só existe nos concursos com ganhador de 15 acertos, e as
 faixas de 11 a 14 não têm dado de local) e as medidas de dinheiro. Como a
@@ -336,7 +346,7 @@ já que um sorteio escolhe 15 das 25 dezenas), e os últimos 2, 3, 5, 10, 15 e
 25 concursos tomados juntos (`last_2_contests_pct` são os 2 últimos
 concursos somados, não só o penúltimo; o mesmo vale até
 `last_25_contests_pct`). Além disso, o último 1, 2, 3, 5 e 10 anos de
-calendário contados a partir do sorteio mais recente (`last_1_year_pct` ...
+calendário contados a partir do sorteio mais recente (de `last_1_year_pct` a
 `last_10_years_pct`) e o histórico completo (`total_pct`). Os 25 percentuais
 de cada janela sempre somam 100.
 
@@ -351,7 +361,7 @@ terminar.
 
 `ball_quintets` tem uma linha para cada combinação possível de 5 das 25
 dezenas (C(25,5) = 53.130), com `together_qtty`/`together_pct`: quantos
-concursos (e que parcela deles) sortearam as 5 juntas. São 5, e não 2,
+concursos sortearam as 5 juntas e qual parcela do total eles representam. São 5, e não 2,
 porque dois sorteios de 15 entre 25 sempre têm pelo menos 15 + 15 - 25 = 5
 dezenas em comum (um piso matemático, não coincidência). Isso torna os
 ~5,65% de chance por concurso de uma quina específica uma unidade mais
@@ -385,11 +395,40 @@ Duas armadilhas ao explorar o banco a partir de um notebook:
 ## Lint
 
 ```bash
-uv run ruff check src/
+uv run pre-commit install           # uma vez: roda as checagens a cada commit
+uv run pre-commit run --all-files   # roda em todo o repositório
 ```
 
-O Ruff exige linhas de até 100 caracteres. `data/` (JSON brutos) e
-`workspace/` (notebooks) ficam de fora.
+Os hooks usam as versões fixadas no `uv.lock`, então o Dependabot as mantém
+atualizadas:
+
+- **codespell** confere a ortografia em inglês no código, nos comentários e
+  na documentação. Os arquivos em português (`*.pt-BR.*`) ficam de fora,
+  porque o dicionário dele só tem inglês.
+- **Ruff** faz o lint e a formatação do Python, com linhas de até 100
+  caracteres. `data/` (JSON brutos) e `workspace/` (notebooks) ficam de fora.
+- **sqlfluff** faz o lint dos modelos e testes do dbt (dialeto PostgreSQL,
+  templater jinja com as funções nativas do dbt, então não precisa de banco):
+  palavras-chave em minúsculas, `as` explícito nos aliases, 100 colunas.
+  `uv run sqlfluff fix <arquivo>` corrige a maioria dos casos. Os laços Jinja que
+  ele não consegue formatar ficam cercados por `-- noqa: disable=...`;
+  `dbt/macros/` não passa pelo lint.
+
+Os documentos em português passam por uma checagem de gramática e ortografia
+com o [LanguageTool](https://languagetool.org), já que o codespell só
+conhece inglês. Ele precisa de Java 17 ou mais recente, então roda no CI e
+sob demanda, não a cada commit:
+
+```bash
+scripts/languagetool.sh --background   # baixa o LanguageTool 6.6 em .cache/ uma vez e sobe o servidor
+uv run python scripts/check_text.py    # confere todos os *.pt-BR.md
+```
+
+O `scripts/text_check.toml` lista o que o LanguageTool erra aqui (nomes de
+ferramentas, jargão de desenvolvimento como `commit` e `join`), cada item
+com o motivo. Só entram ali falsos positivos, nunca um erro de verdade. Se a
+porta 8081 estiver ocupada, defina `LANGUAGETOOL_PORT` para o servidor e
+`LANGUAGETOOL_URL` para a checagem.
 
 ## CI
 
@@ -397,8 +436,10 @@ O `.github/workflows/ci.yml` roda em todo pull request e em todo push na
 `main`. Os dois jobs instalam com `uv sync --locked`, então uma mudança no
 `pyproject.toml` sem o `uv.lock` correspondente falha logo de cara.
 
-- **lint**: `uv run ruff check src/`.
-- **dbt**: sobe um service container `postgres:18-alpine` e roda
+- **`lint`**: `uv run pre-commit run --all-files` (codespell, Ruff, sqlfluff).
+- **`text`**: sobe o LanguageTool (guardado em cache entre as execuções) e
+  confere os documentos em português com o `scripts/check_text.py`.
+- **`dbt`**: sobe um contêiner de serviço `postgres:18-alpine` e roda
   `lotofacil init-db` + `lotofacil load` (carregando os JSON já commitados em
   `data/raw/`, sem chamar a API da Caixa), seguidos de `dbt seed`,
   `dbt run` e `dbt test`.
@@ -420,7 +461,7 @@ maioria das GitHub Actions (como a `actions/checkout`) é escrita em JS; isso
 é esperado, não sinal de configuração errada.
 
 O Postgres do job `dbt` usa a porta 5432 do host, a mesma do nosso
-container `db`. Pare o container antes (`docker compose stop db`), ou o
+contêiner `db`. Pare o contêiner antes (`docker compose stop db`), ou o
 `act` falha com "port is already allocated". Depois, suba de novo com
 `docker compose up -d db`.
 
@@ -447,9 +488,10 @@ sem abrir de verdade.
 
 ## Como contribuir
 
-Issues e pull requests são bem-vindos. Veja o [CONTRIBUTING.md](CONTRIBUTING.md)
-para o fluxo de trabalho, o [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) para o
-comportamento esperado e o [SECURITY.md](SECURITY.md) para relatar uma
+Issues e pull requests são bem-vindos. Veja o
+[CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md) para o fluxo de trabalho, o
+[CODE_OF_CONDUCT.pt-BR.md](CODE_OF_CONDUCT.pt-BR.md) para o comportamento
+esperado e o [SECURITY.pt-BR.md](SECURITY.pt-BR.md) para relatar uma
 vulnerabilidade de forma privada.
 
 ## Apoie

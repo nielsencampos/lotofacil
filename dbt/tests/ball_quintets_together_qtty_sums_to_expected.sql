@@ -6,5 +6,5 @@
 select
     sum(bq.together_qtty) as actual_total,
     (select count(*) from {{ ref('dim_contest') }}) * 3003 as expected_total
-from {{ ref('ball_quintets') }} bq
+from {{ ref('ball_quintets') }} as bq
 having sum(bq.together_qtty) <> (select count(*) from {{ ref('dim_contest') }}) * 3003

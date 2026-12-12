@@ -1,0 +1,7 @@
+# Macro files define Jinja, not runnable SQL: sqlfluff only sees them rendered
+# empty or half-built, and its fixes break their layout.
+dbt/macros/
+# dbt build output and installed packages.
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/

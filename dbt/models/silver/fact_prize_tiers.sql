@@ -47,6 +47,6 @@ select
     dpt.dim_prize_tier_id,
     pt.winner_count as winner_qtty,
     pt.prize_amount as prize_amt
-from prize_tiers pt
-inner join dim_contest c on c.contest_nbr = pt.contest_number
-inner join dim_prize_tier dpt on dpt.prize_tier_nbr = pt.prize_tier_number
+from prize_tiers as pt
+inner join dim_contest as c on pt.contest_number = c.contest_nbr
+inner join dim_prize_tier as dpt on pt.prize_tier_number = dpt.prize_tier_nbr

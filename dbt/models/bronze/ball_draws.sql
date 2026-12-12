@@ -11,4 +11,4 @@ select
     ball_draw.value::integer as ball_number
 from {{ source('transient', 'raw') }},
     lateral jsonb_array_elements_text(payload -> 'dezenasSorteadasOrdemSorteio')
-        with ordinality as ball_draw(value, ordinality)
+    with ordinality as ball_draw (value, ordinality)

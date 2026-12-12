@@ -24,3 +24,6 @@ dbt/.user.yml
 .vscode/
 .idea/
 .DS_Store
+
+# Development tools downloaded by scripts/ (LanguageTool)
+.cache/

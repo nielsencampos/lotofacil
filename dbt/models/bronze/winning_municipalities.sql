@@ -18,4 +18,4 @@ select
     (winner.value ->> 'ganhadores')::integer as winner_count
 from {{ source('transient', 'raw') }},
     lateral jsonb_array_elements(payload -> 'listaMunicipioUFGanhadores')
-        with ordinality as winner(value, ordinality)
+    with ordinality as winner (value, ordinality)

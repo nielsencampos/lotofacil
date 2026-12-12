@@ -14,19 +14,39 @@ models:
       draw_dim_date_id / next_draw_dim_date_id to dim_date (two roles of the
       same date dimension). Constraints are enforced in PostgreSQL via a
       post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Uma linha por concurso, só com atributos descritivos. Chave primária: dim_contest_id
+          (igual a contest_nbr, por enquanto); contest_nbr continua como chave natural única. Chaves
+          estrangeiras: dim_location_id para dim_location, e draw_dim_date_id e
+          next_draw_dim_date_id para dim_date (dois papéis da mesma dimensão de datas). As
+          restrições são garantidas no PostgreSQL por um post-hook.
     columns:
       - name: dim_contest_id
         description: Contest dimension identifier (equals contest_nbr). Primary key.
+        config:
+          meta:
+            description_pt_br: >
+              Identificador da dimensão de concursos (igual a contest_nbr). Chave primária.
         tests:
           - unique
           - not_null
       - name: contest_nbr
         description: Lotofacil contest number (unique natural key).
+        config:
+          meta:
+            description_pt_br: >
+              Número do concurso da Lotofácil (chave natural única).
         tests:
           - unique
           - not_null
       - name: draw_dim_date_id
         description: Day this contest was drawn. Foreign key to dim_date.
+        config:
+          meta:
+            description_pt_br: >
+              Dia em que o concurso foi sorteado. Chave estrangeira para dim_date.
         tests:
           - not_null
           - relationships:
@@ -36,6 +56,10 @@ models:
       - name: next_draw_dim_date_id
         description: >
           Day of the next scheduled contest. Foreign key to dim_date.
+        config:
+          meta:
+            description_pt_br: >
+              Dia previsto para o próximo concurso. Chave estrangeira para dim_date.
         tests:
           - not_null
           - relationships:
@@ -47,6 +71,11 @@ models:
           Where the draw took place (venue, city and state, replacing
           bronze's draw_location + draw_city_state). Foreign key to
           dim_location.
+        config:
+          meta:
+            description_pt_br: >
+              Onde o sorteio aconteceu (local, cidade e UF, no lugar de draw_location e
+              draw_city_state da camada bronze). Chave estrangeira para dim_location.
         tests:
           - not_null
           - relationships:
@@ -55,10 +84,18 @@ models:
                 field: dim_location_id
       - name: is_accumulated_flg
         description: Whether the main prize tier (15 hits) rolled over with no winner.
+        config:
+          meta:
+            description_pt_br: >
+              Se a faixa principal (15 acertos) acumulou por falta de ganhador.
         tests:
           - not_null
       - name: show_city_detail_flg
         description: Whether the API exposes a per-city winner breakdown for this contest.
+        config:
+          meta:
+            description_pt_br: >
+              Se a API traz os ganhadores detalhados por cidade neste concurso.
       - name: independence_day_flg
         description: >
           Whether this was a Lotofacil da Independencia draw. True when the
@@ -66,39 +103,81 @@ models:
           draws) or, from 2013 on, when it is a September contest whose
           special accumulated amount is 0 (all 14 draws; the API misses
           2013-2016 and 2019). See dim_contest.sql.
+        config:
+          meta:
+            description_pt_br: >
+              Se foi um sorteio da Lotofácil da Independência. Verdadeiro quando a API marca o
+              concurso (special_contest_indicator = 2, só 9 dos 14 sorteios) ou, a partir de 2013,
+              quando é um concurso de setembro com valor acumulado especial igual a 0 (os 14
+              sorteios; a API deixa de marcar 2013 a 2016 e 2019). Veja dim_contest.sql.
         tests:
           - not_null
       - name: remarks_desc
         description: >
           Free-text remarks about the contest, normalized to
           upper/trim/unaccent; usually blank.
+        config:
+          meta:
+            description_pt_br: >
+              Observações em texto livre sobre o concurso, normalizadas (maiúsculas, sem espaços nas
+              pontas e sem acentos); quase sempre vazias.
       - name: previous_contest_nbr
         description: Contest number immediately before this one.
+        config:
+          meta:
+            description_pt_br: >
+              Número do concurso imediatamente anterior.
       - name: final_contest_nbr
         description: >
           Last contest number in the current progressive "0-5" accumulation
           cycle (bronze final_contest_number_0_5).
+        config:
+          meta:
+            description_pt_br: >
+              Último concurso do ciclo de acumulação progressiva "0-5" atual
+              (final_contest_number_0_5 na camada bronze).
       - name: next_contest_nbr
         description: Contest number immediately after this one.
+        config:
+          meta:
+            description_pt_br: >
+              Número do concurso imediatamente seguinte.
 
   - name: dim_ball
     description: >
       One row per ball number (1-25). Primary key: dim_ball_id (equals
       ball_nbr); ball_nbr stays as the unique natural key. Enforced in
       PostgreSQL via a post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Uma linha por dezena (1 a 25). Chave primária: dim_ball_id (igual a ball_nbr); ball_nbr
+          continua como chave natural única. Garantida no PostgreSQL por um post-hook.
     columns:
       - name: dim_ball_id
         description: Ball dimension identifier (equals ball_nbr). Primary key.
+        config:
+          meta:
+            description_pt_br: >
+              Identificador da dimensão de dezenas (igual a ball_nbr). Chave primária.
         tests:
           - unique
           - not_null
       - name: ball_nbr
         description: Number printed on the ball, 1-25 (unique natural key).
+        config:
+          meta:
+            description_pt_br: >
+              Número da dezena, de 1 a 25 (chave natural única).
         tests:
           - unique
           - not_null
       - name: ball_nm
         description: Portuguese name of the ball, e.g. "BOLA UM".
+        config:
+          meta:
+            description_pt_br: >
+              Nome da dezena em português, por exemplo, "BOLA UM".
         tests:
           - not_null
 
@@ -107,21 +186,40 @@ models:
       One row per draw position (1-15). Primary key: dim_draw_position_id
       (equals draw_position_nbr); draw_position_nbr stays as the unique
       natural key. Enforced in PostgreSQL via a post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Uma linha por posição de sorteio (1 a 15). Chave primária: dim_draw_position_id (igual a
+          draw_position_nbr); draw_position_nbr continua como chave natural única. Garantida no
+          PostgreSQL por um post-hook.
     columns:
       - name: dim_draw_position_id
         description: >
           Draw position dimension identifier (equals draw_position_nbr).
           Primary key.
+        config:
+          meta:
+            description_pt_br: >
+              Identificador da dimensão de posições de sorteio (igual a draw_position_nbr). Chave
+              primária.
         tests:
           - unique
           - not_null
       - name: draw_position_nbr
         description: Position in the draw order, 1-15 (unique natural key).
+        config:
+          meta:
+            description_pt_br: >
+              Posição na ordem do sorteio, de 1 a 15 (chave natural única).
         tests:
           - unique
           - not_null
       - name: draw_position_nm
         description: Portuguese name of the position, e.g. "PRIMEIRA BOLA".
+        config:
+          meta:
+            description_pt_br: >
+              Nome da posição em português, por exemplo, "PRIMEIRA BOLA".
         tests:
           - not_null
 
@@ -130,11 +228,22 @@ models:
       One row per prize tier (5 total). Primary key: dim_prize_tier_id
       (equals prize_tier_nbr); prize_tier_nbr stays as the unique natural
       key. Enforced in PostgreSQL via a post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Uma linha por faixa de premiação (5 no total). Chave primária: dim_prize_tier_id (igual a
+          prize_tier_nbr); prize_tier_nbr continua como chave natural única. Garantida no PostgreSQL
+          por um post-hook.
     columns:
       - name: dim_prize_tier_id
         description: >
           Prize tier dimension identifier (equals prize_tier_nbr). Primary
           key.
+        config:
+          meta:
+            description_pt_br: >
+              Identificador da dimensão de faixas de premiação (igual a prize_tier_nbr). Chave
+              primária.
         tests:
           - unique
           - not_null
@@ -142,6 +251,11 @@ models:
         description: >
           Number of hits that wins this tier, 15 (the top prize) through 11
           (unique natural key).
+        config:
+          meta:
+            description_pt_br: >
+              Quantidade de acertos que ganha esta faixa, de 15 (o prêmio principal) a 11 (chave
+              natural única).
         tests:
           - unique
           - not_null
@@ -150,6 +264,10 @@ models:
                 values: [11, 12, 13, 14, 15]
       - name: prize_tier_desc
         description: Human-readable description of the tier, e.g. "15 ACERTOS".
+        config:
+          meta:
+            description_pt_br: >
+              Descrição legível da faixa, por exemplo, "15 ACERTOS".
         tests:
           - not_null
 
@@ -164,6 +282,17 @@ models:
       dim_location_id, a deterministic numeric md5 of the natural key (see
       dbt/macros/numeric_md5.sql); the natural key is enforced as unique.
       Enforced in PostgreSQL via a post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Uma linha por combinação distinta de local, cidade e UF vista nas apostas ganhadoras
+          (bronze.winning_municipalities) ou nos sorteios (bronze.draws): uma só dimensão geográfica
+          para os dois. Apostas ganhadoras não têm local, então o location_nm delas é "---NAO SE
+          APLICA---". Os valores são normalizados (maiúsculas, sem espaços nas pontas e sem acentos;
+          veja dbt/macros/normalize_texts.sql). Não é uma lista completa das cidades do Brasil.
+          Chave primária: dim_location_id, um md5 numérico determinístico da chave natural (veja
+          dbt/macros/numeric_md5.sql); a chave natural é garantida como única. Garantida no
+          PostgreSQL por um post-hook.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -174,6 +303,11 @@ models:
           Location dimension identifier: deterministic numeric md5 of
           (location_nm, city_nm, state_cd), see dbt/macros/numeric_md5.sql.
           Primary key.
+        config:
+          meta:
+            description_pt_br: >
+              Identificador da dimensão de locais: md5 numérico determinístico de (location_nm,
+              city_nm, state_cd); veja dbt/macros/numeric_md5.sql. Chave primária.
         tests:
           - unique
           - not_null
@@ -184,7 +318,17 @@ models:
           (see the alias map in normalize_location_nm,
           dbt/macros/normalize_texts.sql). "---NAO INFORMADO---" when the draw's
           venue is blank in the source, and "---NAO SE APLICA---" for winning
-          tickets, which have no venue. Only the 7 values below are expected.
+          tickets, which have no venue. Only 7 values are expected, listed in
+          its accepted_values test.
+        config:
+          meta:
+            description_pt_br: >
+              Local onde o sorteio aconteceu. Normalizado (maiúsculas, sem espaços nas pontas e sem
+              acentos), com erros de digitação e variações de ordem das palavras conhecidos mapeados
+              para um nome canônico (veja o mapa de apelidos em normalize_location_nm,
+              dbt/macros/normalize_texts.sql). Vale "---NAO INFORMADO---" quando o local do sorteio
+              vem vazio na fonte e "---NAO SE APLICA---" para apostas ganhadoras, que não têm local.
+              Só se esperam 7 valores, listados no teste accepted_values desta coluna.
         tests:
           - not_null
           - accepted_values:
@@ -201,6 +345,11 @@ models:
         description: >
           City name, normalized to upper/trim/unaccent. Blank in the source
           data is filled in as "---NAO INFORMADO---".
+        config:
+          meta:
+            description_pt_br: >
+              Nome da cidade, normalizado (maiúsculas, sem espaços nas pontas e sem acentos). Quando
+              vem vazio na fonte, é preenchido com "---NAO INFORMADO---".
         tests:
           - not_null
       - name: state_cd
@@ -208,6 +357,12 @@ models:
           Brazilian state (UF), normalized to upper/trim. Online/app ticket
           sales are canonicalized to "XX", and the truncated codes "C"/"G"
           are fixed to "CE"/"GO" (see dbt/macros/normalize_texts.sql).
+        config:
+          meta:
+            description_pt_br: >
+              UF, normalizada (maiúsculas e sem espaços nas pontas). As vendas pela internet e pelo
+              aplicativo viram "XX", e as siglas truncadas "C" e "G" são corrigidas para "CE" e "GO"
+              (veja dbt/macros/normalize_texts.sql).
         tests:
           - not_null
 
@@ -217,131 +372,295 @@ models:
       latest next_draw_date (the next scheduled draw).
       Other tables carry dim_date_id instead of a raw date. Names are
       Portuguese, upper case and unaccented; weeks are ISO weeks (Monday
-      first). Holidays come from the holidays seed (national holidays only).
+      first). Holidays come from the `holidays` seed (national holidays only).
       Primary key: dim_date_id (the smart key yyyymmdd); date_dt stays as the
       unique natural key. Enforced in PostgreSQL via a post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Uma linha por dia do calendário, da data do primeiro concurso até o next_draw_date mais
+          recente (o próximo sorteio previsto). As outras tabelas guardam dim_date_id no lugar de
+          uma data solta. Os nomes estão em português, em maiúsculas e sem acentos; as semanas são
+          semanas ISO (começam na segunda-feira). Os feriados vêm do seed `holidays` (só feriados
+          nacionais). Chave primária: dim_date_id (a chave inteligente aaaammdd); date_dt continua
+          como chave natural única. Garantida no PostgreSQL por um post-hook.
     columns:
       - name: dim_date_id
         description: Date dimension identifier, the number yyyymmdd (e.g. 20260921). Primary key.
+        config:
+          meta:
+            description_pt_br: >
+              Identificador da dimensão de datas, o número aaaammdd (por exemplo, 20260921). Chave
+              primária.
         tests:
           - unique
           - not_null
       - name: date_dt
         description: The calendar date (unique natural key).
+        config:
+          meta:
+            description_pt_br: >
+              A data do calendário (chave natural única).
         tests:
           - unique
           - not_null
       - name: date_desc
         description: Date as DD/MM/YYYY.
+        config:
+          meta:
+            description_pt_br: >
+              Data no formato DD/MM/AAAA.
       - name: date_long_desc
         description: Long date, e.g. "SEGUNDA-FEIRA, 21 DE SETEMBRO DE 2026".
+        config:
+          meta:
+            description_pt_br: >
+              Data por extenso, por exemplo, "SEGUNDA-FEIRA, 21 DE SETEMBRO DE 2026".
       - name: year_nbr
         description: Calendar year.
+        config:
+          meta:
+            description_pt_br: >
+              Ano do calendário.
         tests:
           - not_null
       - name: leap_year_flg
         description: Whether the year is a leap year.
+        config:
+          meta:
+            description_pt_br: >
+              Se o ano é bissexto.
       - name: semester_nbr
         description: Semester of the year, 1-2.
+        config:
+          meta:
+            description_pt_br: >
+              Semestre do ano, de 1 a 2.
         tests:
           - accepted_values:
               arguments:
                 values: [1, 2]
       - name: semester_nm
         description: Semester name, e.g. "1O SEMESTRE".
+        config:
+          meta:
+            description_pt_br: >
+              Nome do semestre, por exemplo, "1O SEMESTRE".
       - name: year_semester_nbr
         description: Year and semester as a number, e.g. 20262.
+        config:
+          meta:
+            description_pt_br: >
+              Ano e semestre como número, por exemplo, 20262.
       - name: quarter_nbr
         description: Quarter of the year (trimestre), 1-4.
+        config:
+          meta:
+            description_pt_br: >
+              Trimestre do ano, de 1 a 4.
         tests:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4]
       - name: quarter_nm
         description: Quarter name, e.g. "3O TRIMESTRE".
+        config:
+          meta:
+            description_pt_br: >
+              Nome do trimestre, por exemplo, "3O TRIMESTRE".
       - name: year_quarter_nbr
         description: Year and quarter as a number, e.g. 20263.
+        config:
+          meta:
+            description_pt_br: >
+              Ano e trimestre como número, por exemplo, 20263.
       - name: bimester_nbr
         description: Bimester of the year (bimestre), 1-6.
+        config:
+          meta:
+            description_pt_br: >
+              Bimestre do ano, de 1 a 6.
         tests:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4, 5, 6]
       - name: bimester_nm
         description: Bimester name, e.g. "5O BIMESTRE".
+        config:
+          meta:
+            description_pt_br: >
+              Nome do bimestre, por exemplo, "5O BIMESTRE".
       - name: year_bimester_nbr
         description: Year and bimester as a number, e.g. 202605.
+        config:
+          meta:
+            description_pt_br: >
+              Ano e bimestre como número, por exemplo, 202605.
       - name: month_nbr
         description: Month of the year, 1-12.
+        config:
+          meta:
+            description_pt_br: >
+              Mês do ano, de 1 a 12.
         tests:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
       - name: month_nm
         description: Month name in Portuguese, e.g. "SETEMBRO", "MARCO".
+        config:
+          meta:
+            description_pt_br: >
+              Nome do mês em português, por exemplo, "SETEMBRO", "MARCO".
         tests:
           - accepted_values:
               arguments:
                 values: [JANEIRO, FEVEREIRO, MARCO, ABRIL, MAIO, JUNHO, JULHO, AGOSTO, SETEMBRO, OUTUBRO, NOVEMBRO, DEZEMBRO]
       - name: month_abbr_nm
         description: Three-letter month abbreviation, e.g. "SET".
+        config:
+          meta:
+            description_pt_br: >
+              Abreviação do mês com três letras, por exemplo, "SET".
       - name: year_month_nbr
         description: Year and month as a number, e.g. 202609.
+        config:
+          meta:
+            description_pt_br: >
+              Ano e mês como número, por exemplo, 202609.
       - name: year_month_desc
         description: Year and month as text, e.g. "SET/2026".
+        config:
+          meta:
+            description_pt_br: >
+              Ano e mês como texto, por exemplo, "SET/2026".
       - name: days_in_month_qtty
         description: Number of days in the month, 28-31.
+        config:
+          meta:
+            description_pt_br: >
+              Quantidade de dias do mês, de 28 a 31.
       - name: month_start_dt
         description: First day of the month.
+        config:
+          meta:
+            description_pt_br: >
+              Primeiro dia do mês.
       - name: month_end_dt
         description: Last day of the month.
+        config:
+          meta:
+            description_pt_br: >
+              Último dia do mês.
       - name: month_start_flg
         description: Whether this is the first day of the month.
+        config:
+          meta:
+            description_pt_br: >
+              Se é o primeiro dia do mês.
       - name: month_end_flg
         description: Whether this is the last day of the month.
+        config:
+          meta:
+            description_pt_br: >
+              Se é o último dia do mês.
       - name: iso_year_nbr
         description: >
           ISO year of the week — differs from year_nbr for a few days around
           New Year.
+        config:
+          meta:
+            description_pt_br: >
+              Ano ISO da semana; difere de year_nbr em alguns dias perto da virada do ano.
       - name: iso_week_nbr
         description: ISO week number, 1-53.
+        config:
+          meta:
+            description_pt_br: >
+              Número da semana ISO, de 1 a 53.
       - name: year_week_nbr
         description: ISO year and week as a number, e.g. 202639.
+        config:
+          meta:
+            description_pt_br: >
+              Ano ISO e semana como número, por exemplo, 202639.
       - name: week_start_dt
         description: Monday of this date's ISO week.
+        config:
+          meta:
+            description_pt_br: >
+              Segunda-feira da semana ISO desta data.
       - name: week_end_dt
         description: Sunday of this date's ISO week.
+        config:
+          meta:
+            description_pt_br: >
+              Domingo da semana ISO desta data.
       - name: day_nbr
         description: Day of the month, 1-31.
+        config:
+          meta:
+            description_pt_br: >
+              Dia do mês, de 1 a 31.
       - name: day_of_year_nbr
         description: Day of the year, 1-366.
+        config:
+          meta:
+            description_pt_br: >
+              Dia do ano, de 1 a 366.
       - name: day_of_week_nbr
         description: ISO day of the week, 1 (Monday) to 7 (Sunday).
+        config:
+          meta:
+            description_pt_br: >
+              Dia da semana ISO, de 1 (segunda-feira) a 7 (domingo).
         tests:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4, 5, 6, 7]
       - name: day_of_week_nm
         description: Day of the week in Portuguese, e.g. "SEGUNDA-FEIRA", "SABADO".
+        config:
+          meta:
+            description_pt_br: >
+              Dia da semana em português, por exemplo, "SEGUNDA-FEIRA", "SABADO".
         tests:
           - accepted_values:
               arguments:
                 values: [SEGUNDA-FEIRA, TERCA-FEIRA, QUARTA-FEIRA, QUINTA-FEIRA, SEXTA-FEIRA, SABADO, DOMINGO]
       - name: day_of_week_abbr_nm
         description: Three-letter day-of-week abbreviation, e.g. "SEG".
+        config:
+          meta:
+            description_pt_br: >
+              Abreviação do dia da semana com três letras, por exemplo, "SEG".
       - name: weekend_flg
         description: Whether this is a Saturday or Sunday.
+        config:
+          meta:
+            description_pt_br: >
+              Se é sábado ou domingo.
       - name: holiday_flg
         description: >
-          Whether this is a Brazilian national holiday, per the holidays seed
+          Whether this is a Brazilian national holiday, per the `holidays` seed
           (which also counts Carnaval, Sexta-feira Santa, Pascoa and Corpus
           Christi).
+        config:
+          meta:
+            description_pt_br: >
+              Se é feriado nacional, segundo o seed `holidays` (que também conta Carnaval,
+              Sexta-feira Santa, Páscoa e Corpus Christi).
         tests:
           - not_null
       - name: holiday_nm
         description: >
           Holiday name, e.g. "DIA DO TRABALHO", or ---NAO SE APLICA--- when the
           day is not a holiday.
+        config:
+          meta:
+            description_pt_br: >
+              Nome do feriado, por exemplo, "DIA DO TRABALHO", ou ---NAO SE APLICA--- quando o dia
+              não é feriado.
         tests:
           - not_null
 
@@ -352,14 +671,28 @@ models:
       Primary key: fact_contest_summary_id (deterministic numeric md5 of the
       grain); the grain, dim_contest_id, is unique and a foreign key to
       dim_contest. Enforced in PostgreSQL via a post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Uma linha por concurso, com as medidas numéricas separadas da dim_contest. Chave primária:
+          fact_contest_summary_id (md5 numérico determinístico do grão); o grão, dim_contest_id, é
+          único e é chave estrangeira para dim_contest. Garantida no PostgreSQL por um post-hook.
     columns:
       - name: fact_contest_summary_id
         description: Fact identifier, the numeric md5 of dim_contest_id. Primary key.
+        config:
+          meta:
+            description_pt_br: >
+              Identificador do fato, o md5 numérico de dim_contest_id. Chave primária.
         tests:
           - unique
           - not_null
       - name: dim_contest_id
         description: Contest dimension key (unique, FK to dim_contest).
+        config:
+          meta:
+            description_pt_br: >
+              Chave da dimensão de concursos (única, chave estrangeira para dim_contest).
         tests:
           - unique
           - not_null
@@ -369,25 +702,54 @@ models:
                 field: dim_contest_id
       - name: collected_amt
         description: Total amount collected from ticket sales for this contest, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Total arrecadado com as apostas deste concurso, em reais.
       - name: accumulated_amt
         description: >
           Amount accumulated for the current progressive "0-5" cycle, in
           BRL (bronze accumulated_amount_0_5).
+        config:
+          meta:
+            description_pt_br: >
+              Valor acumulado no ciclo progressivo "0-5" atual, em reais (accumulated_amount_0_5 na
+              camada bronze).
       - name: special_accumulated_amt
         description: >
           Amount accumulated for the next special (year-end) contest, in
           BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Valor acumulado para o próximo concurso especial (de fim de ano), em reais.
       - name: next_accumulated_amt
         description: >
           Amount rolled over into the next contest's main prize, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Valor que passa para o prêmio principal do próximo concurso, em reais.
       - name: next_estimated_prize_amt
         description: Estimated main prize for the next contest, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Prêmio principal estimado para o próximo concurso, em reais.
       - name: guarantee_fund_balance_amt
         description: Balance of Caixa's prize guarantee fund, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Saldo da reserva garantidora de prêmios da Caixa, em reais.
       - name: total_prize_tier_one_amt
         description: >
           Total amount paid out at the top prize tier (15 hits) for this
           contest, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Total pago na faixa principal (15 acertos) neste concurso, em reais.
 
   - name: fact_ball_draws
     description: >
@@ -396,6 +758,13 @@ models:
       the grain); the grain (dim_contest_id, dim_draw_position_id) is
       unique. Foreign keys to dim_contest, dim_draw_position, and dim_ball,
       all enforced in PostgreSQL via a post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Uma linha por concurso e posição de sorteio: um fato sem medida numérica. Chave primária:
+          fact_ball_draw_id (md5 numérico determinístico do grão); o grão (dim_contest_id,
+          dim_draw_position_id) é único. Chaves estrangeiras para dim_contest, dim_draw_position e
+          dim_ball, todas garantidas no PostgreSQL por um post-hook.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -405,11 +774,20 @@ models:
         description: >
           Fact identifier: numeric md5 of (dim_contest_id,
           dim_draw_position_id) — the ball is not part of it. Primary key.
+        config:
+          meta:
+            description_pt_br: >
+              Identificador do fato: md5 numérico de (dim_contest_id, dim_draw_position_id); a
+              dezena não entra nele. Chave primária.
         tests:
           - unique
           - not_null
       - name: dim_contest_id
         description: Contest dimension key (FK to dim_contest).
+        config:
+          meta:
+            description_pt_br: >
+              Chave da dimensão de concursos (chave estrangeira para dim_contest).
         tests:
           - not_null
           - relationships:
@@ -420,6 +798,10 @@ models:
         description: >
           Position in which this ball was drawn, 1-15 (FK to
           dim_draw_position).
+        config:
+          meta:
+            description_pt_br: >
+              Posição em que esta dezena saiu, de 1 a 15 (chave estrangeira para dim_draw_position).
         tests:
           - not_null
           - relationships:
@@ -428,6 +810,10 @@ models:
                 field: dim_draw_position_id
       - name: dim_ball_id
         description: Ball drawn, 1-25 (FK to dim_ball).
+        config:
+          meta:
+            description_pt_br: >
+              Dezena sorteada, de 1 a 25 (chave estrangeira para dim_ball).
         tests:
           - not_null
           - relationships:
@@ -441,6 +827,13 @@ models:
       (deterministic numeric md5 of the grain); the grain (dim_contest_id,
       dim_prize_tier_id) is unique. Foreign keys to dim_contest and
       dim_prize_tier, both enforced in PostgreSQL via a post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Uma linha por concurso e faixa de premiação. Chave primária: fact_prize_tier_id (md5
+          numérico determinístico do grão); o grão (dim_contest_id, dim_prize_tier_id) é único.
+          Chaves estrangeiras para dim_contest e dim_prize_tier, ambas garantidas no PostgreSQL por
+          um post-hook.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -450,11 +843,20 @@ models:
         description: >
           Fact identifier: numeric md5 of (dim_contest_id,
           dim_prize_tier_id). Primary key.
+        config:
+          meta:
+            description_pt_br: >
+              Identificador do fato: md5 numérico de (dim_contest_id, dim_prize_tier_id). Chave
+              primária.
         tests:
           - unique
           - not_null
       - name: dim_contest_id
         description: Contest dimension key (FK to dim_contest).
+        config:
+          meta:
+            description_pt_br: >
+              Chave da dimensão de concursos (chave estrangeira para dim_contest).
         tests:
           - not_null
           - relationships:
@@ -465,6 +867,11 @@ models:
         description: >
           Prize tier dimension key, the number of hits (15 down to 11) (FK to
           dim_prize_tier).
+        config:
+          meta:
+            description_pt_br: >
+              Chave da dimensão de faixas de premiação, a quantidade de acertos (de 15 a 11) (chave
+              estrangeira para dim_prize_tier).
         tests:
           - not_null
           - relationships:
@@ -473,8 +880,16 @@ models:
                 field: dim_prize_tier_id
       - name: winner_qtty
         description: Number of winning tickets at this tier for this contest.
+        config:
+          meta:
+            description_pt_br: >
+              Quantidade de apostas ganhadoras nesta faixa neste concurso.
       - name: prize_amt
         description: Prize amount per winning ticket at this tier, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Prêmio pago a cada aposta ganhadora desta faixa, em reais.
 
   - name: fact_winning_municipalities
     description: >
@@ -483,6 +898,13 @@ models:
       the grain (dim_contest_id, winner_index_nbr) is unique. Foreign keys
       to dim_contest and dim_location, both enforced in PostgreSQL via a
       post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Uma linha por concurso e município ganhador. Chave primária: fact_winning_municipality_id
+          (md5 numérico determinístico do grão); o grão (dim_contest_id, winner_index_nbr) é único.
+          Chaves estrangeiras para dim_contest e dim_location, ambas garantidas no PostgreSQL por um
+          post-hook.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -492,11 +914,20 @@ models:
         description: >
           Fact identifier: numeric md5 of (dim_contest_id,
           winner_index_nbr). Primary key.
+        config:
+          meta:
+            description_pt_br: >
+              Identificador do fato: md5 numérico de (dim_contest_id, winner_index_nbr). Chave
+              primária.
         tests:
           - unique
           - not_null
       - name: dim_contest_id
         description: Contest dimension key (FK to dim_contest).
+        config:
+          meta:
+            description_pt_br: >
+              Chave da dimensão de concursos (chave estrangeira para dim_contest).
         tests:
           - not_null
           - relationships:
@@ -506,12 +937,21 @@ models:
       - name: winner_index_nbr
         description: >
           Position of this entry in the source array; part of the grain.
+        config:
+          meta:
+            description_pt_br: >
+              Posição deste item no array da fonte; faz parte do grão.
         tests:
           - not_null
       - name: dim_location_id
         description: >
           Where the winning ticket came from (state/city; venue is always
           "---NAO SE APLICA---"). Foreign key to dim_location.
+        config:
+          meta:
+            description_pt_br: >
+              De onde veio a aposta ganhadora (cidade e UF; o local é sempre "---NAO SE APLICA---").
+              Chave estrangeira para dim_location.
         tests:
           - not_null
           - relationships:
@@ -520,3 +960,7 @@ models:
                 field: dim_location_id
       - name: winner_qtty
         description: Number of winning tickets from this municipality.
+        config:
+          meta:
+            description_pt_br: >
+              Quantidade de apostas ganhadoras deste município.

@@ -191,8 +191,14 @@ docker-compose.yml      PostgreSQL service
 update.sh               Fetches new contests into data/raw/ (no Docker needed)
 load.sh                 Loads data/raw/ into PostgreSQL's transient.raw
 rebuild.sh              load.sh + dbt seed/run/test — full rebuild in one step
+scripts/                Data dictionary generator and the LanguageTool check of the pt-BR docs
 workspace/              Jupyter notebooks for ad-hoc exploration (not linted)
 docs/assets/            Visual identity (logo)
+docs/DATA_DICTIONARY.md Every table and column, generated from the dbt yml files
+docs/SESSION_PROMPT.md  Prompt to paste at the start of a session with an AI assistant
+CLAUDE.md               Project rules for AI assistants
+.claude/skills/         Review skills for AI assistants (ponytail-review, ponytail-audit)
+.pre-commit-config.yaml Checks run on every commit and in CI
 .github/workflows/      CI (lint + dbt build/test)
 .actrc                  Pins the runner image for local CI runs via act
 .env                    Local credentials/host config (gitignored)
@@ -288,6 +294,9 @@ silver, with no key of their own beyond the natural one.
 | gold    | `ball_gap`                  | one row per ball (1-25)                      | `ball_nbr`                            |
 | gold    | `ball_quintets`              | one row per possible 5-ball combination     | `(ball_1_nbr .. ball_5_nbr)`          |
 
+Every column of every table is described in the
+[data dictionary](docs/DATA_DICTIONARY.md), generated from the dbt yml files.
+
 `cube_contest` carries the draw date and place, the drawn balls as two integer
 arrays (`balls_draw_order` in the order they came out, `balls_sorted` in numeric
 order), the winners and prize of each tier (`tier_15_*` ... `tier_11_*`), the
@@ -363,11 +372,38 @@ Two gotchas when exploring the database from a notebook:
 ## Linting
 
 ```bash
-uv run ruff check src/
+uv run pre-commit install           # once: run the checks on every commit
+uv run pre-commit run --all-files   # run them on the whole tree
 ```
 
-Ruff enforces a 100-character line length. `data/` (raw JSON) and
-`workspace/` (notebooks) are excluded.
+The hooks run the versions pinned in `uv.lock`, so Dependabot keeps them
+current:
+
+- **codespell** checks English spelling in code, comments and docs. The
+  Brazilian Portuguese files (`*.pt-BR.*`) are skipped, since its dictionary
+  is English-only.
+- **Ruff** lints and formats Python with a 100-character line length.
+  `data/` (raw JSON) and `workspace/` (notebooks) are excluded.
+- **sqlfluff** lints the dbt models and tests (PostgreSQL dialect, jinja
+  templater with dbt builtins, so it needs no database): lower-case keywords,
+  explicit `as` on aliases, 100 columns. `uv run sqlfluff fix <file>` fixes
+  most findings. Jinja loops it cannot lay out are fenced with
+  `-- noqa: disable=...`; `dbt/macros/` is not linted.
+
+The Brazilian Portuguese docs get a grammar and spelling check with
+[LanguageTool](https://languagetool.org) instead, since codespell is
+English-only. It needs Java 17 or newer, so it runs in CI and on demand, not
+on every commit:
+
+```bash
+scripts/languagetool.sh --background   # downloads LanguageTool 6.6 into .cache/ once, starts it
+uv run python scripts/check_text.py    # checks every *.pt-BR.md
+```
+
+`scripts/text_check.toml` lists what LanguageTool gets wrong here (tool
+names, dev jargon such as `commit` and `join`), each with its reason. Add
+only false positives there, never a real error. If port 8081 is taken, set
+`LANGUAGETOOL_PORT` for the server and `LANGUAGETOOL_URL` for the check.
 
 ## CI
 
@@ -375,8 +411,10 @@ Ruff enforces a 100-character line length. `data/` (raw JSON) and
 `main`. Both jobs install with `uv sync --locked`, so a `pyproject.toml`
 change without the matching `uv.lock` fails fast.
 
-- **lint**: `uv run ruff check src/`.
-- **dbt**: starts a `postgres:18-alpine` service container, then runs
+- **`lint`**: `uv run pre-commit run --all-files` (codespell, Ruff, sqlfluff).
+- **`text`**: starts LanguageTool (cached between runs) and checks the pt-BR
+  docs with `scripts/check_text.py`.
+- **`dbt`**: starts a `postgres:18-alpine` service container, then runs
   `lotofacil init-db` + `lotofacil load` (loading the JSON files already
   committed under `data/raw/` — no calls to the Caixa API) followed by
   `dbt seed`, `dbt run`, and `dbt test`.

@@ -62,8 +62,8 @@ contests as (
         c.dim_contest_id,
         d.date_dt,
         row_number() over (order by c.contest_nbr desc) as recency_rank
-    from dim_contest c
-    inner join dim_date d on d.dim_date_id = c.draw_dim_date_id
+    from dim_contest as c
+    inner join dim_date as d on c.draw_dim_date_id = d.dim_date_id
 ),
 
 last_draw as (
@@ -75,6 +75,8 @@ last_draw as (
 -- after multiplying by 15 picks per contest).
 windows as (
     select
+        -- sqlfluff cannot lay out the Jinja loop below: it lints the rendered SQL.
+        -- noqa: disable=LT01,LT02,LT05
         count(*) as total_contest_qtty
         {%- for n in contest_windows %},
         count(*) filter (where c.recency_rank <= {{ n }}) as last_{{ n }}_contest_qtty
@@ -84,14 +86,17 @@ windows as (
             where c.date_dt >= ld.last_draw_dt - interval '{{ y }} year{{ 's' if y > 1 else '' }}'
         ) as last_{{ y }}_year_contest_qtty
         {%- endfor %}
-    from contests c
-    cross join last_draw ld
+    from contests as c
+    cross join last_draw as ld
+    -- noqa: enable=LT01,LT02,LT05
 ),
 
 -- How many times each ball was drawn within each window (the percentages'
 -- numerator).
 ball_counts as (
     select
+        -- sqlfluff cannot lay out the Jinja loop below: it lints the rendered SQL.
+        -- noqa: disable=LT01,LT02,LT05
         fbd.dim_ball_id
         {%- for n in contest_windows %},
         count(*) filter (where c.recency_rank <= {{ n }}) as last_{{ n }}_contest_hit_qtty
@@ -102,13 +107,16 @@ ball_counts as (
         ) as last_{{ y }}_year_hit_qtty
         {%- endfor %},
         count(*) as total_hit_qtty
-    from fact_ball_draws fbd
-    inner join contests c on c.dim_contest_id = fbd.dim_contest_id
-    cross join last_draw ld
+        -- noqa: enable=LT01,LT02,LT05
+    from fact_ball_draws as fbd
+    inner join contests as c on fbd.dim_contest_id = c.dim_contest_id
+    cross join last_draw as ld
     group by fbd.dim_ball_id
 )
 
 select
+    -- sqlfluff cannot lay out the Jinja loop below: it lints the rendered SQL.
+    -- noqa: disable=LT01,LT02,LT05
     b.ball_nbr
     {%- for n in contest_windows %},
     round(100.0 * coalesce(bc.last_{{ n }}_contest_hit_qtty, 0) / (15 * w.last_{{ n }}_contest_qtty), 4)
@@ -119,9 +127,10 @@ select
         as last_{{ y }}_year{{ 's' if y > 1 else '' }}_pct
     {%- endfor %},
     round(100.0 * coalesce(bc.total_hit_qtty, 0) / (15 * w.total_contest_qtty), 4) as total_pct
+    -- noqa: enable=LT01,LT02,LT05
 -- left join, not inner: a ball absent from fact_ball_draws (never drawn in
 -- the loaded history) must still get a row here, at 0% everywhere, to match
 -- the documented "one row per ball (1-25)" grain.
-from dim_ball b
-left join ball_counts bc on bc.dim_ball_id = b.dim_ball_id
-cross join windows w
+from dim_ball as b
+left join ball_counts as bc on b.dim_ball_id = bc.dim_ball_id
+cross join windows as w

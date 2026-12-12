@@ -28,8 +28,8 @@ Describe the steps to test this change:
 
 - [ ] Code follows the project standards
 - [ ] Self-review has been done
-- [ ] Changes were tested locally (`./rebuild.sh` twice, `ruff check .`, `act`)
-- [ ] Documentation updated (if needed)
+- [ ] Changes were tested locally (`uv run pre-commit run --all-files`, `./rebuild.sh` twice)
+- [ ] Documentation updated in English and Brazilian Portuguese (if needed)
 
 ## Additional Notes
 

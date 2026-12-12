@@ -27,7 +27,11 @@ packages = ["src/lotofacil"]
 
 [dependency-groups]
 dev = [
+    "codespell>=2.4.3",
+    "pre-commit>=4.7.0",
+    "pyyaml>=6.0.3",
     "ruff>=0.17.7",
+    "sqlfluff>=4.6.0",
 ]
 notebook = [
     "jupyterlab>=4.6.4",
@@ -46,3 +50,35 @@ ignore = ["B008"]
 # E501 (line too long) isn't in ruff's default rule set; opt into it so the
 # 100-character line-length limit above is actually enforced.
 extend-select = ["E501"]
+
+[tool.sqlfluff.core]
+dialect = "postgres"
+# The jinja templater with dbt builtins renders ref(), source() and config()
+# without a database, so the check runs offline (pre-commit, CI lint job).
+templater = "jinja"
+max_line_length = 100
+# RF02: every model reads its inputs through import CTEs with distinct column
+# names, so qualifying every column would add noise, not clarity.
+# ST06: column order is part of each model's output schema; reordering the
+# select list would change the tables.
+exclude_rules = "RF02,ST06"
+
+[tool.sqlfluff.rules.capitalisation.keywords]
+capitalisation_policy = "lower"
+
+[tool.sqlfluff.rules.capitalisation.functions]
+extended_capitalisation_policy = "lower"
+
+[tool.sqlfluff.templater.jinja]
+apply_dbt_builtins = true
+load_macros_from_path = "dbt/macros"
+
+[tool.codespell]
+# codespell only knows English, so the Brazilian Portuguese docs (*.pt-BR.*)
+# are skipped instead of flooding it with false positives.
+skip = "./.git,./.venv,./data,./dbt/target,./dbt/logs,./dbt/dbt_packages,*.lock,*.svg,*.png,*.pt-BR.*"
+# The same goes for the Portuguese descriptions in the dbt yml files: every line of a
+# `description_pt_br: >` block, which all share one indent.
+ignore-multiline-regex = 'description_pt_br: >\n( +)\S[^\n]*\n(?:\1\S[^\n]*\n)*'
+# SQL aliases (fpt = fact_prize_tiers, nd = next date) and an API field name.
+ignore-words-list = "fpt,nd,serie"

@@ -4,8 +4,8 @@
 select
     d.year_nbr,
     count(*) as flagged_contests_qtty
-from {{ ref('dim_contest') }} c
-inner join {{ ref('dim_date') }} d on d.dim_date_id = c.draw_dim_date_id
+from {{ ref('dim_contest') }} as c
+inner join {{ ref('dim_date') }} as d on c.draw_dim_date_id = d.dim_date_id
 where c.independence_day_flg
 group by d.year_nbr
 having count(*) > 1

@@ -55,8 +55,8 @@ contests as (
         d.date_dt,
         row_number() over (order by c.contest_nbr) as contest_seq,
         row_number() over (order by c.contest_nbr desc) as recency_rank
-    from dim_contest c
-    inner join dim_date d on d.dim_date_id = c.draw_dim_date_id
+    from dim_contest as c
+    inner join dim_date as d on c.draw_dim_date_id = d.dim_date_id
 ),
 
 -- Every contest each ball appeared in, chronologically, with the number of
@@ -71,8 +71,8 @@ appearances as (
         c.contest_seq - lag(c.contest_seq) over (
             partition by fbd.dim_ball_id order by c.contest_seq
         ) - 1 as gap_qtty
-    from fact_ball_draws fbd
-    inner join contests c on c.dim_contest_id = fbd.dim_contest_id
+    from fact_ball_draws as fbd
+    inner join contests as c on fbd.dim_contest_id = c.dim_contest_id
 ),
 
 last_appearance as (
@@ -101,6 +101,6 @@ select
     la.current_gap_qtty,
     gs.max_gap_qtty,
     gs.avg_gap_avg
-from dim_ball b
-left join last_appearance la on la.dim_ball_id = b.dim_ball_id
-left join gap_stats gs on gs.dim_ball_id = b.dim_ball_id
+from dim_ball as b
+left join last_appearance as la on b.dim_ball_id = la.dim_ball_id
+left join gap_stats as gs on b.dim_ball_id = gs.dim_ball_id

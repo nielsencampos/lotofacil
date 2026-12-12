@@ -7,9 +7,19 @@ models:
       payload, typed and renamed to English, but with no business logic,
       joins, or derived columns. Primary key: contest_number (enforced in
       PostgreSQL via a post-hook).
+    config:
+      meta:
+        description_pt_br: >
+          Uma linha por concurso com todos os atributos escalares do JSON da API, tipados e
+          renomeados para inglês, sem regra de negócio, joins ou colunas derivadas. Chave primária:
+          contest_number (garantida no PostgreSQL por um post-hook).
     columns:
       - name: contest_number
         description: Lotofacil contest number (primary key).
+        config:
+          meta:
+            description_pt_br: >
+              Número do concurso da Lotofácil (chave primária).
         tests:
           - unique
           - not_null
@@ -17,75 +27,155 @@ models:
         description: >
           Whether the main prize tier (15 hits) rolled over with no winner
           (source: acumulado).
+        config:
+          meta:
+            description_pt_br: >
+              Se a faixa principal (15 acertos) acumulou por falta de ganhador (fonte: acumulado).
         tests:
           - not_null
       - name: draw_date
         description: >
           Date this contest was drawn (source: dataApuracao).
+        config:
+          meta:
+            description_pt_br: >
+              Data em que o concurso foi sorteado (fonte: dataApuracao).
         tests:
           - not_null
       - name: next_draw_date
         description: >
           Scheduled date of the next contest (source: dataProximoConcurso).
+        config:
+          meta:
+            description_pt_br: >
+              Data prevista para o próximo concurso (fonte: dataProximoConcurso).
       - name: show_city_detail
         description: >
           Whether the API exposes a per-city winner breakdown for this
           contest (source: exibirDetalhamentoPorCidade).
+        config:
+          meta:
+            description_pt_br: >
+              Se a API traz os ganhadores detalhados por cidade neste concurso (fonte:
+              exibirDetalhamentoPorCidade).
       - name: special_contest_indicator
         description: >
           Caixa's special-contest indicator code (source:
           indicadorConcursoEspecial).
+        config:
+          meta:
+            description_pt_br: >
+              Código da Caixa que indica concurso especial (fonte: indicadorConcursoEspecial).
       - name: draw_location
         description: >
           Venue where the draw took place (source: localSorteio).
+        config:
+          meta:
+            description_pt_br: >
+              Local onde o sorteio aconteceu (fonte: localSorteio).
       - name: draw_city_state
         description: >
           City/state where the draw took place (source:
           nomeMunicipioUFSorteio).
+        config:
+          meta:
+            description_pt_br: >
+              Cidade e UF onde o sorteio aconteceu (fonte: nomeMunicipioUFSorteio).
       - name: previous_contest_number
         description: >
           Contest number immediately before this one (source:
           numeroConcursoAnterior).
+        config:
+          meta:
+            description_pt_br: >
+              Número do concurso imediatamente anterior (fonte: numeroConcursoAnterior).
       - name: final_contest_number_0_5
         description: >
           Last contest number in the current progressive "0-5" accumulation
           cycle (source: numeroConcursoFinal_0_5).
+        config:
+          meta:
+            description_pt_br: >
+              Último concurso do ciclo de acumulação progressiva "0-5" atual (fonte:
+              numeroConcursoFinal_0_5).
       - name: next_contest_number
         description: >
           Contest number immediately after this one (source:
           numeroConcursoProximo).
+        config:
+          meta:
+            description_pt_br: >
+              Número do concurso imediatamente seguinte (fonte: numeroConcursoProximo).
       - name: remarks
         description: >
           Free-text remarks about the contest, usually blank (source:
           observacao).
+        config:
+          meta:
+            description_pt_br: >
+              Observações em texto livre sobre o concurso, quase sempre vazias (fonte: observacao).
       - name: collected_amount
         description: >
           Total amount collected from ticket sales for this contest, in BRL
           (source: valorArrecadado).
+        config:
+          meta:
+            description_pt_br: >
+              Total arrecadado com as apostas deste concurso, em reais (fonte: valorArrecadado).
       - name: accumulated_amount_0_5
         description: >
           Amount accumulated for the current progressive "0-5" cycle, in BRL
           (source: valorAcumuladoConcurso_0_5).
+        config:
+          meta:
+            description_pt_br: >
+              Valor acumulado no ciclo progressivo "0-5" atual, em reais (fonte:
+              valorAcumuladoConcurso_0_5).
       - name: special_accumulated_amount
         description: >
           Amount accumulated for the next special (year-end) contest, in BRL
           (source: valorAcumuladoConcursoEspecial).
+        config:
+          meta:
+            description_pt_br: >
+              Valor acumulado para o próximo concurso especial (de fim de ano), em reais (fonte:
+              valorAcumuladoConcursoEspecial).
       - name: next_accumulated_amount
         description: >
           Amount rolled over into the next contest's main prize, in BRL
           (source: valorAcumuladoProximoConcurso).
+        config:
+          meta:
+            description_pt_br: >
+              Valor que passa para o prêmio principal do próximo concurso, em reais (fonte:
+              valorAcumuladoProximoConcurso).
       - name: next_estimated_prize
         description: >
           Estimated main prize for the next contest, in BRL (source:
           valorEstimadoProximoConcurso).
+        config:
+          meta:
+            description_pt_br: >
+              Prêmio principal estimado para o próximo concurso, em reais (fonte:
+              valorEstimadoProximoConcurso).
       - name: guarantee_fund_balance
         description: >
           Balance of Caixa's prize guarantee fund, in BRL (source:
           valorSaldoReservaGarantidora).
+        config:
+          meta:
+            description_pt_br: >
+              Saldo da reserva garantidora de prêmios da Caixa, em reais (fonte:
+              valorSaldoReservaGarantidora).
       - name: total_prize_tier_one_amount
         description: >
           Total amount paid out at the top prize tier (15 hits) for this
           contest, in BRL (source: valorTotalPremioFaixaUm).
+        config:
+          meta:
+            description_pt_br: >
+              Total pago na faixa principal (15 acertos) neste concurso, em reais (fonte:
+              valorTotalPremioFaixaUm).
 
   - name: ball_draws
     description: >
@@ -93,6 +183,12 @@ models:
       typed so it joins to the ball_names and ball_orders dictionaries.
       Primary key: (contest_number, draw_order), enforced in PostgreSQL via
       a post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Uma linha por concurso e posição de sorteio, vinda de dezenasSorteadasOrdemSorteio, tipada
+          para fazer join com os dicionários ball_names e ball_orders. Chave primária:
+          (contest_number, draw_order), garantida no PostgreSQL por um post-hook.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -100,6 +196,10 @@ models:
     columns:
       - name: contest_number
         description: Lotofacil contest number.
+        config:
+          meta:
+            description_pt_br: >
+              Número do concurso da Lotofácil.
         tests:
           - not_null
       - name: draw_order
@@ -107,11 +207,20 @@ models:
           Position in which this ball was drawn, 1-15 (source: index in the
           dezenasSorteadasOrdemSorteio array). Joins to
           ball_orders.draw_order.
+        config:
+          meta:
+            description_pt_br: >
+              Posição em que esta dezena saiu, de 1 a 15 (fonte: índice no array
+              dezenasSorteadasOrdemSorteio). Faz join com ball_orders.draw_order.
         tests:
           - not_null
       - name: ball_number
         description: >
           Number printed on the drawn ball, 1-25. Joins to ball_names.number.
+        config:
+          meta:
+            description_pt_br: >
+              Número da dezena sorteada, de 1 a 25. Faz join com ball_names.number.
         tests:
           - not_null
 
@@ -120,6 +229,12 @@ models:
       One row per (contest, prize tier) from listaRateioPremio, typed and
       renamed to English. Primary key: (contest_number, prize_tier_number),
       enforced in PostgreSQL via a post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Uma linha por concurso e faixa de premiação, vinda de listaRateioPremio, tipada e
+          renomeada para inglês. Chave primária: (contest_number, prize_tier_number), garantida no
+          PostgreSQL por um post-hook.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -127,13 +242,23 @@ models:
     columns:
       - name: contest_number
         description: Lotofacil contest number.
+        config:
+          meta:
+            description_pt_br: >
+              Número do concurso da Lotofácil.
         tests:
           - not_null
       - name: prize_tier_number
         description: >
           Number of hits that wins this tier, 15 (the top prize) through 11,
           read from the text of descricaoFaixa (e.g. "15 acertos" -> 15). It
-          replaces the source's ordinal faixa (1-5), which maps 1:1 to it.
+          replaces the source's ordinal `faixa` (1-5), which maps 1:1 to it.
+        config:
+          meta:
+            description_pt_br: >
+              Quantidade de acertos que ganha esta faixa, de 15 (o prêmio principal) a 11, lida do
+              texto de descricaoFaixa (por exemplo, "15 acertos" vira 15). Substitui o campo ordinal
+              `faixa` da fonte (1 a 5), que corresponde a ela um a um.
         tests:
           - not_null
           - accepted_values:
@@ -143,14 +268,27 @@ models:
         description: >
           Human-readable description of the tier, e.g. "15 acertos" (source:
           descricaoFaixa).
+        config:
+          meta:
+            description_pt_br: >
+              Descrição legível da faixa, por exemplo, "15 acertos" (fonte: descricaoFaixa).
       - name: winner_count
         description: >
           Number of winning tickets at this tier for this contest (source:
           numeroDeGanhadores).
+        config:
+          meta:
+            description_pt_br: >
+              Quantidade de apostas ganhadoras nesta faixa neste concurso (fonte:
+              numeroDeGanhadores).
       - name: prize_amount
         description: >
           Prize amount per winning ticket at this tier, in BRL (source:
           valorPremio).
+        config:
+          meta:
+            description_pt_br: >
+              Prêmio pago a cada aposta ganhadora desta faixa, em reais (fonte: valorPremio).
 
   - name: winning_municipalities
     description: >
@@ -159,6 +297,12 @@ models:
       contests have no winners at the top prize tier. Primary key:
       (contest_number, winner_index), enforced in PostgreSQL via a
       post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Uma linha por concurso e município ganhador, vinda de listaMunicipioUFGanhadores, tipada e
+          renomeada para inglês. A maioria dos concursos não tem ganhador na faixa principal. Chave
+          primária: (contest_number, winner_index), garantida no PostgreSQL por um post-hook.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -166,23 +310,44 @@ models:
     columns:
       - name: contest_number
         description: Lotofacil contest number.
+        config:
+          meta:
+            description_pt_br: >
+              Número do concurso da Lotofácil.
         tests:
           - not_null
       - name: winner_index
         description: >
           Position of this entry in the source array. Together with
-          contest_number it makes the row unique (the source posicao field
+          contest_number it makes the row unique (the source `posicao` field
           is always 1, so it is dropped).
+        config:
+          meta:
+            description_pt_br: >
+              Posição deste item no array da fonte. Combinado com contest_number, torna a linha
+              única (o campo `posicao` da fonte vale sempre 1, então foi descartado).
         tests:
           - not_null
       - name: state
         description: >
           Brazilian state (UF) of the winning ticket (source: uf).
+        config:
+          meta:
+            description_pt_br: >
+              UF da aposta ganhadora (fonte: uf).
       - name: city
         description: >
           City of the winning ticket; sometimes blank in the source data
           (source: municipio).
+        config:
+          meta:
+            description_pt_br: >
+              Cidade da aposta ganhadora; às vezes vem vazia na fonte (fonte: municipio).
       - name: winner_count
         description: >
           Number of winning tickets from this municipality (source:
           ganhadores).
+        config:
+          meta:
+            description_pt_br: >
+              Quantidade de apostas ganhadoras deste município (fonte: ganhadores).

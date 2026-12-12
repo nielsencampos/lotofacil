@@ -1,5 +1,7 @@
 # Roadmap
 
+**English** · [Português (Brasil)](ROADMAP.pt-BR.md)
+
 Where the project goes next. The [README](README.md) describes what exists today; this
 file is for what doesn't yet, and for the open questions we already know about.
 
@@ -50,19 +52,21 @@ Ideas for notebooks in `workspace/`, roughly in the order worth doing them.
 
 - Add `scipy`, `statsmodels` and `matplotlib` to the `notebook` dependency group
   (`uv add --group notebook ...`).
-- Stay with pandas, SQL or DuckDB. PySpark would only add a JVM for 3,784 contests.
-- Optionally, a project skill (via `skill-creator`) that records these rules and the
-  data caveats below, so every analysis session starts from them.
+- Stay with pandas, SQL or DuckDB. PySpark would only add a JVM for a few thousand contests.
+- [CLAUDE.md](CLAUDE.md) records these rules and the data caveats below, so every
+  session with an AI assistant starts from them.
 
 ## Known data limits
 
 - **Locations exist only for the top tier.** The winning-municipalities list has no tier
-  in the source. It exists for all 3,301 contests with a 15-hit winner and for none
-  without, so the cube names it `tier_15_*`. That is an inference, not something the
-  Caixa documents. Tiers 11 to 14 have no location data at all.
+  in the source. It exists for every contest with a 15-hit winner (3,353 of 3,852, as of
+  contest 3852) and for none without, so the cube names it `tier_15_*`. That is an
+  inference, not something the Caixa documents. Tiers 11 to 14 have no location data at
+  all.
 - **Municipality winners don't always add up.** Their sum differs from
-  `tier_15_winner_qtty` in 79 contests, by a few units (one case by 21). Both are kept
-  as the source sent them.
+  `tier_15_winner_qtty` in 79 contests (as of contest 3852), usually by a few units. The
+  largest gap is contest 2034: the source reports 103 winners, but its municipalities
+  add up to 43. Both are kept as the source sent them.
 - **The price of a bet is not in the data**, and it changed over the years. Estimating
   the number of bets per contest needs a seed with the price by period.
 - **Holidays come from BrasilAPI**, which lists everything as national, including

@@ -130,23 +130,26 @@ balls as (
         fbd.dim_contest_id,
         array_agg(db.ball_nbr order by dp.draw_position_nbr) as balls_draw_order,
         array_agg(db.ball_nbr order by db.ball_nbr) as balls_sorted
-    from fact_ball_draws fbd
-    inner join dim_ball db on db.dim_ball_id = fbd.dim_ball_id
-    inner join dim_draw_position dp
-        on dp.dim_draw_position_id = fbd.dim_draw_position_id
+    from fact_ball_draws as fbd
+    inner join dim_ball as db on fbd.dim_ball_id = db.dim_ball_id
+    inner join dim_draw_position as dp
+        on fbd.dim_draw_position_id = dp.dim_draw_position_id
     group by fbd.dim_contest_id
 ),
 
 prize_tiers as (
     select
+        -- sqlfluff cannot lay out the Jinja loop below: it lints the rendered SQL.
+        -- noqa: disable=LT01,LT02,LT05
         fpt.dim_contest_id
         {%- for tier in tiers %},
         sum(fpt.winner_qtty) filter (where dpt.prize_tier_nbr = {{ tier }}) as tier_{{ tier }}_winner_qtty,
         sum(fpt.prize_amt) filter (where dpt.prize_tier_nbr = {{ tier }}) as tier_{{ tier }}_prize_amt
         {%- endfor %},
         sum(fpt.winner_qtty) as winner_total_qtty
-    from fact_prize_tiers fpt
-    inner join dim_prize_tier dpt on dpt.dim_prize_tier_id = fpt.dim_prize_tier_id
+        -- noqa: enable=LT01,LT02,LT05
+    from fact_prize_tiers as fpt
+    inner join dim_prize_tier as dpt on fpt.dim_prize_tier_id = dpt.dim_prize_tier_id
     group by fpt.dim_contest_id
 ),
 
@@ -162,8 +165,8 @@ municipalities as (
             )
             order by fwm.winner_index_nbr
         ) as tier_15_winning_locations
-    from fact_winning_municipalities fwm
-    inner join dim_location l on l.dim_location_id = fwm.dim_location_id
+    from fact_winning_municipalities as fwm
+    inner join dim_location as l on fwm.dim_location_id = l.dim_location_id
     group by fwm.dim_contest_id
 )
 
@@ -193,11 +196,14 @@ select
     b.balls_draw_order,
     b.balls_sorted,
 
+    -- sqlfluff cannot lay out the Jinja loop below: it lints the rendered SQL.
+    -- noqa: disable=LT01,LT02,LT05
     {% for tier in tiers -%}
     pt.tier_{{ tier }}_winner_qtty,
     pt.tier_{{ tier }}_prize_amt,
     {% endfor -%}
     pt.winner_total_qtty,
+    -- noqa: enable=LT01,LT02,LT05
 
     coalesce(m.tier_15_winning_municipality_qtty, 0) as tier_15_winning_municipality_qtty,
     coalesce(m.tier_15_winning_locations, '[]'::jsonb) as tier_15_winning_locations,
@@ -209,11 +215,11 @@ select
     s.next_estimated_prize_amt,
     s.guarantee_fund_balance_amt,
     s.total_prize_tier_one_amt
-from dim_contest c
-inner join dim_date dd on dd.dim_date_id = c.draw_dim_date_id
-left join dim_date nd on nd.dim_date_id = c.next_draw_dim_date_id
-inner join dim_location l on l.dim_location_id = c.dim_location_id
-inner join balls b on b.dim_contest_id = c.dim_contest_id
-inner join prize_tiers pt on pt.dim_contest_id = c.dim_contest_id
-left join municipalities m on m.dim_contest_id = c.dim_contest_id
-inner join fact_contest_summary s on s.dim_contest_id = c.dim_contest_id
+from dim_contest as c
+inner join dim_date as dd on c.draw_dim_date_id = dd.dim_date_id
+left join dim_date as nd on c.next_draw_dim_date_id = nd.dim_date_id
+inner join dim_location as l on c.dim_location_id = l.dim_location_id
+inner join balls as b on c.dim_contest_id = b.dim_contest_id
+inner join prize_tiers as pt on c.dim_contest_id = pt.dim_contest_id
+left join municipalities as m on c.dim_contest_id = m.dim_contest_id
+inner join fact_contest_summary as s on c.dim_contest_id = s.dim_contest_id

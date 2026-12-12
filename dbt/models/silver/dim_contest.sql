@@ -90,10 +90,11 @@ select
     d.previous_contest_number as previous_contest_nbr,
     d.final_contest_number_0_5 as final_contest_nbr,
     d.next_contest_number as next_contest_nbr
-from draws d
-inner join dim_location l
-    on l.location_nm = {{ normalize_location_nm('d.draw_location') }}
-   and l.city_nm = {{ normalize_city_nm("split_part(d.draw_city_state, ',', 1)") }}
-   and l.state_cd = {{ normalize_state_cd("split_part(d.draw_city_state, ',', 2)", "split_part(d.draw_city_state, ',', 1)") }}
-inner join dim_date dd_draw on dd_draw.date_dt = d.draw_date
-left join dim_date dd_next on dd_next.date_dt = d.next_draw_date
+from draws as d
+inner join dim_location as l
+    on
+        l.location_nm = {{ normalize_location_nm('d.draw_location') }}
+        and l.city_nm = {{ normalize_city_nm("split_part(d.draw_city_state, ',', 1)") }}
+        and l.state_cd = {{ normalize_state_cd("split_part(d.draw_city_state, ',', 2)", "split_part(d.draw_city_state, ',', 1)") }} -- noqa: LT05
+inner join dim_date as dd_draw on d.draw_date = dd_draw.date_dt
+left join dim_date as dd_next on d.next_draw_date = dd_next.date_dt

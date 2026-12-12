@@ -98,11 +98,12 @@ pairs as (
         b.dim_contest_id as dim_contest_b_id,
         count(*) as shared_ball_qtty,
         array_agg(dbl.ball_nbr order by dbl.ball_nbr) as shared_balls
-    from fact_ball_draws a
-    inner join fact_ball_draws b
-        on b.dim_ball_id = a.dim_ball_id
-       and b.dim_contest_id > a.dim_contest_id
-    inner join dim_ball dbl on dbl.dim_ball_id = a.dim_ball_id
+    from fact_ball_draws as a
+    inner join fact_ball_draws as b
+        on
+            a.dim_ball_id = b.dim_ball_id
+            and a.dim_contest_id < b.dim_contest_id
+    inner join dim_ball as dbl on a.dim_ball_id = dbl.dim_ball_id
     group by a.dim_contest_id, b.dim_contest_id
     having count(*) >= {{ min_shared_balls }}
 ),
@@ -111,8 +112,8 @@ tier_15_winners as (
     select
         fpt.dim_contest_id,
         fpt.winner_qtty as tier_15_winner_qtty
-    from fact_prize_tiers fpt
-    inner join dim_prize_tier dpt on dpt.dim_prize_tier_id = fpt.dim_prize_tier_id
+    from fact_prize_tiers as fpt
+    inner join dim_prize_tier as dpt on fpt.dim_prize_tier_id = dpt.dim_prize_tier_id
     where dpt.prize_tier_nbr = 15
 ),
 
@@ -128,8 +129,8 @@ municipalities as (
             )
             order by fwm.winner_index_nbr
         ) as tier_15_winning_locations
-    from fact_winning_municipalities fwm
-    inner join dim_location l on l.dim_location_id = fwm.dim_location_id
+    from fact_winning_municipalities as fwm
+    inner join dim_location as l on fwm.dim_location_id = l.dim_location_id
     group by fwm.dim_contest_id
 )
 
@@ -139,7 +140,7 @@ select
 
     p.shared_ball_qtty,
     p.shared_balls,
-    
+
     da.date_dt as contest_a_draw_dt,
     db.date_dt as contest_b_draw_dt,
 
@@ -151,20 +152,22 @@ select
     lb.state_cd as contest_b_state_cd,
 
     t15a.tier_15_winner_qtty as contest_a_tier_15_winner_qtty,
-    coalesce(ma.tier_15_winning_municipality_qtty, 0) as contest_a_tier_15_winning_municipality_qtty,
+    coalesce(ma.tier_15_winning_municipality_qtty, 0)
+        as contest_a_tier_15_winning_municipality_qtty,
     coalesce(ma.tier_15_winning_locations, '[]'::jsonb) as contest_a_tier_15_winning_locations,
-    
+
     t15b.tier_15_winner_qtty as contest_b_tier_15_winner_qtty,
-    coalesce(mb.tier_15_winning_municipality_qtty, 0) as contest_b_tier_15_winning_municipality_qtty,
+    coalesce(mb.tier_15_winning_municipality_qtty, 0)
+        as contest_b_tier_15_winning_municipality_qtty,
     coalesce(mb.tier_15_winning_locations, '[]'::jsonb) as contest_b_tier_15_winning_locations
-from pairs p
-inner join dim_contest ca on ca.dim_contest_id = p.dim_contest_a_id
-inner join dim_contest cb on cb.dim_contest_id = p.dim_contest_b_id
-inner join dim_date da on da.dim_date_id = ca.draw_dim_date_id
-inner join dim_date db on db.dim_date_id = cb.draw_dim_date_id
-inner join dim_location la on la.dim_location_id = ca.dim_location_id
-inner join dim_location lb on lb.dim_location_id = cb.dim_location_id
-inner join tier_15_winners t15a on t15a.dim_contest_id = ca.dim_contest_id
-inner join tier_15_winners t15b on t15b.dim_contest_id = cb.dim_contest_id
-left join municipalities ma on ma.dim_contest_id = ca.dim_contest_id
-left join municipalities mb on mb.dim_contest_id = cb.dim_contest_id
+from pairs as p
+inner join dim_contest as ca on p.dim_contest_a_id = ca.dim_contest_id
+inner join dim_contest as cb on p.dim_contest_b_id = cb.dim_contest_id
+inner join dim_date as da on ca.draw_dim_date_id = da.dim_date_id
+inner join dim_date as db on cb.draw_dim_date_id = db.dim_date_id
+inner join dim_location as la on ca.dim_location_id = la.dim_location_id
+inner join dim_location as lb on cb.dim_location_id = lb.dim_location_id
+inner join tier_15_winners as t15a on ca.dim_contest_id = t15a.dim_contest_id
+inner join tier_15_winners as t15b on cb.dim_contest_id = t15b.dim_contest_id
+left join municipalities as ma on ca.dim_contest_id = ma.dim_contest_id
+left join municipalities as mb on cb.dim_contest_id = mb.dim_contest_id

@@ -1,0 +1,77 @@
+# Como contribuir
+
+[English](CONTRIBUTING.md) · **Português (Brasil)**
+
+Obrigado pelo interesse em contribuir com o projeto!
+
+## Primeiros passos
+
+1. Faça um fork do repositório
+2. Clone o seu fork:
+   ```bash
+   git clone https://github.com/<seu-usuario>/lotofacil.git
+   cd lotofacil
+   ```
+3. Instale o [uv](https://docs.astral.sh/uv/) e sincronize as dependências:
+   ```bash
+   uv sync
+   ```
+4. Instale os hooks do pre-commit, uma vez só:
+   ```bash
+   uv run pre-commit install
+   ```
+5. Copie o arquivo de ambiente e suba o projeto:
+   ```bash
+   cp .env.example .env
+   ./rebuild.sh
+   ```
+   O [README](README.pt-BR.md) tem a instalação completa e a referência da CLI.
+
+## Trabalhando com um assistente de IA
+
+Se você usa um assistente de IA para programar (Claude Code ou outro), cole o bloco do
+[docs/SESSION_PROMPT.pt-BR.md](docs/SESSION_PROMPT.pt-BR.md) no começo de cada sessão. Ele
+pergunta em que idioma você quer conversar, confere o estado real do repositório e lista as
+regras fáceis de quebrar. O [CLAUDE.md](CLAUDE.md) reúne as regras do projeto que o
+assistente segue. Para revisões, as skills `ponytail-review` e `ponytail-audit`, em
+`.claude/skills/`, estão ajustadas para este pipeline.
+
+## Fazendo mudanças
+
+- Crie uma branch a partir da `main` para a sua mudança; mantenha cada commit focado em uma
+  única mudança lógica.
+- Os hooks do pre-commit rodam a cada commit: codespell (ortografia em inglês), Ruff (lint e
+  formatação) e sqlfluff (modelos e testes do dbt). Para rodar em tudo, use
+  `uv run pre-commit run --all-files`. O CI roda os mesmos hooks.
+- Se mudar um arquivo `*.pt-BR.md`, confira com o LanguageTool (precisa de Java 17+):
+  `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.
+  O CI também roda essa checagem.
+- Se mexer num modelo dbt, rode o `./rebuild.sh` duas vezes (uma depois de
+  `docker compose down -v` e outra com o banco já populado), para que o build e os testes do
+  `dbt test` passem nos dois cenários. Uma mudança que não deveria alterar os dados, como
+  formatação, precisa deixar todas as tabelas idênticas.
+- Toda tabela e coluna nos yml do dbt precisa de uma `description` em inglês e de uma
+  `config.meta.description_pt_br` em português. Depois de mudar alguma, rode
+  `uv run python scripts/data_dictionary.py` para atualizar o `docs/DATA_DICTIONARY*.md`; o
+  hook do pre-commit falha se você esquecer.
+- A documentação é bilíngue: `README.md` e `README.pt-BR.md`, e o mesmo vale para ROADMAP,
+  CONTRIBUTING, CODE_OF_CONDUCT, SECURITY e o prompt de sessão. Altere as duas versões no
+  mesmo pull request.
+- Se quiser, valide o CI localmente com o [`act`](https://github.com/nektos/act) (veja a
+  seção "Rodando localmente com o act" do README). Pare o contêiner `db` antes
+  (`docker compose stop db`) para que o Postgres do próprio `act` consiga usar a porta 5432,
+  e suba de novo depois (`docker compose up -d db`).
+
+## Enviando um pull request
+
+1. Faça push da sua branch e abra um pull request contra a `main`.
+2. Descreva o que mudou, o motivo e como você testou.
+3. O CI (hooks do pre-commit, a checagem do LanguageTool e o build e os testes do dbt)
+   precisa passar antes do merge.
+
+Código, comentários, commits, issues e pull requests ficam em inglês. A conversa nas issues
+e nos PRs pode ser em português, sem problema.
+
+## Relatando bugs ou sugerindo recursos
+
+Use os modelos de issue (Bug report ou Feature request) ao abrir uma issue.

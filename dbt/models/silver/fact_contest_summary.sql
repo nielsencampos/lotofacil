@@ -47,5 +47,5 @@ select
     d.next_estimated_prize as next_estimated_prize_amt,
     d.guarantee_fund_balance as guarantee_fund_balance_amt,
     d.total_prize_tier_one_amount as total_prize_tier_one_amt
-from draws d
-inner join dim_contest c on c.contest_nbr = d.contest_number
+from draws as d
+inner join dim_contest as c on d.contest_number = c.contest_nbr

@@ -8,9 +8,21 @@ models:
       winners and prize per tier, winning municipalities and the money
       measures), so it can be read without joins. Built only from silver.
       Primary key: contest_nbr, enforced in PostgreSQL via a post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Cubo da gold: uma linha por concurso com tudo sobre ele num só lugar (data e local do
+          sorteio, as dezenas na ordem do sorteio e em ordem crescente, ganhadores e prêmio por
+          faixa, municípios ganhadores e os valores em dinheiro), para ser lido sem joins.
+          Construído só a partir da silver. Chave primária: contest_nbr, garantida no PostgreSQL por
+          um post-hook.
     columns:
       - name: contest_nbr
         description: Lotofacil contest number (primary key).
+        config:
+          meta:
+            description_pt_br: >
+              Número do concurso da Lotofácil (chave primária).
         tests:
           - unique
           - not_null
@@ -21,77 +33,198 @@ models:
 
       - name: draw_dt
         description: Day this contest was drawn.
+        config:
+          meta:
+            description_pt_br: >
+              Dia em que o concurso foi sorteado.
         tests:
           - not_null
       - name: draw_day_of_week_nm
         description: Day of the week of the draw, e.g. "SEGUNDA-FEIRA".
+        config:
+          meta:
+            description_pt_br: >
+              Dia da semana do sorteio, por exemplo, "SEGUNDA-FEIRA".
       - name: draw_year_nbr
         description: Year of the draw.
+        config:
+          meta:
+            description_pt_br: >
+              Ano do sorteio.
       - name: draw_month_nbr
         description: Month of the draw, 1-12.
+        config:
+          meta:
+            description_pt_br: >
+              Mês do sorteio, de 1 a 12.
       - name: draw_holiday_flg
         description: Whether the draw day is a Brazilian national holiday.
+        config:
+          meta:
+            description_pt_br: >
+              Se o dia do sorteio é feriado nacional.
       - name: draw_holiday_nm
         description: >
           Holiday name when the draw day is a holiday, else ---NAO SE APLICA---.
+        config:
+          meta:
+            description_pt_br: >
+              Nome do feriado quando o sorteio cai num feriado; senão, ---NAO SE APLICA---.
       - name: next_draw_dt
         description: Day of the next scheduled contest.
+        config:
+          meta:
+            description_pt_br: >
+              Dia previsto para o próximo concurso.
 
       - name: location_nm
         description: Venue where the draw took place, e.g. "ESPACO DA SORTE".
+        config:
+          meta:
+            description_pt_br: >
+              Local onde o sorteio aconteceu, por exemplo, "ESPACO DA SORTE".
       - name: city_nm
         description: City where the draw took place.
+        config:
+          meta:
+            description_pt_br: >
+              Cidade onde o sorteio aconteceu.
       - name: state_cd
         description: Two-letter state code of the draw city.
+        config:
+          meta:
+            description_pt_br: >
+              Sigla da UF da cidade do sorteio.
 
       - name: is_accumulated_flg
         description: Whether nobody won the top prize and it accumulated.
+        config:
+          meta:
+            description_pt_br: >
+              Se ninguém ganhou o prêmio principal e ele acumulou.
       - name: show_city_detail_flg
         description: Whether the source lists the winning municipalities.
+        config:
+          meta:
+            description_pt_br: >
+              Se a fonte lista os municípios ganhadores.
       - name: independence_day_flg
         description: Whether this was a Lotofacil da Independencia draw.
+        config:
+          meta:
+            description_pt_br: >
+              Se foi um sorteio da Lotofácil da Independência.
       - name: remarks_desc
         description: Free-text remarks about the contest, upper case.
+        config:
+          meta:
+            description_pt_br: >
+              Observações em texto livre sobre o concurso, em maiúsculas.
       - name: previous_contest_nbr
         description: Number of the previous contest.
+        config:
+          meta:
+            description_pt_br: >
+              Número do concurso anterior.
       - name: final_contest_nbr
         description: Number of the contest that closes the current 0-5 cycle.
+        config:
+          meta:
+            description_pt_br: >
+              Número do concurso que fecha o ciclo 0-5 atual.
       - name: next_contest_nbr
         description: Number of the next contest.
+        config:
+          meta:
+            description_pt_br: >
+              Número do próximo concurso.
 
       - name: balls_draw_order
         description: >
           The 15 drawn ball numbers in the order they came out (position 1
           first), as an integer array.
+        config:
+          meta:
+            description_pt_br: >
+              As 15 dezenas sorteadas na ordem em que saíram (a posição 1 primeiro), como array de
+              inteiros.
         tests:
           - not_null
       - name: balls_sorted
         description: The same 15 ball numbers in ascending order, as an integer array.
+        config:
+          meta:
+            description_pt_br: >
+              As mesmas 15 dezenas em ordem crescente, como array de inteiros.
         tests:
           - not_null
 
       - name: tier_15_winner_qtty
         description: Winners with 15 hits (the top prize).
+        config:
+          meta:
+            description_pt_br: >
+              Ganhadores com 15 acertos (o prêmio principal).
       - name: tier_15_prize_amt
         description: Prize paid to each winner with 15 hits, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Prêmio pago a cada ganhador com 15 acertos, em reais.
       - name: tier_14_winner_qtty
         description: Winners with 14 hits.
+        config:
+          meta:
+            description_pt_br: >
+              Ganhadores com 14 acertos.
       - name: tier_14_prize_amt
         description: Prize paid to each winner with 14 hits, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Prêmio pago a cada ganhador com 14 acertos, em reais.
       - name: tier_13_winner_qtty
         description: Winners with 13 hits.
+        config:
+          meta:
+            description_pt_br: >
+              Ganhadores com 13 acertos.
       - name: tier_13_prize_amt
         description: Prize paid to each winner with 13 hits, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Prêmio pago a cada ganhador com 13 acertos, em reais.
       - name: tier_12_winner_qtty
         description: Winners with 12 hits.
+        config:
+          meta:
+            description_pt_br: >
+              Ganhadores com 12 acertos.
       - name: tier_12_prize_amt
         description: Prize paid to each winner with 12 hits, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Prêmio pago a cada ganhador com 12 acertos, em reais.
       - name: tier_11_winner_qtty
         description: Winners with 11 hits.
+        config:
+          meta:
+            description_pt_br: >
+              Ganhadores com 11 acertos.
       - name: tier_11_prize_amt
         description: Prize paid to each winner with 11 hits, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Prêmio pago a cada ganhador com 11 acertos, em reais.
       - name: winner_total_qtty
         description: Winners across all prize tiers (11 to 15 hits).
+        config:
+          meta:
+            description_pt_br: >
+              Ganhadores somando todas as faixas (de 11 a 15 acertos).
         tests:
           - not_null
 
@@ -101,6 +234,12 @@ models:
           source lists none). The source does not label the tier, but the list
           only exists for contests with a 15-hit winner. Not reconciled with
           tier_15_winner_qtty.
+        config:
+          meta:
+            description_pt_br: >
+              Quantidade de itens na lista de municípios ganhadores (0 quando a fonte não lista
+              nenhum). A fonte não diz a faixa, mas a lista só existe em concursos com ganhador de
+              15 acertos. Não é conciliada com tier_15_winner_qtty.
         tests:
           - not_null
       - name: tier_15_winning_locations
@@ -109,23 +248,57 @@ models:
           15-hit tier, in source order, each with city_nm, state_cd and
           winner_qtty. Empty array when there are none. Tiers 11 to 14 have no
           location data in the source.
+        config:
+          meta:
+            description_pt_br: >
+              Array JSON com um objeto por item da lista de municípios ganhadores da faixa de 15
+              acertos, na ordem da fonte, cada um com city_nm, state_cd e winner_qtty. Array vazio
+              quando não há nenhum. As faixas de 11 a 14 acertos não têm dados de local na fonte.
         tests:
           - not_null
 
       - name: collected_amt
         description: Total amount collected from bets, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Total arrecadado com as apostas, em reais.
       - name: accumulated_amt
         description: Amount accumulated for the 0-5 cycle, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Valor acumulado no ciclo 0-5, em reais.
       - name: special_accumulated_amt
         description: Amount accumulated for the special draw, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Valor acumulado para o concurso especial, em reais.
       - name: next_accumulated_amt
         description: Amount that accumulates into the next contest, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Valor que acumula para o próximo concurso, em reais.
       - name: next_estimated_prize_amt
         description: Estimated top prize of the next contest, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Prêmio principal estimado do próximo concurso, em reais.
       - name: guarantee_fund_balance_amt
         description: Balance of the guarantee fund, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Saldo da reserva garantidora, em reais.
       - name: total_prize_tier_one_amt
         description: Total prize amount of the top tier, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Valor total do prêmio da faixa principal, em reais.
 
   - name: similar_contests
     description: >
@@ -136,6 +309,15 @@ models:
       repeat. Built directly from silver, independent of cube_contest.
       Primary key: (contest_a_nbr, contest_b_nbr), enforced in PostgreSQL via
       a post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Ponte da gold: uma linha por par de concursos que sortearam pelo menos 13 das mesmas 15
+          dezenas, com contest_a_nbr sempre o concurso mais antigo. Dois concursos quaisquer já têm
+          cerca de 9 dezenas em comum por acaso, por isso o corte começa em 13, e não na menor faixa
+          de prêmio (11). 15 dezenas em comum significa uma repetição idêntica. Construída direto da
+          silver, sem depender do cube_contest. Chave primária: (contest_a_nbr, contest_b_nbr),
+          garantida no PostgreSQL por um post-hook.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -145,6 +327,10 @@ models:
     columns:
       - name: contest_a_nbr
         description: Number of the earlier contest in the pair.
+        config:
+          meta:
+            description_pt_br: >
+              Número do concurso mais antigo do par.
         tests:
           - not_null
           - relationships:
@@ -153,22 +339,42 @@ models:
                 field: contest_nbr
       - name: contest_a_draw_dt
         description: Day the earlier contest was drawn.
+        config:
+          meta:
+            description_pt_br: >
+              Dia em que o concurso mais antigo foi sorteado.
         tests:
           - not_null
       - name: contest_a_location_nm
         description: Venue where the earlier contest was drawn.
+        config:
+          meta:
+            description_pt_br: >
+              Local onde o concurso mais antigo foi sorteado.
         tests:
           - not_null
       - name: contest_a_city_nm
         description: City where the earlier contest was drawn.
+        config:
+          meta:
+            description_pt_br: >
+              Cidade onde o concurso mais antigo foi sorteado.
         tests:
           - not_null
       - name: contest_a_state_cd
         description: Two-letter state code of the earlier contest's draw city.
+        config:
+          meta:
+            description_pt_br: >
+              Sigla da UF da cidade do sorteio do concurso mais antigo.
         tests:
           - not_null
       - name: contest_a_tier_15_winner_qtty
         description: Winners with all 15 hits (the top prize) in the earlier contest.
+        config:
+          meta:
+            description_pt_br: >
+              Ganhadores com os 15 acertos (o prêmio principal) no concurso mais antigo.
         tests:
           - not_null
       - name: contest_a_tier_15_winning_municipality_qtty
@@ -176,6 +382,12 @@ models:
           Number of entries in the earlier contest's winning municipalities
           list (0 when the source lists none). Not reconciled with
           contest_a_tier_15_winner_qtty, same as cube_contest.
+        config:
+          meta:
+            description_pt_br: >
+              Quantidade de itens na lista de municípios ganhadores do concurso mais antigo (0
+              quando a fonte não lista nenhum). Não é conciliada com contest_a_tier_15_winner_qtty,
+              como no cube_contest.
         tests:
           - not_null
       - name: contest_a_tier_15_winning_locations
@@ -183,10 +395,20 @@ models:
           JSON array with one object per winning municipality entry of the
           earlier contest's tier-15 winners, in source order, each with
           city_nm, state_cd and winner_qtty. Empty array when there are none.
+        config:
+          meta:
+            description_pt_br: >
+              Array JSON com um objeto por item da lista de municípios ganhadores de 15 acertos do
+              concurso mais antigo, na ordem da fonte, cada um com city_nm, state_cd e winner_qtty.
+              Array vazio quando não há nenhum.
         tests:
           - not_null
       - name: contest_b_nbr
         description: Number of the later contest in the pair.
+        config:
+          meta:
+            description_pt_br: >
+              Número do concurso mais recente do par.
         tests:
           - not_null
           - relationships:
@@ -195,22 +417,42 @@ models:
                 field: contest_nbr
       - name: contest_b_draw_dt
         description: Day the later contest was drawn.
+        config:
+          meta:
+            description_pt_br: >
+              Dia em que o concurso mais recente foi sorteado.
         tests:
           - not_null
       - name: contest_b_location_nm
         description: Venue where the later contest was drawn.
+        config:
+          meta:
+            description_pt_br: >
+              Local onde o concurso mais recente foi sorteado.
         tests:
           - not_null
       - name: contest_b_city_nm
         description: City where the later contest was drawn.
+        config:
+          meta:
+            description_pt_br: >
+              Cidade onde o concurso mais recente foi sorteado.
         tests:
           - not_null
       - name: contest_b_state_cd
         description: Two-letter state code of the later contest's draw city.
+        config:
+          meta:
+            description_pt_br: >
+              Sigla da UF da cidade do sorteio do concurso mais recente.
         tests:
           - not_null
       - name: contest_b_tier_15_winner_qtty
         description: Winners with all 15 hits (the top prize) in the later contest.
+        config:
+          meta:
+            description_pt_br: >
+              Ganhadores com os 15 acertos (o prêmio principal) no concurso mais recente.
         tests:
           - not_null
       - name: contest_b_tier_15_winning_municipality_qtty
@@ -218,6 +460,12 @@ models:
           Number of entries in the later contest's winning municipalities
           list (0 when the source lists none). Not reconciled with
           contest_b_tier_15_winner_qtty, same as cube_contest.
+        config:
+          meta:
+            description_pt_br: >
+              Quantidade de itens na lista de municípios ganhadores do concurso mais recente (0
+              quando a fonte não lista nenhum). Não é conciliada com contest_b_tier_15_winner_qtty,
+              como no cube_contest.
         tests:
           - not_null
       - name: contest_b_tier_15_winning_locations
@@ -225,10 +473,20 @@ models:
           JSON array with one object per winning municipality entry of the
           later contest's tier-15 winners, in source order, each with
           city_nm, state_cd and winner_qtty. Empty array when there are none.
+        config:
+          meta:
+            description_pt_br: >
+              Array JSON com um objeto por item da lista de municípios ganhadores de 15 acertos do
+              concurso mais recente, na ordem da fonte, cada um com city_nm, state_cd e winner_qtty.
+              Array vazio quando não há nenhum.
         tests:
           - not_null
       - name: shared_ball_qtty
         description: How many of the 15 balls the two contests have in common, 13 to 15.
+        config:
+          meta:
+            description_pt_br: >
+              Quantas das 15 dezenas os dois concursos têm em comum, de 13 a 15.
         tests:
           - not_null
           - accepted_values:
@@ -236,6 +494,10 @@ models:
                 values: [13, 14, 15]
       - name: shared_balls
         description: The ball numbers the two contests have in common, ascending.
+        config:
+          meta:
+            description_pt_br: >
+              As dezenas que os dois concursos têm em comum, em ordem crescente.
         tests:
           - not_null
 
@@ -251,9 +513,24 @@ models:
       tests/ball_frequency_pct_columns_sum_to_100.sql. Built directly from
       silver, independent of the other gold tables. Primary key: ball_nbr,
       enforced in PostgreSQL via a post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Cubo da gold: uma linha por dezena (1 a 25), com a parcela que ela representa das dezenas
+          sorteadas (e não dos concursos; veja abaixo) em várias janelas contadas a partir do
+          concurso mais recente: os últimos 1, 2, 3, 5, 10, 15 e 25 concursos pela ordem do sorteio,
+          acumulados (last_2_contests_pct junta os 2 últimos concursos, e não só o penúltimo), os
+          últimos 1, 2, 3, 5 e 10 anos de calendário e o histórico inteiro. Os 25 percentuais de
+          cada janela somam 100, conferido por tests/ball_frequency_pct_columns_sum_to_100.sql.
+          Construído direto da silver, sem depender das outras tabelas da gold. Chave primária:
+          ball_nbr, garantida no PostgreSQL por um post-hook.
     columns:
       - name: ball_nbr
         description: Ball number, 1 to 25 (primary key).
+        config:
+          meta:
+            description_pt_br: >
+              Número da dezena, de 1 a 25 (chave primária).
         tests:
           - unique
           - not_null
@@ -266,60 +543,120 @@ models:
           Share of the 15 balls drawn in the most recent contest that were
           this ball: 0 for the 10 balls that didn't come out, 100/15 = 6.6667
           for the 15 that did.
+        config:
+          meta:
+            description_pt_br: >
+              Parcela das 15 dezenas do concurso mais recente que foi esta dezena: 0 para as 10 que
+              não saíram e 100/15 = 6,6667 para as 15 que saíram.
         tests:
           - not_null
       - name: last_2_contests_pct
         description: >
           Share of the balls drawn in the last 2 contests (by draw order,
           taken together) that were this ball.
+        config:
+          meta:
+            description_pt_br: >
+              Parcela das dezenas sorteadas nos 2 últimos concursos (pela ordem do sorteio, somados)
+              que foi esta dezena.
         tests:
           - not_null
       - name: last_3_contests_pct
         description: >
           Share of the balls drawn in the last 3 contests (by draw order,
           taken together) that were this ball.
+        config:
+          meta:
+            description_pt_br: >
+              Parcela das dezenas sorteadas nos 3 últimos concursos (pela ordem do sorteio, somados)
+              que foi esta dezena.
         tests:
           - not_null
       - name: last_5_contests_pct
         description: Share of the balls drawn in the last 5 contests (by draw order) that were this ball.
+        config:
+          meta:
+            description_pt_br: >
+              Parcela das dezenas sorteadas nos 5 últimos concursos (pela ordem do sorteio) que foi
+              esta dezena.
         tests:
           - not_null
       - name: last_10_contests_pct
         description: Share of the balls drawn in the last 10 contests (by draw order) that were this ball.
+        config:
+          meta:
+            description_pt_br: >
+              Parcela das dezenas sorteadas nos 10 últimos concursos (pela ordem do sorteio) que foi
+              esta dezena.
         tests:
           - not_null
       - name: last_15_contests_pct
         description: Share of the balls drawn in the last 15 contests (by draw order) that were this ball.
+        config:
+          meta:
+            description_pt_br: >
+              Parcela das dezenas sorteadas nos 15 últimos concursos (pela ordem do sorteio) que foi
+              esta dezena.
         tests:
           - not_null
       - name: last_25_contests_pct
         description: Share of the balls drawn in the last 25 contests (by draw order) that were this ball.
+        config:
+          meta:
+            description_pt_br: >
+              Parcela das dezenas sorteadas nos 25 últimos concursos (pela ordem do sorteio) que foi
+              esta dezena.
         tests:
           - not_null
       - name: last_1_year_pct
         description: >
           Share of the balls drawn in the contests from the 1 calendar year
           up to the most recent draw that were this ball.
+        config:
+          meta:
+            description_pt_br: >
+              Parcela das dezenas sorteadas nos concursos do último ano de calendário, até o sorteio
+              mais recente, que foi esta dezena.
         tests:
           - not_null
       - name: last_2_years_pct
         description: Share of the balls drawn in the last 2 calendar years that were this ball.
+        config:
+          meta:
+            description_pt_br: >
+              Parcela das dezenas sorteadas nos 2 últimos anos de calendário que foi esta dezena.
         tests:
           - not_null
       - name: last_3_years_pct
         description: Share of the balls drawn in the last 3 calendar years that were this ball.
+        config:
+          meta:
+            description_pt_br: >
+              Parcela das dezenas sorteadas nos 3 últimos anos de calendário que foi esta dezena.
         tests:
           - not_null
       - name: last_5_years_pct
         description: Share of the balls drawn in the last 5 calendar years that were this ball.
+        config:
+          meta:
+            description_pt_br: >
+              Parcela das dezenas sorteadas nos 5 últimos anos de calendário que foi esta dezena.
         tests:
           - not_null
       - name: last_10_years_pct
         description: Share of the balls drawn in the last 10 calendar years that were this ball.
+        config:
+          meta:
+            description_pt_br: >
+              Parcela das dezenas sorteadas nos 10 últimos anos de calendário que foi esta dezena.
         tests:
           - not_null
       - name: total_pct
         description: Share of every ball ever drawn that was this ball.
+        config:
+          meta:
+            description_pt_br: >
+              Parcela de todas as dezenas já sorteadas que foi esta dezena.
         tests:
           - not_null
 
@@ -332,9 +669,21 @@ models:
       spell is unusual. Built directly from silver, independent of the other
       gold tables. Primary key: ball_nbr, enforced in PostgreSQL via a
       post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Cubo da gold: uma linha por dezena (1 a 25), com quantos concursos se passaram desde a
+          última vez que ela saiu (current_gap_qtty, 0 se saiu no concurso mais recente), ao lado do
+          maior intervalo e do intervalo médio entre duas aparições seguidas, para o leitor ver se a
+          ausência atual é incomum. Construído direto da silver, sem depender das outras tabelas da
+          gold. Chave primária: ball_nbr, garantida no PostgreSQL por um post-hook.
     columns:
       - name: ball_nbr
         description: Ball number, 1 to 25 (primary key).
+        config:
+          meta:
+            description_pt_br: >
+              Número da dezena, de 1 a 25 (chave primária).
         tests:
           - unique
           - not_null
@@ -344,6 +693,10 @@ models:
                 field: ball_nbr
       - name: last_contest_nbr
         description: Number of the most recent contest this ball came out in.
+        config:
+          meta:
+            description_pt_br: >
+              Número do concurso mais recente em que esta dezena saiu.
         tests:
           - not_null
           - relationships:
@@ -352,6 +705,10 @@ models:
                 field: contest_nbr
       - name: last_draw_dt
         description: Day of last_contest_nbr.
+        config:
+          meta:
+            description_pt_br: >
+              Dia do concurso last_contest_nbr.
         tests:
           - not_null
       - name: current_gap_qtty
@@ -359,6 +716,12 @@ models:
           Contests since this ball's last appearance, as of the most recent
           contest: 0 if it came out in the last contest, 1 if its last
           appearance was the contest before that, and so on.
+        config:
+          meta:
+            description_pt_br: >
+              Concursos desde a última aparição desta dezena, contados até o concurso mais recente:
+              0 se saiu no último concurso, 1 se a última aparição foi no concurso anterior a ele, e
+              assim por diante.
         tests:
           - not_null
       - name: max_gap_qtty
@@ -366,10 +729,21 @@ models:
           Longest gap this ball has ever had between two consecutive
           appearances. Can be smaller than current_gap_qtty when the ball is
           mid-record: it only updates once the open gap closes.
+        config:
+          meta:
+            description_pt_br: >
+              Maior intervalo que esta dezena já teve entre duas aparições seguidas. Pode ser menor
+              que current_gap_qtty quando a dezena está no meio de um recorde: só é atualizado
+              quando o intervalo em aberto se fecha.
         tests:
           - not_null
       - name: avg_gap_avg
         description: Average, across every pair of consecutive appearances, of how many contests this ball sat out.
+        config:
+          meta:
+            description_pt_br: >
+              Média, entre todos os pares de aparições seguidas, de quantos concursos esta dezena
+              ficou sem sair.
         tests:
           - not_null
 
@@ -383,6 +757,16 @@ models:
       so a value far from that is the interesting case. Built directly from
       silver, independent of the other gold tables. Primary key: (ball_1_nbr
       .. ball_5_nbr), enforced in PostgreSQL via a post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Cubo da gold: uma linha por combinação possível de 5 dezenas (C(25,5) = 53.130), com
+          quantos concursos sortearam as 5 juntas. 5 é o mínimo matemático que dois sorteios de 15
+          entre 25 sempre têm em comum (15 + 15 - 25), por isso o grão são combinações de 5 dezenas,
+          e não pares. Inclui todas as combinações, não só as observadas: a contagem esperada é de
+          cerca de 214 por combinação, então o caso interessante é um valor longe disso. Construído
+          direto da silver, sem depender das outras tabelas da gold. Chave primária: (ball_1_nbr a
+          ball_5_nbr), garantida no PostgreSQL por um post-hook.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -395,29 +779,57 @@ models:
     columns:
       - name: ball_1_nbr
         description: Lowest ball number in the combination.
+        config:
+          meta:
+            description_pt_br: >
+              Menor dezena da combinação.
         tests:
           - not_null
       - name: ball_2_nbr
         description: Second-lowest ball number in the combination.
+        config:
+          meta:
+            description_pt_br: >
+              Segunda menor dezena da combinação.
         tests:
           - not_null
       - name: ball_3_nbr
         description: Third-lowest ball number in the combination.
+        config:
+          meta:
+            description_pt_br: >
+              Terceira menor dezena da combinação.
         tests:
           - not_null
       - name: ball_4_nbr
         description: Second-highest ball number in the combination.
+        config:
+          meta:
+            description_pt_br: >
+              Segunda maior dezena da combinação.
         tests:
           - not_null
       - name: ball_5_nbr
         description: Highest ball number in the combination.
+        config:
+          meta:
+            description_pt_br: >
+              Maior dezena da combinação.
         tests:
           - not_null
       - name: together_qtty
         description: Number of contests where all 5 of these balls were drawn together.
+        config:
+          meta:
+            description_pt_br: >
+              Quantidade de concursos em que estas 5 dezenas saíram juntas.
         tests:
           - not_null
       - name: together_pct
         description: Share of every contest where all 5 of these balls were drawn together.
+        config:
+          meta:
+            description_pt_br: >
+              Parcela de todos os concursos em que estas 5 dezenas saíram juntas.
         tests:
           - not_null

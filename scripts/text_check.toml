@@ -1,0 +1,47 @@
+# What scripts/check_text.py allows in the pt-BR docs. Add here only what LanguageTool gets
+# wrong, never a real error.
+
+# Single findings LanguageTool gets wrong: the flagged text and, optionally, its rule.
+ignore = [
+    # The language link at the top of every doc names the language as a proper noun.
+    { text = "Português", rule = "GENTILICOS_LINGUAS" },
+    # "build" is used as a masculine noun in Brazilian dev jargon.
+    { text = "o build", rule = "ERRO_DE_CONCORDNCIA_DO_GÉNERO_MASCULINO_O" },
+    # "pull requests" is the English plural: "os pull requests" agrees.
+    { text = "os pull", rule = "GENERAL_NUMBER_AGREEMENT_ERRORS" },
+    # "varia" is the verb here ("o collected_amt varia"), not the adjective "vária".
+    { text = "o `collected_amt` varia", rule = "PARONYM_VARIA_340" },
+]
+
+[allow]
+# Never misspellings: tools, services, file names and the dev jargon that Brazilian
+# developers write in English (commit, branch, merge, join...).
+words = [
+    # The project and its sources.
+    "lotofacil", "Lotofácil", "BrasilAPI", "Anthropic",
+    # Tools and technologies.
+    "dbt", "uv", "Ruff", "ruff", "codespell", "sqlfluff", "Postgres", "PostgreSQL", "psql",
+    "JSONB", "DuckDB", "PySpark", "JVM", "Jinja", "jinja", "unaccent", "trim", "Compose",
+    "Actions", "Code", "act", "templater", "runner",
+    # The dbt layers and objects.
+    "bronze", "silver", "gold", "raw", "seed", "seeds", "macros", "schema", "CTE", "CTEs",
+    "constraints", "lock", "aliases", "join", "joins", "array", "arrays", "hash", "hashes", "ids", "yml", "lint",
+    "Lint", "format", "rebuild", "hook", "hooks", "skills", "Seed", "Array", "transient",
+    # Git and GitHub.
+    "commit", "Commit", "commits", "Commits", "commitado", "commitados", "commitadas", "branch",
+    "merge", "push", "fork", "main", "repo", "release", "issue", "issues", "Issues", "PRs",
+    "requests",
+    # File names in prose and the language link.
+    "README", "LICENSE", "CONTRIBUTING", "SECURITY", "English",
+    # Adjectives the dictionary misses.
+    "booleana", "booleano",
+]
+
+[disabled]
+# Rules that do not fit this project's docs.
+rules = [
+    # Prefers "após" to "depois de"; both are correct Portuguese.
+    "DEPOIS_DE_APÓS",
+    # Column and file names start many sentences; LanguageTool reads them all as the same word.
+    "PORTUGUESE_WORD_REPEAT_BEGINNING_RULE",
+]
