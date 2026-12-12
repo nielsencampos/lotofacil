@@ -750,6 +750,17 @@ models:
           meta:
             description_pt_br: >
               Total pago na faixa principal (15 acertos) neste concurso, em reais.
+      - name: bet_price_amt
+        description: >
+          Price of the minimum bet (15 numbers) when this contest was sold, in
+          BRL, from the bet_prices seed.
+        config:
+          meta:
+            description_pt_br: >
+              Preço da aposta mínima (15 dezenas) quando este concurso foi vendido, em reais, vindo
+              do seed `bet_prices`.
+        tests:
+          - not_null
 
   - name: fact_ball_draws
     description: >

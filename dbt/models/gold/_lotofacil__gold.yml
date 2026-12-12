@@ -299,6 +299,12 @@ models:
           meta:
             description_pt_br: >
               Valor total do prêmio da faixa principal, em reais.
+      - name: bet_price_amt
+        description: Price of the minimum bet (15 numbers) when this contest was sold, in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Preço da aposta mínima (15 dezenas) quando este concurso foi vendido, em reais.
 
   - name: similar_contests
     description: >

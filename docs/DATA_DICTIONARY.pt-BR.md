@@ -20,6 +20,7 @@ Este arquivo é gerado a partir dos yml do dbt pelo `scripts/data_dictionary.py`
   - [`bronze.winning_municipalities`](#bronzewinning_municipalities)
   - [`bronze.ball_names`](#bronzeball_names)
   - [`bronze.ball_orders`](#bronzeball_orders)
+  - [`bronze.bet_prices`](#bronzebet_prices)
   - [`bronze.holidays`](#bronzeholidays)
 - [`silver`](#silver)
   - [`silver.dim_contest`](#silverdim_contest)
@@ -157,6 +158,19 @@ Dicionário fixo que liga cada posição de sorteio (1 a 15) ao seu nome. Chave 
 | `draw_order` | Posição na ordem do sorteio, de 1 a 15 (chave primária). |
 | `name` | Nome da posição em português, por exemplo, `"PRIMEIRA BOLA"`. |
 
+### `bronze.bet_prices`
+
+Seed (um CSV em `dbt/seeds/`).
+
+Preço da aposta mínima da Lotofácil (15 dezenas) ao longo do tempo, uma linha por preço, identificada pelo primeiro concurso vendido a esse preço. A API da Caixa não manda o preço, então ele vem dos atos oficiais e dos anúncios da Caixa citados na coluna source. Quando a fonte dá só uma data (2009, 2014 e 2015), o primeiro concurso é o primeiro sorteado depois dela. A data de 2009 é a que tem a fonte mais fraca. Chave primária: `first_contest_number`, garantida no PostgreSQL por um post-hook.
+
+| Coluna | Descrição |
+|---|---|
+| `first_contest_number` | Primeiro concurso vendido a este preço (chave primária). |
+| `effective_date` | Data que a fonte informa para o novo preço. |
+| `bet_price` | Preço da aposta mínima (15 dezenas), em reais. |
+| `source` | De onde vêm o preço e o início da sua vigência. |
+
 ### `bronze.holidays`
 
 Seed (um CSV em `dbt/seeds/`).
@@ -292,6 +306,7 @@ Uma linha por concurso, com as medidas numéricas separadas da `dim_contest`. Ch
 | `next_estimated_prize_amt` | Prêmio principal estimado para o próximo concurso, em reais. |
 | `guarantee_fund_balance_amt` | Saldo da reserva garantidora de prêmios da Caixa, em reais. |
 | `total_prize_tier_one_amt` | Total pago na faixa principal (15 acertos) neste concurso, em reais. |
+| `bet_price_amt` | Preço da aposta mínima (15 dezenas) quando este concurso foi vendido, em reais, vindo do seed `bet_prices`. |
 
 ### `silver.fact_ball_draws`
 
@@ -378,6 +393,7 @@ Cubo da gold: uma linha por concurso com tudo sobre ele num só lugar (data e lo
 | `next_estimated_prize_amt` | Prêmio principal estimado do próximo concurso, em reais. |
 | `guarantee_fund_balance_amt` | Saldo da reserva garantidora, em reais. |
 | `total_prize_tier_one_amt` | Valor total do prêmio da faixa principal, em reais. |
+| `bet_price_amt` | Preço da aposta mínima (15 dezenas) quando este concurso foi vendido, em reais. |
 
 ### `gold.similar_contests`
 

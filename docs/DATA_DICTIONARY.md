@@ -20,6 +20,7 @@ This file is generated from the dbt yml files by `scripts/data_dictionary.py`: d
   - [`bronze.winning_municipalities`](#bronzewinning_municipalities)
   - [`bronze.ball_names`](#bronzeball_names)
   - [`bronze.ball_orders`](#bronzeball_orders)
+  - [`bronze.bet_prices`](#bronzebet_prices)
   - [`bronze.holidays`](#bronzeholidays)
 - [`silver`](#silver)
   - [`silver.dim_contest`](#silverdim_contest)
@@ -157,6 +158,19 @@ Static dictionary mapping each draw position (1-15) to its name. Primary key: `d
 | `draw_order` | Position in the draw order, 1-15 (primary key). |
 | `name` | Portuguese name of the position, e.g. `"PRIMEIRA BOLA"`. |
 
+### `bronze.bet_prices`
+
+Seed (a CSV in `dbt/seeds/`).
+
+Price of the minimum Lotofacil bet (15 numbers) over time, one row per price, keyed by the first contest sold at it. The Caixa API does not send the price, so it comes from the official acts and Caixa announcements in the source column. Where a source gives only a date (2009, 2014, 2015), the first contest is the first one drawn after it. The 2009 date has the weakest source. Primary key: `first_contest_number`, enforced in PostgreSQL via a post-hook.
+
+| Column | Description |
+|---|---|
+| `first_contest_number` | First contest sold at this price (primary key). |
+| `effective_date` | Date the source gives for the new price. |
+| `bet_price` | Price of the minimum bet (15 numbers), in BRL. |
+| `source` | Where the price and its start come from. |
+
 ### `bronze.holidays`
 
 Seed (a CSV in `dbt/seeds/`).
@@ -292,6 +306,7 @@ One row per contest — the numeric measures split out of `dim_contest`. Primary
 | `next_estimated_prize_amt` | Estimated main prize for the next contest, in BRL. |
 | `guarantee_fund_balance_amt` | Balance of Caixa's prize guarantee fund, in BRL. |
 | `total_prize_tier_one_amt` | Total amount paid out at the top prize tier (15 hits) for this contest, in BRL. |
+| `bet_price_amt` | Price of the minimum bet (15 numbers) when this contest was sold, in BRL, from the `bet_prices` seed. |
 
 ### `silver.fact_ball_draws`
 
@@ -378,6 +393,7 @@ Gold cube: one row per contest with everything about it in one place (draw date 
 | `next_estimated_prize_amt` | Estimated top prize of the next contest, in BRL. |
 | `guarantee_fund_balance_amt` | Balance of the guarantee fund, in BRL. |
 | `total_prize_tier_one_amt` | Total prize amount of the top tier, in BRL. |
+| `bet_price_amt` | Price of the minimum bet (15 numbers) when this contest was sold, in BRL. |
 
 ### `gold.similar_contests`
 

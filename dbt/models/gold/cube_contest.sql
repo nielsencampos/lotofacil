@@ -121,7 +121,8 @@ fact_contest_summary as (
         next_accumulated_amt,
         next_estimated_prize_amt,
         guarantee_fund_balance_amt,
-        total_prize_tier_one_amt
+        total_prize_tier_one_amt,
+        bet_price_amt
     from {{ ref('fact_contest_summary') }}
 ),
 
@@ -214,7 +215,8 @@ select
     s.next_accumulated_amt,
     s.next_estimated_prize_amt,
     s.guarantee_fund_balance_amt,
-    s.total_prize_tier_one_amt
+    s.total_prize_tier_one_amt,
+    s.bet_price_amt
 from dim_contest as c
 inner join dim_date as dd on c.draw_dim_date_id = dd.dim_date_id
 left join dim_date as nd on c.next_draw_dim_date_id = nd.dim_date_id

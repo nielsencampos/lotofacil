@@ -59,6 +59,59 @@ seeds:
           - unique
           - not_null
 
+  - name: bet_prices
+    description: >
+      Price of the minimum Lotofacil bet (15 numbers) over time, one row per
+      price, keyed by the first contest sold at it. The Caixa API does not send
+      the price, so it comes from the official acts and Caixa announcements in
+      the source column. Where a source gives only a date (2009, 2014, 2015),
+      the first contest is the first one drawn after it. The 2009 date has the
+      weakest source. Primary key: first_contest_number, enforced in
+      PostgreSQL via a post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Preço da aposta mínima da Lotofácil (15 dezenas) ao longo do tempo, uma linha por preço,
+          identificada pelo primeiro concurso vendido a esse preço. A API da Caixa não manda o
+          preço, então ele vem dos atos oficiais e dos anúncios da Caixa citados na coluna source.
+          Quando a fonte dá só uma data (2009, 2014 e 2015), o primeiro concurso é o primeiro
+          sorteado depois dela. A data de 2009 é a que tem a fonte mais fraca. Chave primária:
+          first_contest_number, garantida no PostgreSQL por um post-hook.
+    columns:
+      - name: first_contest_number
+        description: First contest sold at this price (primary key).
+        config:
+          meta:
+            description_pt_br: >
+              Primeiro concurso vendido a este preço (chave primária).
+        tests:
+          - unique
+          - not_null
+      - name: effective_date
+        description: Date the source gives for the new price.
+        config:
+          meta:
+            description_pt_br: >
+              Data que a fonte informa para o novo preço.
+        tests:
+          - not_null
+      - name: bet_price
+        description: Price of the minimum bet (15 numbers), in BRL.
+        config:
+          meta:
+            description_pt_br: >
+              Preço da aposta mínima (15 dezenas), em reais.
+        tests:
+          - not_null
+      - name: source
+        description: Where the price and its start come from.
+        config:
+          meta:
+            description_pt_br: >
+              De onde vêm o preço e o início da sua vigência.
+        tests:
+          - not_null
+
   - name: holidays
     description: >
       Brazilian national holidays, one row per date, from 2003 (the first
