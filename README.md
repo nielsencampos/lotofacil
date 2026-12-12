@@ -253,9 +253,13 @@ CLAUDE.md               Project rules for AI assistants
    ./update.sh
    ```
 
-   Fetches every contest not yet in `data/raw/` (starting from 1 the first
-   time) and stops as soon as the API has no more data. Run it again any
-   time to pick up newly drawn contests. Does not require PostgreSQL.
+   Asks the API for its latest contest and fetches every one not yet in
+   `data/raw/` (starting from 1 the first time). A contest the API has not
+   published in full yet (prizes still being worked out) is left for the next
+   run, and an API error fails the command instead of reading as "nothing
+   new". Run it again any time to pick up newly drawn contests; on GitHub the
+   [scheduled update](#scheduled-data-update) does it every day. Does not
+   require PostgreSQL.
 
 3. Load them into PostgreSQL and build the bronze models:
 
@@ -457,6 +461,36 @@ change without the matching `uv.lock` fails fast.
 
 `.github/workflows/pages.yml` publishes `docs/report/` to GitHub Pages when it
 changes on `main`.
+
+### Scheduled data update
+
+`.github/workflows/update-data.yml` keeps the data current with no one at the
+keyboard. It runs every day at 02:17 and 13:17 UTC (23:17 and 10:17 in
+Brasília; the draw is at 21:00) and can be started by hand from the Actions
+tab.
+
+1. It stops with an error if a `data/*` pull request is still open, so two
+   updates never compete over the report.
+2. It runs `lotofacil update --skip-load`. Nothing new ends the run there,
+   with no commit and no pull request; an API error fails it.
+3. With new contests, it builds and tests everything the way the `dbt` job
+   does and rebuilds the report.
+4. It opens a pull request from `data/contest-<number>` with the new JSON
+   files and the report, and turns on auto-merge: the pull request lands only
+   when the required checks pass. It never pushes to `main`.
+
+The pull request is opened with a GitHub App token, because events made with
+the workflow's own `GITHUB_TOKEN` start no other workflows: CI would never run
+on it and Pages would not publish the merge. Setting it up, once:
+
+- Create a GitHub App with read and write access to `Contents` and `Pull
+  requests`, install it on this repository only, and save its client ID as
+  the Actions variable `UPDATER_APP_CLIENT_ID` and a private key as the secret
+  `UPDATER_APP_PRIVATE_KEY`.
+- In the repository settings, turn on `Allow auto-merge` and, to delete the
+  `data/*` branches after the merge, `Automatically delete head branches`.
+- Add a branch ruleset on `main` that requires the `lint`, `text` and `dbt`
+  checks. Without it auto-merge has nothing to wait for and merges at once.
 
 ### Running it locally with `act`
 

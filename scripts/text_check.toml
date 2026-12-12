@@ -11,6 +11,8 @@ ignore = [
     { text = "os pull", rule = "GENERAL_NUMBER_AGREEMENT_ERRORS" },
     # "varia" is the verb here ("o collected_amt varia"), not the adjective "vária".
     { text = "o `collected_amt` varia", rule = "PARONYM_VARIA_340" },
+    # "GitHub App" is the product's name, given after "aplicativo do GitHub".
+    { text = "App", rule = "PT_BARBARISMS_REPLACE_APP" },
 ]
 
 [allow]
@@ -22,13 +24,14 @@ words = [
     # Tools and technologies.
     "dbt", "uv", "Ruff", "ruff", "codespell", "sqlfluff", "Postgres", "PostgreSQL", "psql",
     "JSONB", "DuckDB", "PySpark", "JVM", "Jinja", "jinja", "unaccent", "trim", "Compose",
-    "Actions", "Pages", "Code", "act", "templater", "runner",
+    "Actions", "Pages", "Code", "act", "templater", "runner", "Airflow",
     # The dbt layers and objects.
     "bronze", "silver", "gold", "raw", "seed", "seeds", "macros", "schema", "CTE", "CTEs",
     "constraints", "lock", "aliases", "join", "joins", "array", "arrays", "hash", "hashes", "ids", "yml", "lint",
     "Lint", "format", "rebuild", "hook", "hooks", "skills", "Seed", "Array", "transient",
     # Git and GitHub.
     "commit", "Commit", "commits", "Commits", "commitado", "commitados", "commitadas", "branch",
+    "branches",
     "merge", "push", "fork", "main", "repo", "release", "issue", "issues", "Issues", "PRs",
     "requests",
     # File names in prose and the language link.

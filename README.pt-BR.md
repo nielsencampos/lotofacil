@@ -268,10 +268,14 @@ CLAUDE.md               Regras do projeto para assistentes de IA
    ./update.sh
    ```
 
-   Baixa todos os concursos que ainda não estão em `data/raw/` (a partir do
-   1, na primeira vez) e para assim que a API não tiver mais dados. Rode de
-   novo quando quiser para pegar os concursos sorteados depois. Não precisa
-   do PostgreSQL.
+   Pergunta à API qual é o último concurso e baixa todos os que ainda não
+   estão em `data/raw/` (a partir do 1, na primeira vez). Um concurso que a
+   API ainda não publicou por completo (com o rateio dos prêmios em andamento)
+   fica para a próxima execução, e um erro da API faz o comando falhar, em vez
+   de parecer que não há nada novo. Rode de novo quando quiser para pegar os
+   concursos sorteados depois; no GitHub, a
+   [atualização agendada](#atualização-agendada-dos-dados) faz isso todo dia.
+   Não precisa do PostgreSQL.
 
 3. Carregue tudo no PostgreSQL e construa os modelos:
 
@@ -483,6 +487,39 @@ O `.github/workflows/ci.yml` roda em todo pull request e em todo push na
 
 Quando o `docs/report/` muda na `main`, ele é publicado no GitHub Pages pelo
 `.github/workflows/pages.yml`.
+
+### Atualização agendada dos dados
+
+O `.github/workflows/update-data.yml` mantém os dados em dia sem ninguém por
+perto. Ele roda todo dia às 02:17 e às 13:17 UTC (23:17 e 10:17 em Brasília;
+o sorteio é às 21h) e também pode ser disparado à mão pela aba Actions.
+
+1. Ele para com erro se ainda houver um pull request `data/*` aberto, para que
+   duas atualizações nunca disputem o relatório.
+2. Ele roda `lotofacil update --skip-load`. Se não houver nada novo, a
+   execução termina ali, sem commit e sem pull request; um erro da API faz ela
+   falhar.
+3. Com concursos novos, ele monta e testa tudo do mesmo jeito que o job `dbt`
+   e gera o relatório de novo.
+4. Ele abre um pull request a partir de `data/contest-<número>` com os JSON
+   novos e o relatório e liga o merge automático: o pull request só entra
+   quando as verificações obrigatórias do CI passam. Ele nunca faz push direto na `main`.
+
+O pull request é aberto com o token de um aplicativo do GitHub (um GitHub
+App), porque eventos feitos
+com o `GITHUB_TOKEN` do próprio workflow não disparam outros workflows: o CI
+nunca rodaria nele, e o Pages não publicaria o merge. A configuração, feita
+uma vez:
+
+- Crie o aplicativo com leitura e escrita em `Contents` e `Pull requests`,
+  instale-o só neste repositório e salve o ID de cliente dele como a variável
+  de Actions `UPDATER_APP_CLIENT_ID` e uma chave privada como o segredo
+  `UPDATER_APP_PRIVATE_KEY`.
+- Nas configurações do repositório, ligue `Allow auto-merge` e, para apagar
+  os branches `data/*` depois do merge, `Automatically delete head branches`.
+- Crie uma regra na `main` (um `ruleset`, na tela do GitHub) exigindo as
+  verificações `lint`, `text` e `dbt`. Sem ela, o merge automático não tem o
+  que esperar e acontece na hora.
 
 ### Rodando localmente com o `act`
 

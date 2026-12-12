@@ -36,6 +36,13 @@ As três primeiras ideias do roadmap anterior agora são o
 Os concursos parecidos são comparados com as contagens que o acaso prevê, e um teste do dbt
 avisa se dois concursos algum dia repetirem as 15 dezenas.
 
+## Feito na versão 1.2.0: a atualização agendada dos dados
+
+Um workflow do GitHub Actions busca os concursos novos todo dia, monta e testa tudo, gera
+o relatório de novo e abre um pull request que entra sozinho na `main` quando o CI passa (veja
+o [README](README.pt-BR.md#atualização-agendada-dos-dados)). Airflow ou outro agendador
+seria demais para duas execuções por dia.
+
 ## Próximos passos
 
 1. **Comportamento das vendas.** Como o `collected_amt` varia com o prêmio acumulado, o
@@ -96,8 +103,9 @@ avisa se dois concursos algum dia repetirem as 15 dezenas.
 - **Os feriados vêm da BrasilAPI**, que lista tudo como nacional, inclusive Carnaval,
   Sexta-feira Santa, Páscoa e Corpus Christi. O seed fica commitado;
   `uv run lotofacil holidays` o estende (mais ou menos uma vez por ano), e o teste
-  `dim_date_years_have_holidays` falha quando falta um ano. Uma coluna com o tipo de
-  feriado ou um `business_day_flg` exigiria decidir o que conta como dia útil.
+  `dim_date_years_have_holidays` falha quando falta um ano, o que também trava a
+  atualização agendada até o seed ser estendido (a próxima vez é em 2028). Uma coluna com o
+  tipo de feriado ou um `business_day_flg` exigiria decidir o que conta como dia útil.
 - **O texto da camada bronze fica como a fonte mandou.** Maiúsculas e remoção de acentos
   acontecem na silver, então as colunas de texto das camadas bronze e silver são diferentes de
   propósito.
