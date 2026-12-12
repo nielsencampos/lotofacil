@@ -36,12 +36,14 @@ As três primeiras ideias do roadmap anterior agora são o
 Os concursos parecidos são comparados com as contagens que o acaso prevê, e um teste do dbt
 avisa se dois concursos algum dia repetirem as 15 dezenas.
 
-## Feito na versão 1.2.0: a atualização agendada dos dados
+## Tentado na versão 1.2.0: a atualização agendada dos dados
 
-Um workflow do GitHub Actions busca os concursos novos todo dia, monta e testa tudo, gera
-o relatório de novo e abre um pull request que entra sozinho na `main` quando o CI passa (veja
-o [README](README.pt-BR.md#atualização-agendada-dos-dados)). Airflow ou outro agendador
-seria demais para duas execuções por dia.
+Um workflow do GitHub Actions ia buscar os concursos novos todo dia e abrir um pull request
+que entraria sozinho na `main` quando o CI passasse. A API da Caixa bloqueia os runners do
+GitHub (veja a limitação abaixo), então o workflow está desligado e os dados são atualizados
+à mão (veja o [README](README.pt-BR.md#atualizando-os-dados)). O que veio junto continua: o
+`lotofacil update` agora falha quando a API dá erro e espera os concursos publicados por
+completo, e a `main` exige as verificações do CI antes de um merge.
 
 ## Próximos passos
 
@@ -83,6 +85,13 @@ seria demais para duas execuções por dia.
 
 ## Limitações conhecidas dos dados
 
+- **A API da Caixa não responde aos runners do GitHub.** O firewall da Azion na frente do
+  `caixa.gov.br` responde 403 a eles, até para a página inicial do site, com ou sem
+  cabeçalhos de navegador, enquanto uma máquina no Brasil recebe 200. A busca precisa rodar
+  do Brasil, então a atualização dos dados é manual. Um runner próprio ou um proxy no Brasil
+  contornariam o bloqueio; um espelho mantido por terceiros não serve, porque o `data/raw/`
+  guarda exatamente o que a Caixa mandou.
+
 - **Só existem locais para a faixa principal.** A lista de municípios ganhadores não diz
   a faixa na fonte. Ela existe para todo concurso com ganhador de 15 acertos (3.353 de
   3.852, até o concurso 3852) e para nenhum sem, por isso o cubo a chama de `tier_15_*`.
@@ -103,9 +112,9 @@ seria demais para duas execuções por dia.
 - **Os feriados vêm da BrasilAPI**, que lista tudo como nacional, inclusive Carnaval,
   Sexta-feira Santa, Páscoa e Corpus Christi. O seed fica commitado;
   `uv run lotofacil holidays` o estende (mais ou menos uma vez por ano), e o teste
-  `dim_date_years_have_holidays` falha quando falta um ano, o que também trava a
-  atualização agendada até o seed ser estendido (a próxima vez é em 2028). Uma coluna com o
-  tipo de feriado ou um `business_day_flg` exigiria decidir o que conta como dia útil.
+  `dim_date_years_have_holidays` falha quando falta um ano (a próxima vez é em 2028). Uma
+  coluna com o tipo de feriado ou um `business_day_flg` exigiria decidir o que conta como
+  dia útil.
 - **O texto da camada bronze fica como a fonte mandou.** Maiúsculas e remoção de acentos
   acontecem na silver, então as colunas de texto das camadas bronze e silver são diferentes de
   propósito.

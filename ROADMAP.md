@@ -34,12 +34,14 @@ The first three ideas of the previous roadmap are now the
 Similar contests are compared with the counts chance predicts, and a dbt test warns if two
 contests ever repeat all 15 balls.
 
-## Done in version 1.2.0: the scheduled data update
+## Tried in version 1.2.0: the scheduled data update
 
-A GitHub Actions workflow fetches new contests every day, builds and tests them, rebuilds
-the report and opens a pull request that merges itself once CI passes (see the
-[README](README.md#scheduled-data-update)). Airflow or any other scheduler would be more
-than a couple of runs a day need.
+A GitHub Actions workflow was meant to fetch new contests every day and open a pull request
+that merges itself once CI passes. The Caixa API blocks GitHub's hosted runners (see the
+limit below), so the workflow is off and the data is updated by hand (see the
+[README](README.md#updating-the-data)). What came out of it stays: `lotofacil update` now
+fails on API errors and waits for contests published in full, and `main` requires the CI
+checks before a merge.
 
 ## Next
 
@@ -76,6 +78,13 @@ than a couple of runs a day need.
 
 ## Known data limits
 
+- **The Caixa API cannot be reached from GitHub's hosted runners.** The Azion firewall in
+  front of `caixa.gov.br` answers them with 403, even for the site's home page, with or
+  without browser headers, while a machine in Brazil gets 200. Fetching has to run from
+  Brazil, so data updates are manual. A self-hosted runner or a proxy in Brazil would work
+  around it; a third-party mirror would not do, since `data/raw/` keeps exactly what the
+  Caixa sent.
+
 - **Locations exist only for the top tier.** The winning-municipalities list has no tier
   in the source. It exists for every contest with a 15-hit winner (3,353 of 3,852, as of
   contest 3852) and for none without, so the cube names it `tier_15_*`. That is an
@@ -95,8 +104,8 @@ than a couple of runs a day need.
 - **Holidays come from BrasilAPI**, which lists everything as national, including
   Carnaval, Sexta-feira Santa, Pascoa and Corpus Christi. The seed is committed;
   `uv run lotofacil holidays` extends it (about once a year), and the
-  `dim_date_years_have_holidays` test fails when a year is missing, which also stops the
-  scheduled update until the seed is extended (next due in 2028). A holiday type
+  `dim_date_years_have_holidays` test fails when a year is missing (next due in 2028).
+  A holiday type
   column or a `business_day_flg` would need a decision on what counts.
 - **Bronze text stays as the source sent it.** Upper-casing and accent stripping happen
   in silver, so bronze and silver text columns are deliberately different.
