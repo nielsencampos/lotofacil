@@ -34,6 +34,13 @@ The first three ideas of the previous roadmap are now the
 Similar contests are compared with the counts chance predicts, and a dbt test warns if two
 contests ever repeat all 15 balls.
 
+## Done in version 1.2.0: the scheduled data update
+
+A GitHub Actions workflow fetches new contests every day, builds and tests them, rebuilds
+the report and opens a pull request that merges itself once CI passes (see the
+[README](README.md#scheduled-data-update)). Airflow or any other scheduler would be more
+than a couple of runs a day need.
+
 ## Next
 
 1. **Sales behavior.** How `collected_amt` moves with the accumulated prize, the day of
@@ -88,7 +95,8 @@ contests ever repeat all 15 balls.
 - **Holidays come from BrasilAPI**, which lists everything as national, including
   Carnaval, Sexta-feira Santa, Pascoa and Corpus Christi. The seed is committed;
   `uv run lotofacil holidays` extends it (about once a year), and the
-  `dim_date_years_have_holidays` test fails when a year is missing. A holiday type
+  `dim_date_years_have_holidays` test fails when a year is missing, which also stops the
+  scheduled update until the seed is extended (next due in 2028). A holiday type
   column or a `business_day_flg` would need a decision on what counts.
 - **Bronze text stays as the source sent it.** Upper-casing and accent stripping happen
   in silver, so bronze and silver text columns are deliberately different.

@@ -28,6 +28,8 @@ docker compose down -v  # drop the database; ./rebuild.sh restores everything fr
 
 `uv run lotofacil --help` lists the CLI (`init-db`, `update`, `fetch`, `load`, `holidays`,
 `report`). `uv run lotofacil report` rebuilds the statistics report (`docs/report/`) from gold.
+On GitHub, `.github/workflows/update-data.yml` fetches new contests twice a day and opens a
+`data/contest-<number>` PR that auto-merges when CI passes; it never pushes to `main`.
 
 ## Test
 
