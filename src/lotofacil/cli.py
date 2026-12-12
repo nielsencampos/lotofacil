@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import httpx
 import typer
 
 from lotofacil import fetch as fetch_module
@@ -60,7 +61,13 @@ def update(
     ),
 ) -> None:
     """Fetch every new contest since the last one saved and load it into PostgreSQL."""
-    fetched = fetch_module.sync_new_contests(data_dir)
+    try:
+        fetched, waiting = fetch_module.sync_new_contests(data_dir)
+    except httpx.HTTPError as error:
+        typer.echo(f"Caixa API error, nothing was saved after it: {error}", err=True)
+        raise typer.Exit(1) from error
+    if waiting is not None:
+        typer.echo(f"Contest {waiting} is not published in full yet; it will be fetched later")
     if not fetched:
         typer.echo("No new contests found")
         return

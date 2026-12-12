@@ -5,11 +5,12 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
-
-import httpx
+from typing import NamedTuple
 
 from lotofacil.api_client import fetch_contest, fetch_latest_contest_number
 from lotofacil.settings import settings
+
+FIRST_CONTEST_WITH_MONEY = 429  # before it the source sends valorArrecadado as 0
 
 
 def _output_path(contest_number: int, data_dir: Path) -> Path:
@@ -21,7 +22,10 @@ def save_contest(contest_number: int, data_dir: Path | None = None) -> Path:
     data_dir = data_dir or settings.lotofacil_data_dir
     data_dir.mkdir(parents=True, exist_ok=True)
 
-    payload = fetch_contest(contest_number)
+    return _write(fetch_contest(contest_number), contest_number, data_dir)
+
+
+def _write(payload: dict, contest_number: int, data_dir: Path) -> Path:
     path = _output_path(contest_number, data_dir)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return path
@@ -59,27 +63,47 @@ def _next_contest_number(data_dir: Path) -> int:
     return max(existing) + 1 if existing else 1
 
 
-def sync_new_contests(data_dir: Path | None = None, delay_seconds: float = 0.2) -> list[int]:
-    """Fetch every contest starting from the next missing number, one by one.
+class SyncResult(NamedTuple):
+    fetched: list[int]  # contest numbers saved, in order
+    waiting: int | None  # first contest the API has but has not published in full yet
 
-    The API has no "list all contests" endpoint, so this walks contest numbers
-    upward starting at whatever comes after the highest one already saved (or
-    1 if `data_dir` is empty), stopping as soon as the API errors out on a
-    contest number that doesn't exist yet.
+
+def is_complete(payload: dict) -> bool:
+    """Whether a contest payload is the final one, with the balls, the prizes and the sales.
+
+    Right after a draw the API may already list the contest while the prize split is still being
+    worked out. Every contest saved so far has tipoPublicacao 3, five prize tiers, 15 balls and,
+    from contest 429 on, the money collected, so anything short of that waits for the next run.
+    """
+    return (
+        payload.get("tipoPublicacao") == 3
+        and len(payload.get("listaRateioPremio") or []) == 5
+        and len(payload.get("listaDezenas") or []) == 15
+        and (
+            payload.get("numero", 0) < FIRST_CONTEST_WITH_MONEY
+            or (payload.get("valorArrecadado") or 0) > 0
+        )
+    )
+
+
+def sync_new_contests(data_dir: Path | None = None, delay_seconds: float = 0.2) -> SyncResult:
+    """Fetch every contest after the highest one saved, up to the latest the API publishes.
+
+    Asks the API for its latest contest first, so an API error (down, blocked, timing out) raises
+    instead of reading as "no new contests". A contest not yet published in full stops the sync
+    before it: it is saved on a later run, never half-filled.
     """
     data_dir = data_dir or settings.lotofacil_data_dir
     data_dir.mkdir(parents=True, exist_ok=True)
 
-    contest_number = _next_contest_number(data_dir)
+    latest = fetch_latest_contest_number()
     fetched: list[int] = []
-
-    while True:
-        try:
-            save_contest(contest_number, data_dir)
-        except httpx.HTTPStatusError:
-            break
+    for contest_number in range(_next_contest_number(data_dir), latest + 1):
+        payload = fetch_contest(contest_number)
+        if not is_complete(payload):
+            return SyncResult(fetched, contest_number)
+        _write(payload, contest_number, data_dir)
         fetched.append(contest_number)
-        contest_number += 1
         time.sleep(delay_seconds)
 
-    return fetched
+    return SyncResult(fetched, None)
