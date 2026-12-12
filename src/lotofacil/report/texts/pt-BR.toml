@@ -69,10 +69,10 @@ das 25 dezenas costumam ficar fora dela; o teste abaixo olha para todas de uma v
 <p><strong>Aqui a diferença é maior do que o acaso costuma explicar</strong> (p-valor corrigido
 {{ adjusted }}). A dezena que mais saiu tem {{ max_count }} aparições e a que menos saiu,
 {{ min_count }}: uma diferença de {{ spread }} entre elas. Isso descreve o passado e não diz qual
-dezena sai no próximo concurso. Um resultado assim pede uma explicação física (as bolas, os
-globos e o equipamento mudaram ao longo de mais de vinte anos), não uma estratégia de aposta. O
-teste também trata cada concurso como independente dos outros, o que vale para o sorteio, mas
-não diz nada sobre mudanças de equipamento ao longo do tempo.</p>
+dezena sai no próximo concurso. Uma explicação possível é física, nas bolas, nos globos ou em
+outra parte do equipamento, mas estes dados não dizem qual, nem se é alguma delas: eles não
+registram o equipamento usado em cada sorteio. O teste olha para o período inteiro, então
+também não diz quando a diferença apareceu. Em nenhum caso isso vira estratégia de aposta.</p>
 {% else %}
 <p>As contagens ficam dentro do que o acaso explica (p-valor corrigido {{ adjusted }}).</p>
 {% endif %}
@@ -142,6 +142,11 @@ tarifas. A parcela paga em prêmios quase não muda de um ano para outro.</p>
 """
 chart = { x = "Ano", y = "Arrecadação paga em prêmios" }
 table_year_head = ["Ano", "Arrecadação paga em prêmios"]
+partial_note = """
+* Ano incompleto, marcado no gráfico com o ponto vazado:{% if first_year_partial %}
+{{ money_first_year }} começa no concurso {{ first_contest }}, de {{ money_first_date }}, o primeiro
+com valores em dinheiro, e{% endif %} {{ last_year }} vai até {{ last_date }}.
+"""
 value_title = "Quanto volta de uma aposta"
 value_body = """
 <p>Com o preço atual da aposta simples, {{ price }} (do concurso {{ price_since }} em diante,
@@ -149,15 +154,22 @@ value_body = """
 em prêmios: {{ return_pct }} do que custou. Em média, quem aposta {{ price }} perde
 {{ loss }}. A tabela mostra de onde vem esse valor: a chance de cada faixa, o prêmio médio pago a
 cada ganhador e quanto a faixa devolve por aposta.</p>
-<p>O valor por aposta divide o dinheiro pago na faixa pelo número de apostas simples. Ele já conta
-os prêmios acumulados: o prêmio de 15 acertos que não sai num concurso entra no de um concurso
-seguinte.</p>
+<p>A conta de cada faixa é: <strong>dinheiro pago na faixa ÷ apostas simples vendidas</strong>, o
+mesmo que ganhadores × prêmio médio ÷ apostas. Ela usa os ganhadores que de fato houve, e não a
+chance, e por isso a chance multiplicada pelo prêmio médio dá um número um pouco diferente. A
+diferença maior é na faixa de 15 acertos: desde o concurso {{ price_since }} houve
+{{ winners_15 }} ganhadores, e a chance previa {{ expected_winners_15 }}; com a chance, a conta
+daria {{ odds_times_prize_15 }} por aposta em vez de {{ per_bet_15 }}. Essa faixa varia muito de
+um período para outro porque os ganhadores vêm juntos: quando sai uma combinação que muita gente
+joga, muitas apostas ganham juntas no mesmo concurso.</p>
+<p>Os prêmios acumulados também entram na conta: o prêmio de 15 acertos que não sai num concurso
+vai para um concurso seguinte.</p>
 """
 value_head = ["Acertos", "Chance", "Prêmio médio por ganhador", "Devolvido por aposta"]
 value_total = "Total"
 price_note = """
-O preço da aposta não vem da API da Caixa: ele está no seed <code>bet_prices</code>, com a fonte de
-cada reajuste (veja o <a href="https://github.com/nielsencampos/lotofacil/blob/main/docs/DATA_DICTIONARY.pt-BR.md">dicionário de dados</a>).
+O preço da aposta não vem da API da Caixa: ele está numa tabela de preços mantida no projeto
+(<code>bet_prices</code>), com a fonte de cada reajuste (veja o <a href="https://github.com/nielsencampos/lotofacil/blob/main/docs/DATA_DICTIONARY.pt-BR.md">dicionário de dados</a>).
 """
 
 [similarity]
@@ -178,7 +190,7 @@ examples_head = ["Concurso", "Data", "Concurso", "Data", "Dezenas em comum"]
 [method]
 title = "Como este relatório é feito"
 body = """
-<p>O relatório lê só as tabelas da camada gold do
+<p>O relatório lê só as tabelas finais do
 <a href="https://github.com/nielsencampos/lotofacil">projeto lotofacil</a>, montadas a partir
 dos resultados publicados pela Caixa, e é gerado de novo com um comando, sem acesso à rede:
 <code>uv run lotofacil report</code>. As contas estão em <code>src/lotofacil/report/</code>, com

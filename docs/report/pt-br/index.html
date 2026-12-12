@@ -133,10 +133,10 @@ das 25 dezenas costumam ficar fora dela; o teste abaixo olha para todas de uma v
 <p><strong>Aqui a diferença é maior do que o acaso costuma explicar</strong> (p-valor corrigido
 0,001). A dezena que mais saiu tem 2.400 aparições e a que menos saiu,
 2.208: uma diferença de 192 entre elas. Isso descreve o passado e não diz qual
-dezena sai no próximo concurso. Um resultado assim pede uma explicação física (as bolas, os
-globos e o equipamento mudaram ao longo de mais de vinte anos), não uma estratégia de aposta. O
-teste também trata cada concurso como independente dos outros, o que vale para o sorteio, mas
-não diz nada sobre mudanças de equipamento ao longo do tempo.</p>
+dezena sai no próximo concurso. Uma explicação possível é física, nas bolas, nos globos ou em
+outra parte do equipamento, mas estes dados não dizem qual, nem se é alguma delas: eles não
+registram o equipamento usado em cada sorteio. O teste olha para o período inteiro, então
+também não diz quando a diferença apareceu. Em nenhum caso isso vira estratégia de aposta.</p>
 
 <p>Detalhe técnico: as 15 dezenas de um sorteio saem sem reposição, então as contagens não são
 independentes. O teste usa a variância certa para esse caso. A fórmula comum do qui-quadrado daria
@@ -2356,6 +2356,25 @@ z
      <use xlink:href="#md5e776a3ba" x="440.688026" y="106.4233" style="fill: #fca311; stroke: #fca311"/>
     </g>
    </g>
+   <g id="line2d_23">
+    <defs>
+     <path id="m15d2c0c6e0" d="M 0 3.5 
+C 0.928211 3.5 1.81853 3.131218 2.474874 2.474874 
+C 3.131218 1.81853 3.5 0.928211 3.5 0 
+C 3.5 -0.928211 3.131218 -1.81853 2.474874 -2.474874 
+C 1.81853 -3.131218 0.928211 -3.5 0 -3.5 
+C -0.928211 -3.5 -1.81853 -3.131218 -2.474874 -2.474874 
+C -3.131218 -1.81853 -3.5 -0.928211 -3.5 0 
+C -3.5 0.928211 -3.131218 1.81853 -2.474874 2.474874 
+C -1.81853 3.131218 -0.928211 3.5 0 3.5 
+z
+" style="stroke: #fca311; stroke-width: 2"/>
+    </defs>
+    <g clip-path="url(#p69500eb836)">
+     <use xlink:href="#m15d2c0c6e0" x="75.451662" y="105.519331" style="fill: #14213d; stroke: #fca311; stroke-width: 2"/>
+     <use xlink:href="#m15d2c0c6e0" x="440.688026" y="106.4233" style="fill: #14213d; stroke: #fca311; stroke-width: 2"/>
+    </g>
+   </g>
    <g id="patch_3">
     <path d="M 57.189844 166.230828 
 L 57.189844 10.998828 
@@ -2377,25 +2396,36 @@ L 458.949844 166.230828
 </div>
   <details><summary>Ver os números em tabela</summary><table>
     <thead><tr><th>Ano</th><th class="n">Arrecadação paga em prêmios</th></tr></thead>
-    <tbody><tr><td>2009</td><td class="n">39,1%</td></tr><tr><td>2010</td><td class="n">39,2%</td></tr><tr><td>2011</td><td class="n">39,0%</td></tr><tr><td>2012</td><td class="n">38,6%</td></tr><tr><td>2013</td><td class="n">39,3%</td></tr><tr><td>2014</td><td class="n">39,2%</td></tr><tr><td>2015</td><td class="n">39,3%</td></tr><tr><td>2016</td><td class="n">38,6%</td></tr><tr><td>2017</td><td class="n">38,6%</td></tr><tr><td>2018</td><td class="n">38,5%</td></tr><tr><td>2019</td><td class="n">38,5%</td></tr><tr><td>2020</td><td class="n">38,4%</td></tr><tr><td>2021</td><td class="n">38,5%</td></tr><tr><td>2022</td><td class="n">38,7%</td></tr><tr><td>2023</td><td class="n">38,4%</td></tr><tr><td>2024</td><td class="n">38,7%</td></tr><tr><td>2025</td><td class="n">38,7%</td></tr><tr><td>2026</td><td class="n">38,5%</td></tr></tbody>
+    <tbody><tr><td>2009*</td><td class="n">39,1%</td></tr><tr><td>2010</td><td class="n">39,2%</td></tr><tr><td>2011</td><td class="n">39,0%</td></tr><tr><td>2012</td><td class="n">38,6%</td></tr><tr><td>2013</td><td class="n">39,3%</td></tr><tr><td>2014</td><td class="n">39,2%</td></tr><tr><td>2015</td><td class="n">39,3%</td></tr><tr><td>2016</td><td class="n">38,6%</td></tr><tr><td>2017</td><td class="n">38,6%</td></tr><tr><td>2018</td><td class="n">38,5%</td></tr><tr><td>2019</td><td class="n">38,5%</td></tr><tr><td>2020</td><td class="n">38,4%</td></tr><tr><td>2021</td><td class="n">38,5%</td></tr><tr><td>2022</td><td class="n">38,7%</td></tr><tr><td>2023</td><td class="n">38,4%</td></tr><tr><td>2024</td><td class="n">38,7%</td></tr><tr><td>2025</td><td class="n">38,7%</td></tr><tr><td>2026*</td><td class="n">38,5%</td></tr></tbody>
   </table></details>
+  <p class="data-line">* Ano incompleto, marcado no gráfico com o ponto vazado:
+2009 começa no concurso 429, de 25/05/2009, o primeiro
+com valores em dinheiro, e 2026 vai até 11/12/2026.
+</p>
   <h3>Quanto volta de uma aposta</h3>
   <p>Com o preço atual da aposta simples, R$ 3,50 (do concurso 3439 em diante,
 414 concursos), cada aposta devolveu em média <strong>R$ 1,37</strong>
 em prêmios: 39,2% do que custou. Em média, quem aposta R$ 3,50 perde
 R$ 2,13. A tabela mostra de onde vem esse valor: a chance de cada faixa, o prêmio médio pago a
 cada ganhador e quanto a faixa devolve por aposta.</p>
-<p>O valor por aposta divide o dinheiro pago na faixa pelo número de apostas simples. Ele já conta
-os prêmios acumulados: o prêmio de 15 acertos que não sai num concurso entra no de um concurso
-seguinte.</p>
+<p>A conta de cada faixa é: <strong>dinheiro pago na faixa ÷ apostas simples vendidas</strong>, o
+mesmo que ganhadores × prêmio médio ÷ apostas. Ela usa os ganhadores que de fato houve, e não a
+chance, e por isso a chance multiplicada pelo prêmio médio dá um número um pouco diferente. A
+diferença maior é na faixa de 15 acertos: desde o concurso 3439 houve
+965 ganhadores, e a chance previa 1.109; com a chance, a conta
+daria R$ 0,4926 por aposta em vez de R$ 0,4287. Essa faixa varia muito de
+um período para outro porque os ganhadores vêm juntos: quando sai uma combinação que muita gente
+joga, muitas apostas ganham juntas no mesmo concurso.</p>
+<p>Os prêmios acumulados também entram na conta: o prêmio de 15 acertos que não sai num concurso
+vai para um concurso seguinte.</p>
 
   <div class="scroll"><table>
     <thead><tr><th>Acertos</th><th class="n">Chance</th><th class="n">Prêmio médio por ganhador</th><th class="n">Devolvido por aposta</th></tr></thead>
     <tbody><tr><td>15</td><td class="n">1 em 3.268.760</td><td class="n">R$ 1.610.212,29</td><td class="n">R$ 0,4287</td></tr><tr><td>14</td><td class="n">1 em 21.791,73</td><td class="n">R$ 1.708,90</td><td class="n">R$ 0,0760</td></tr><tr><td>13</td><td class="n">1 em 691,80</td><td class="n">R$ 34,02</td><td class="n">R$ 0,0486</td></tr><tr><td>12</td><td class="n">1 em 59,87</td><td class="n">R$ 13,60</td><td class="n">R$ 0,2256</td></tr><tr><td>11</td><td class="n">1 em 11,40</td><td class="n">R$ 6,79</td><td class="n">R$ 0,5929</td></tr></tbody>
     <tfoot><tr><td>Total</td><td></td><td></td><td class="n">R$ 1,3718</td></tr></tfoot>
   </table></div>
-  <p class="data-line">O preço da aposta não vem da API da Caixa: ele está no seed <code>bet_prices</code>, com a fonte de
-cada reajuste (veja o <a href="https://github.com/nielsencampos/lotofacil/blob/main/docs/DATA_DICTIONARY.pt-BR.md">dicionário de dados</a>).
+  <p class="data-line">O preço da aposta não vem da API da Caixa: ele está numa tabela de preços mantida no projeto
+(<code>bet_prices</code>), com a fonte de cada reajuste (veja o <a href="https://github.com/nielsencampos/lotofacil/blob/main/docs/DATA_DICTIONARY.pt-BR.md">dicionário de dados</a>).
 </p>
 </section>
 
@@ -2422,7 +2452,7 @@ Aqui também não há p-valor, porque os pares compartilham concursos e não sã
 
 <section id="method">
   <h2>Como este relatório é feito</h2>
-  <p>O relatório lê só as tabelas da camada gold do
+  <p>O relatório lê só as tabelas finais do
 <a href="https://github.com/nielsencampos/lotofacil">projeto lotofacil</a>, montadas a partir
 dos resultados publicados pela Caixa, e é gerado de novo com um comando, sem acesso à rede:
 <code>uv run lotofacil report</code>. As contas estão em <code>src/lotofacil/report/</code>, com

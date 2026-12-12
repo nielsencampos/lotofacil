@@ -47,6 +47,7 @@ def context(report: Report, lang: str, env: Environment) -> dict[str, Any]:
         return fmt.number(value, lang, decimals)
 
     fairness, money, similarity = report.fairness, report.money, report.similarity
+    top = next(v for v in money.value if v.tier == 15)  # the 15-hit tier
     shared = {
         "contests": n(report.contests),
         "first_contest": str(money.first_contest),
@@ -64,6 +65,14 @@ def context(report: Report, lang: str, env: Environment) -> dict[str, Any]:
         "expected_value": fmt.money(money.expected_value, lang),
         "return_pct": fmt.percent(100 * money.expected_value / money.price, lang),
         "loss": fmt.money(money.price - money.expected_value, lang),
+        "money_first_date": fmt.day(money.first_date, lang),
+        "money_first_year": str(money.first_date.year),
+        "first_year_partial": money.first_date.year in money.partial_years,
+        "last_year": str(report.last.draw_date.year),
+        "winners_15": n(top.winners),
+        "expected_winners_15": n(top.expected_winners),
+        "per_bet_15": fmt.money(top.per_bet, lang, 4),
+        "odds_times_prize_15": fmt.money(top.probability * top.average_prize, lang, 4),
         "pairs": n(similarity.pairs),
         "expected_15": n(similarity.expected[15], 1),
         "no_identical": fmt.percent(100 * similarity.chance_of_no_identical, lang, 0),
@@ -186,8 +195,13 @@ def context(report: Report, lang: str, env: Environment) -> dict[str, Any]:
             ]
             for w in money.winners
         ],
-        "payout_svg": charts.payout_by_year(money.payout_by_year, t["money"]["chart"], lang),
-        "payout_rows": [(y, fmt.percent(v, lang)) for y, v in money.payout_by_year.items()],
+        "payout_svg": charts.payout_by_year(
+            money.payout_by_year, t["money"]["chart"], lang, money.partial_years
+        ),
+        "payout_rows": [
+            (f"{y}*" if y in money.partial_years else str(y), fmt.percent(v, lang))
+            for y, v in money.payout_by_year.items()
+        ],
         "value_rows": [
             [
                 str(v.tier),
