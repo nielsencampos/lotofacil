@@ -2,20 +2,20 @@ name: Update data
 
 # Fetches new contests from the Caixa API and, when there are any, opens a pull request with the
 # new JSON files and the rebuilt report, then turns on auto-merge: it lands on main only when the
-# required CI checks pass. Never pushes to main.
+# required CI checks pass. Never pushes to main. A run with nothing new ends without a commit or
+# a pull request.
 #
-# Lotofacil is drawn at 21:00 in Brasilia (00:00 UTC), on most days of the week. The first run
-# comes after the result is usually published; the second picks up one published late. A run with
-# nothing new ends without a commit or a pull request.
+# Manual only, and disabled in the repository's Actions settings: the Caixa API answers GitHub's
+# hosted runners with 403. The Azion firewall in front of caixa.gov.br blocks them by origin (even
+# the site's home page), and browser headers do not help, while the same call from a machine in
+# Brazil works. The workflow stays so it can be tried again if that changes: enable it, then run
+# it from the Actions tab. Until then, data is updated by hand (README, "Updating the data").
 #
 # The pull request is opened with a GitHub App token, not GITHUB_TOKEN: events from GITHUB_TOKEN
 # start no workflows, so CI would never run on the pull request and Pages would not publish the
 # merge. Needs the variable UPDATER_APP_CLIENT_ID and the secret UPDATER_APP_PRIVATE_KEY.
 
 on:
-  schedule:
-    - cron: "17 2 * * *"  # 23:17 in Brasilia
-    - cron: "17 13 * * *"  # 10:17 in Brasilia
   workflow_dispatch:
 
 # One update at a time; a run that starts while another is going waits for it.

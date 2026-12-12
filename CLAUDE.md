@@ -28,8 +28,9 @@ docker compose down -v  # drop the database; ./rebuild.sh restores everything fr
 
 `uv run lotofacil --help` lists the CLI (`init-db`, `update`, `fetch`, `load`, `holidays`,
 `report`). `uv run lotofacil report` rebuilds the statistics report (`docs/report/`) from gold.
-On GitHub, `.github/workflows/update-data.yml` fetches new contests twice a day and opens a
-`data/contest-<number>` PR that auto-merges when CI passes; it never pushes to `main`.
+Data updates are manual (`./update.sh`, `./rebuild.sh`, `uv run lotofacil report`, then a PR):
+the Caixa API answers GitHub's hosted runners with 403, so `.github/workflows/update-data.yml`
+is manual-only and disabled. `main` requires a PR with the `lint`, `text` and `dbt` checks.
 
 ## Test
 

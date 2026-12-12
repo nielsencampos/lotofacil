@@ -257,9 +257,8 @@ CLAUDE.md               Project rules for AI assistants
    `data/raw/` (starting from 1 the first time). A contest the API has not
    published in full yet (prizes still being worked out) is left for the next
    run, and an API error fails the command instead of reading as "nothing
-   new". Run it again any time to pick up newly drawn contests; on GitHub the
-   [scheduled update](#scheduled-data-update) does it every day. Does not
-   require PostgreSQL.
+   new". Run it again any time to pick up newly drawn contests (see
+   [Updating the data](#updating-the-data)). Does not require PostgreSQL.
 
 3. Load them into PostgreSQL and build the bronze models:
 
@@ -462,35 +461,46 @@ change without the matching `uv.lock` fails fast.
 `.github/workflows/pages.yml` publishes `docs/report/` to GitHub Pages when it
 changes on `main`.
 
-### Scheduled data update
+### Updating the data
 
-`.github/workflows/update-data.yml` keeps the data current with no one at the
-keyboard. It runs every day at 02:17 and 13:17 UTC (23:17 and 10:17 in
-Brasília; the draw is at 21:00) and can be started by hand from the Actions
-tab.
+New contests come in by hand, from a machine in Brazil:
 
-1. It stops with an error if a `data/*` pull request is still open, so two
-   updates never compete over the report.
-2. It runs `lotofacil update --skip-load`. Nothing new ends the run there,
-   with no commit and no pull request; an API error fails it.
-3. With new contests, it builds and tests everything the way the `dbt` job
-   does and rebuilds the report.
-4. It opens a pull request from `data/contest-<number>` with the new JSON
-   files and the report, and turns on auto-merge: the pull request lands only
-   when the required checks pass. It never pushes to `main`.
+```bash
+./update.sh                      # fetch the new contests into data/raw/
+./rebuild.sh                     # load, build and test everything
+uv run lotofacil report          # rebuild docs/report/
+```
 
-The pull request is opened with a GitHub App token, because events made with
-the workflow's own `GITHUB_TOKEN` start no other workflows: CI would never run
-on it and Pages would not publish the merge. Setting it up, once:
+Then commit `data/raw/` and `docs/report/` on a branch and open a pull
+request; Pages publishes the report once it is merged.
 
-- Create a GitHub App with read and write access to `Contents` and `Pull
-  requests`, install it on this repository only, and save its client ID as
-  the Actions variable `UPDATER_APP_CLIENT_ID` and a private key as the secret
+> [!NOTE]
+> **The scheduled update is off.** Version 1.2.0 shipped
+> `.github/workflows/update-data.yml` to do all of this on GitHub every day,
+> but the Caixa API answers GitHub's hosted runners with **`403 Forbidden`**.
+> A diagnostic run showed that the Azion firewall in front of `caixa.gov.br`
+> blocks them by origin: even the site's home page returns 403, browser
+> headers make no difference, and the same call from a machine in Brazil
+> returns 200. So the workflow is manual only and disabled in the Actions
+> settings. A self-hosted runner, a proxy in Brazil or a third-party mirror
+> of the API would get around it; none is used, the last one because
+> `data/raw/` must be exactly what the Caixa sent.
+
+The workflow is kept in case that changes. When enabled and run from the
+Actions tab, it fetches the new contests, builds and tests them the way the
+`dbt` job does, rebuilds the report and opens a `data/contest-<number>` pull
+request with auto-merge. It stops if a `data/*` pull request is still open
+and never pushes to `main`. It opens the pull request with a GitHub App token
+(events made with `GITHUB_TOKEN` start no other workflows, so CI would not run
+on it), which needs, once:
+
+- A GitHub App with read and write access to `Contents` and `Pull requests`,
+  installed on this repository only, with its client ID in the Actions
+  variable `UPDATER_APP_CLIENT_ID` and a private key in the secret
   `UPDATER_APP_PRIVATE_KEY`.
-- In the repository settings, turn on `Allow auto-merge` and, to delete the
-  `data/*` branches after the merge, `Automatically delete head branches`.
-- Add a branch ruleset on `main` that requires the `lint`, `text` and `dbt`
-  checks. Without it auto-merge has nothing to wait for and merges at once.
+- `Allow auto-merge` (and `Automatically delete head branches`) in the
+  repository settings.
+- A branch ruleset on `main` requiring the `lint`, `text` and `dbt` checks.
 
 ### Running it locally with `act`
 

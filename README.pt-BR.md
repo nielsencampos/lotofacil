@@ -273,9 +273,8 @@ CLAUDE.md               Regras do projeto para assistentes de IA
    API ainda não publicou por completo (com o rateio dos prêmios em andamento)
    fica para a próxima execução, e um erro da API faz o comando falhar, em vez
    de parecer que não há nada novo. Rode de novo quando quiser para pegar os
-   concursos sorteados depois; no GitHub, a
-   [atualização agendada](#atualização-agendada-dos-dados) faz isso todo dia.
-   Não precisa do PostgreSQL.
+   concursos sorteados depois (veja
+   [Atualizando os dados](#atualizando-os-dados)). Não precisa do PostgreSQL.
 
 3. Carregue tudo no PostgreSQL e construa os modelos:
 
@@ -488,38 +487,49 @@ O `.github/workflows/ci.yml` roda em todo pull request e em todo push na
 Quando o `docs/report/` muda na `main`, ele é publicado no GitHub Pages pelo
 `.github/workflows/pages.yml`.
 
-### Atualização agendada dos dados
+### Atualizando os dados
 
-O `.github/workflows/update-data.yml` mantém os dados em dia sem ninguém por
-perto. Ele roda todo dia às 02:17 e às 13:17 UTC (23:17 e 10:17 em Brasília;
-o sorteio é às 21h) e também pode ser disparado à mão pela aba Actions.
+Os concursos novos entram à mão, a partir de uma máquina no Brasil:
 
-1. Ele para com erro se ainda houver um pull request `data/*` aberto, para que
-   duas atualizações nunca disputem o relatório.
-2. Ele roda `lotofacil update --skip-load`. Se não houver nada novo, a
-   execução termina ali, sem commit e sem pull request; um erro da API faz ela
-   falhar.
-3. Com concursos novos, ele monta e testa tudo do mesmo jeito que o job `dbt`
-   e gera o relatório de novo.
-4. Ele abre um pull request a partir de `data/contest-<número>` com os JSON
-   novos e o relatório e liga o merge automático: o pull request só entra
-   quando as verificações obrigatórias do CI passam. Ele nunca faz push direto na `main`.
+```bash
+./update.sh                      # busca os concursos novos para data/raw/
+./rebuild.sh                     # carrega, monta e testa tudo
+uv run lotofacil report          # gera o docs/report/ de novo
+```
 
-O pull request é aberto com o token de um aplicativo do GitHub (um GitHub
-App), porque eventos feitos
-com o `GITHUB_TOKEN` do próprio workflow não disparam outros workflows: o CI
-nunca rodaria nele, e o Pages não publicaria o merge. A configuração, feita
-uma vez:
+Depois, faça commit de `data/raw/` e `docs/report/` num branch e abra um pull
+request; o Pages publica o relatório quando o pull request entrar na `main`.
 
-- Crie o aplicativo com leitura e escrita em `Contents` e `Pull requests`,
-  instale-o só neste repositório e salve o ID de cliente dele como a variável
-  de Actions `UPDATER_APP_CLIENT_ID` e uma chave privada como o segredo
+> [!NOTE]
+> **A atualização agendada está desligada.** A versão 1.2.0 trouxe o
+> `.github/workflows/update-data.yml` para fazer tudo isso no GitHub todo dia,
+> mas a API da Caixa responde **`403 Forbidden`** aos runners do GitHub. Um
+> teste de diagnóstico mostrou que o firewall da Azion na frente do
+> `caixa.gov.br` os bloqueia pela origem: até a página inicial do site
+> responde 403, cabeçalhos de navegador não mudam nada, e a mesma chamada
+> feita de uma máquina no Brasil responde 200. Por isso o workflow só roda à
+> mão e está desativado nas configurações de Actions. Um runner próprio, um
+> proxy no Brasil ou um espelho da API mantido por terceiros contornariam o
+> bloqueio; nenhum é usado, o último porque o `data/raw/` precisa ser
+> exatamente o que a Caixa mandou.
+
+O workflow continua no repositório caso isso mude. Ativado e disparado pela
+aba Actions, ele busca os concursos novos, monta e testa tudo do mesmo jeito
+que o job `dbt`, gera o relatório de novo e abre um pull request
+`data/contest-<número>` com merge automático. Ele para se ainda houver um pull
+request `data/*` aberto e nunca faz push na `main`. Ele abre o pull request
+com o token de um aplicativo do GitHub (um GitHub App), porque eventos feitos
+com o `GITHUB_TOKEN` não disparam outros workflows e o CI não rodaria nele. A
+configuração, feita uma vez:
+
+- Um aplicativo com leitura e escrita em `Contents` e `Pull requests`,
+  instalado só neste repositório, com o ID de cliente na variável de Actions
+  `UPDATER_APP_CLIENT_ID` e uma chave privada no segredo
   `UPDATER_APP_PRIVATE_KEY`.
-- Nas configurações do repositório, ligue `Allow auto-merge` e, para apagar
-  os branches `data/*` depois do merge, `Automatically delete head branches`.
-- Crie uma regra na `main` (um `ruleset`, na tela do GitHub) exigindo as
-  verificações `lint`, `text` e `dbt`. Sem ela, o merge automático não tem o
-  que esperar e acontece na hora.
+- `Allow auto-merge` (e `Automatically delete head branches`) ligados nas
+  configurações do repositório.
+- Uma regra na `main` (um `ruleset`, na tela do GitHub) exigindo as
+  verificações `lint`, `text` e `dbt`.
 
 ### Rodando localmente com o `act`
 
