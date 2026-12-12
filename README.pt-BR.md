@@ -42,7 +42,7 @@ camada `bronze` tipada, uma camada `silver` em esquema estrela (dimensões e
 fatos) e uma camada `gold` com cinco tabelas pensadas para quem vai ler os
 dados (um cubo largo por concurso, similaridade entre concursos, frequência
 das dezenas, atraso das dezenas e quinas de dezenas). Veja o
-[ROADMAP.md](ROADMAP.md) para os próximos passos.
+[ROADMAP.pt-BR.md](ROADMAP.pt-BR.md) para os próximos passos.
 
 ## Arquitetura
 
@@ -207,6 +207,10 @@ load.sh                 Carrega data/raw/ na transient.raw do PostgreSQL
 rebuild.sh              load.sh + dbt seed/run/test: rebuild completo num passo só
 workspace/              Notebooks Jupyter para exploração (fora do lint)
 docs/assets/            Identidade visual (logo)
+docs/SESSION_PROMPT.md  Prompt para colar no começo de uma sessão com um assistente de IA
+CLAUDE.md               Regras do projeto para assistentes de IA
+.claude/skills/         Skills de revisão para assistentes de IA (ponytail-review, ponytail-audit)
+.pre-commit-config.yaml Checagens que rodam a cada commit e no CI
 .github/workflows/      CI (lint + dbt build/test)
 .actrc                  Fixa a imagem do runner para rodar o CI localmente com act
 .env                    Credenciais e host locais (no .gitignore)
@@ -385,11 +389,24 @@ Duas armadilhas ao explorar o banco a partir de um notebook:
 ## Lint
 
 ```bash
-uv run ruff check src/
+uv run pre-commit install           # uma vez: roda as checagens a cada commit
+uv run pre-commit run --all-files   # roda em todo o repositório
 ```
 
-O Ruff exige linhas de até 100 caracteres. `data/` (JSON brutos) e
-`workspace/` (notebooks) ficam de fora.
+Os hooks usam as versões fixadas no `uv.lock`, então o Dependabot as mantém
+atualizadas:
+
+- **codespell** confere a ortografia em inglês no código, nos comentários e
+  na documentação. Os arquivos em português (`*.pt-BR.*`) ficam de fora,
+  porque o dicionário dele só tem inglês.
+- **Ruff** faz o lint e a formatação do Python, com linhas de até 100
+  caracteres. `data/` (JSON brutos) e `workspace/` (notebooks) ficam de fora.
+- **sqlfluff** faz o lint dos modelos e testes do dbt (dialeto PostgreSQL,
+  templater jinja com as funções nativas do dbt, então não precisa de banco):
+  palavras-chave em minúsculas, `as` explícito nos aliases, 100 colunas.
+  `uv run sqlfluff fix <arquivo>` corrige a maior parte. Os laços Jinja que
+  ele não consegue formatar ficam cercados por `-- noqa: disable=...`;
+  `dbt/macros/` não passa pelo lint.
 
 ## CI
 
@@ -397,7 +414,7 @@ O `.github/workflows/ci.yml` roda em todo pull request e em todo push na
 `main`. Os dois jobs instalam com `uv sync --locked`, então uma mudança no
 `pyproject.toml` sem o `uv.lock` correspondente falha logo de cara.
 
-- **lint**: `uv run ruff check src/`.
+- **lint**: `uv run pre-commit run --all-files` (codespell, Ruff, sqlfluff).
 - **dbt**: sobe um service container `postgres:18-alpine` e roda
   `lotofacil init-db` + `lotofacil load` (carregando os JSON já commitados em
   `data/raw/`, sem chamar a API da Caixa), seguidos de `dbt seed`,
@@ -447,9 +464,10 @@ sem abrir de verdade.
 
 ## Como contribuir
 
-Issues e pull requests são bem-vindos. Veja o [CONTRIBUTING.md](CONTRIBUTING.md)
-para o fluxo de trabalho, o [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) para o
-comportamento esperado e o [SECURITY.md](SECURITY.md) para relatar uma
+Issues e pull requests são bem-vindos. Veja o
+[CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md) para o fluxo de trabalho, o
+[CODE_OF_CONDUCT.pt-BR.md](CODE_OF_CONDUCT.pt-BR.md) para o comportamento
+esperado e o [SECURITY.pt-BR.md](SECURITY.pt-BR.md) para relatar uma
 vulnerabilidade de forma privada.
 
 ## Apoie

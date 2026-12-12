@@ -193,6 +193,10 @@ load.sh                 Loads data/raw/ into PostgreSQL's transient.raw
 rebuild.sh              load.sh + dbt seed/run/test — full rebuild in one step
 workspace/              Jupyter notebooks for ad-hoc exploration (not linted)
 docs/assets/            Visual identity (logo)
+docs/SESSION_PROMPT.md  Prompt to paste at the start of a session with an AI assistant
+CLAUDE.md               Project rules for AI assistants
+.claude/skills/         Review skills for AI assistants (ponytail-review, ponytail-audit)
+.pre-commit-config.yaml Checks run on every commit and in CI
 .github/workflows/      CI (lint + dbt build/test)
 .actrc                  Pins the runner image for local CI runs via act
 .env                    Local credentials/host config (gitignored)
@@ -363,11 +367,23 @@ Two gotchas when exploring the database from a notebook:
 ## Linting
 
 ```bash
-uv run ruff check src/
+uv run pre-commit install           # once: run the checks on every commit
+uv run pre-commit run --all-files   # run them on the whole tree
 ```
 
-Ruff enforces a 100-character line length. `data/` (raw JSON) and
-`workspace/` (notebooks) are excluded.
+The hooks run the versions pinned in `uv.lock`, so Dependabot keeps them
+current:
+
+- **codespell** checks English spelling in code, comments and docs. The
+  Brazilian Portuguese files (`*.pt-BR.*`) are skipped, since its dictionary
+  is English-only.
+- **Ruff** lints and formats Python with a 100-character line length.
+  `data/` (raw JSON) and `workspace/` (notebooks) are excluded.
+- **sqlfluff** lints the dbt models and tests (PostgreSQL dialect, jinja
+  templater with dbt builtins, so it needs no database): lower-case keywords,
+  explicit `as` on aliases, 100 columns. `uv run sqlfluff fix <file>` fixes
+  most findings. Jinja loops it cannot lay out are fenced with
+  `-- noqa: disable=...`; `dbt/macros/` is not linted.
 
 ## CI
 
@@ -375,7 +391,7 @@ Ruff enforces a 100-character line length. `data/` (raw JSON) and
 `main`. Both jobs install with `uv sync --locked`, so a `pyproject.toml`
 change without the matching `uv.lock` fails fast.
 
-- **lint**: `uv run ruff check src/`.
+- **lint**: `uv run pre-commit run --all-files` (codespell, Ruff, sqlfluff).
 - **dbt**: starts a `postgres:18-alpine` service container, then runs
   `lotofacil init-db` + `lotofacil load` (loading the JSON files already
   committed under `data/raw/` — no calls to the Caixa API) followed by
