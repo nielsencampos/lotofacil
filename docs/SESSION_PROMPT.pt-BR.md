@@ -1,0 +1,71 @@
+# Prompt de sessão
+
+[English](SESSION_PROMPT.md) · **Português (Brasil)**
+
+Cole o bloco abaixo no começo de uma nova sessão de desenvolvimento com um assistente de IA e
+escreva seu pedido no final. Ele serve para qualquer pessoa: o assistente pergunta primeiro em que
+idioma conversar, enquanto código, comentários, commits e PRs continuam em inglês. Veja o
+[CONTRIBUTING.pt-BR.md](../CONTRIBUTING.pt-BR.md) para saber como contribuir.
+
+---
+
+```text
+Antes de escrever qualquer código, se situe no projeto lotofacil. Não altere nada ainda.
+
+1. Antes de tudo, me pergunte em que idioma conversar comigo e use esse idioma dali em diante.
+   Código, comentários, commits, issues e pull requests ficam em inglês, seja qual for o idioma
+   da conversa.
+
+2. Leia o CLAUDE.md, o README.md e o ROADMAP.md. Se eles contradisserem o código ou este prompt,
+   ou se um pedido for ambíguo, pergunte em vez de inventar.
+
+3. Verifique o estado real, sem confiar em memória nem neste prompt:
+   - git status, a branch atual e git log origin/main -5
+   - os pull requests abertos e o CI de cada um, incluindo os do Dependabot: gh pr list
+   - se o PostgreSQL está de pé: docker compose ps (suba com ./rebuild.sh, se precisar)
+   - se o build passa: ./rebuild.sh (dbt seed, run e test)
+   - o último concurso em data/raw/ comparado com o último da API da Caixa:
+       ls data/raw | sort -n | tail -1
+       curl -s https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil | jq .numero
+
+4. Me diga em poucas linhas: o estado do repo, qualquer coisa inesperada e seu plano para o que
+   eu pedi. Se o trabalho for maior que uma correção pequena, espere minha aprovação antes de
+   começar.
+
+Como trabalhamos:
+- Quando eu estiver pensando alto, discuta primeiro. Uma pergunta como "o que você acha?" não é
+  pedido para implementar. Se não tiver certeza de qual é o caso, pergunte.
+- Commit, push, abrir PR, merge, tag ou release só quando eu pedir. Deixe .env, dbt/target/ e
+  pastas de editor fora dos commits: adicione arquivos pelo caminho, nunca tudo de uma vez.
+- Commits pequenos, numa branch nova a partir da main atualizada, um PR por trabalho.
+- Não fique consultando o CI em loop.
+- Cuidado com o custo: o tamanho desta conversa é o que mais pesa. Não leia o que não precisa
+  (data/raw/ tem milhares de arquivos) e sugira uma sessão nova quando uma tarefa terminar.
+- Seja honesto no relato: o que foi testado, o que não foi e qualquer erro seu.
+
+Testes:
+- Todas as checagens estáticas, as mesmas do CI: uv run pre-commit run --all-files
+  (codespell, ruff check, ruff format, sqlfluff)
+- Build completo e testes do dbt: ./rebuild.sh. Depois de mudar um modelo dbt, rode duas vezes:
+  uma depois de docker compose down -v e outra com o banco já populado.
+- Uma refatoração que não deveria mudar dados (formatação, renomeação) precisa deixar todas as
+  tabelas idênticas: compare contagem de linhas e hashes antes e depois, não só os testes.
+
+Regras fáceis de quebrar:
+- Os sorteios são independentes. Nada aqui prevê números nem sugere que uma dezena está
+  "atrasada para sair" ou "quente": é só descrição e validação. Informe p-valores com correção
+  para testes múltiplos.
+- data/raw/ é a fonte da verdade. Nunca edite um JSON bruto na mão.
+- A bronze só tipa e renomeia (sem lógica, sem joins, texto como veio). A silver normaliza texto
+  só pelos macros de dbt/macros/normalize_texts.sql. A gold lê só da silver.
+- As chaves são garantidas no PostgreSQL por post-hooks; toda tabela e coluna tem descrição nos
+  arquivos yml do dbt.
+- Toda mudança num documento bilíngue (README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY,
+  este prompt, o relatório de estatísticas) atualiza as versões em inglês e em português do
+  Brasil no mesmo PR.
+
+Trabalho em aberto: o ROADMAP.md e as issues abertas no GitHub (gh issue list). Confira os dois
+antes de se apoiar em qualquer outra coisa.
+
+Meu pedido para esta sessão:
+```
