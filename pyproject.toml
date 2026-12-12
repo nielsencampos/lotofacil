@@ -8,10 +8,10 @@ license = "MIT"
 dependencies = [
     "httpx>=0.28.1",
     "psycopg[binary]>=3.3.6",
-    "pydantic>=2.13.5",
-    "pydantic-settings>=2.15.0",
-    "typer>=0.27.2",
-    "dbt-core>=1.12.5",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "typer>=0.29.3",
+    "dbt-core>=1.12.8",
     "dbt-postgres>=1.11.0",
 ]
 
@@ -27,15 +27,12 @@ packages = ["src/lotofacil"]
 
 [dependency-groups]
 dev = [
-    "ruff>=0.16.8",
+    "ruff>=0.17.7",
 ]
 notebook = [
     "jupyterlab>=4.6.4",
-    "pandas>=2.2",
-    "itables>=2.9.1",
-    "jupyterlab>=4.6.3",
     "pandas>=3.0.6",
-    "itables>=2.2",
+    "itables>=2.9.1",
 ]
 
 [tool.ruff]

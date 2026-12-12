@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -15,14 +16,14 @@ jobs:
         with:
           enable-cache: true
 
-      - run: uv sync
+      - run: uv sync --locked
       - run: uv run ruff check src/
 
   dbt:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:18-alpine
         env:
           POSTGRES_DB: lotofacil
           POSTGRES_USER: lotofacil
@@ -47,7 +48,7 @@ jobs:
         with:
           enable-cache: true
 
-      - run: uv sync
+      - run: uv sync --locked
 
       # data/raw/ is committed to the repo, so this loads real history with
       # no calls to the Caixa API.
