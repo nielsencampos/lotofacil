@@ -9,7 +9,7 @@ only changes when the data does.
 from __future__ import annotations
 
 import io
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 
 import matplotlib
 
@@ -131,11 +131,26 @@ def distribution(dist: Distribution, labels: Mapping[str, str], lang: str, group
     return to_svg(fig)
 
 
-def payout_by_year(values: Mapping[int, float], labels: Mapping[str, str], lang: str) -> str:
-    """Share of the money collected that went back as prizes, year by year."""
+def payout_by_year(
+    values: Mapping[int, float], labels: Mapping[str, str], lang: str, partial: Sequence[int]
+) -> str:
+    """Share of the money collected that went back as prizes, year by year.
+
+    Years the data covers only in part get a hollow marker, explained in the text below the chart.
+    """
     fig, ax = figure(height=2.8)
     years = list(values)
     ax.plot(years, list(values.values()), color=ACCENT, linewidth=2, marker="o", markersize=5)
+    ax.plot(
+        list(partial),
+        [values[y] for y in partial],
+        linestyle="none",
+        marker="o",
+        markersize=7,
+        markerfacecolor=PANEL,
+        markeredgecolor=ACCENT,
+        markeredgewidth=2,
+    )
     ax.set_ylim(0, 100)
     ax.xaxis.set_major_locator(MaxNLocator(integer=True))
     ax.set_xlabel(labels["x"])

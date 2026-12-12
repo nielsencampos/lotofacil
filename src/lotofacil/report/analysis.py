@@ -48,15 +48,19 @@ class TierValue:
     probability: float
     average_prize: float  # money paid in the tier / its winners
     per_bet: float  # money paid in the tier / simple-bet equivalents sold
+    winners: int  # winners in the tier at the current price
+    expected_winners: float  # simple-bet equivalents * probability
 
 
 @dataclass(frozen=True)
 class Money:
     first_contest: int  # first contest with money data
+    first_date: date
     contests: int
     bets: float  # simple-bet equivalents: collected / price
     winners: list[TierWinners]
     payout_by_year: dict[int, float]  # year -> % of collected paid out in prizes
+    partial_years: list[int]  # years the data covers only in part (first and last)
     payout_total: float  # same, over every contest with money data
     price: float  # current price of the minimum bet
     price_since: int  # first contest at that price
@@ -152,6 +156,15 @@ def money(contests: list[Contest]) -> Money:
         totals[1] += c.collected
     payout_by_year = {year: 100 * p / t for year, (p, t) in sorted(by_year.items())}
     payout_total = 100 * sum(payout(c) for c in paid) / sum(c.collected for c in paid)
+    # The first year is partial when money data starts after its first contest. The last year is
+    # always the one in progress: its share is from the draws so far.
+    first_year, last_year = paid[0].draw_date.year, paid[-1].draw_date.year
+    partial_years = [last_year]
+    starts_late = any(
+        c.draw_date.year == first_year and c.number < paid[0].number for c in contests
+    )
+    if starts_late and first_year != last_year:
+        partial_years.insert(0, first_year)
 
     price = contests[-1].bet_price
     era = [c for c in paid if c.bet_price == price]
@@ -166,14 +179,18 @@ def money(contests: list[Contest]) -> Money:
                 stats.hits_probability(k),
                 paid_k / winners_k if winners_k else 0.0,
                 paid_k / era_bets,
+                winners_k,
+                era_bets * stats.hits_probability(k),
             )
         )
     return Money(
         first_contest=paid[0].number,
+        first_date=paid[0].draw_date,
         contests=len(paid),
         bets=bets,
         winners=winners,
         payout_by_year=payout_by_year,
+        partial_years=partial_years,
         payout_total=payout_total,
         price=price,
         price_since=era[0].number,

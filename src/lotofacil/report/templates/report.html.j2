@@ -113,6 +113,7 @@
     <thead><tr><th>{{ t.money.table_year_head[0] }}</th><th class="n">{{ t.money.table_year_head[1] }}</th></tr></thead>
     <tbody>{% for year, share in payout_rows %}<tr><td>{{ year }}</td><td class="n">{{ share }}</td></tr>{% endfor %}</tbody>
   </table></details>
+  <p class="data-line">{{ t.money.partial_note }}</p>
   <h3>{{ t.money.value_title }}</h3>
   {{ t.money.value_body }}
   <div class="scroll"><table>
