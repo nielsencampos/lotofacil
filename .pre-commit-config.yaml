@@ -28,3 +28,10 @@ repos:
         entry: uv run sqlfluff lint
         language: system
         files: ^dbt/(models|tests)/.*\.sql$
+
+      - id: data-dictionary
+        name: data dictionary is up to date (docs/DATA_DICTIONARY*.md)
+        entry: uv run python scripts/data_dictionary.py --check
+        language: system
+        pass_filenames: false
+        files: ^(dbt/(models|seeds)/.*\.yml|scripts/data_dictionary\..*|docs/DATA_DICTIONARY.*\.md)$

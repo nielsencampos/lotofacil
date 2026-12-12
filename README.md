@@ -191,9 +191,10 @@ docker-compose.yml      PostgreSQL service
 update.sh               Fetches new contests into data/raw/ (no Docker needed)
 load.sh                 Loads data/raw/ into PostgreSQL's transient.raw
 rebuild.sh              load.sh + dbt seed/run/test — full rebuild in one step
-scripts/                LanguageTool check of the pt-BR docs (languagetool.sh, check_text.py)
+scripts/                Data dictionary generator and the LanguageTool check of the pt-BR docs
 workspace/              Jupyter notebooks for ad-hoc exploration (not linted)
 docs/assets/            Visual identity (logo)
+docs/DATA_DICTIONARY.md Every table and column, generated from the dbt yml files
 docs/SESSION_PROMPT.md  Prompt to paste at the start of a session with an AI assistant
 CLAUDE.md               Project rules for AI assistants
 .claude/skills/         Review skills for AI assistants (ponytail-review, ponytail-audit)
@@ -292,6 +293,9 @@ silver, with no key of their own beyond the natural one.
 | gold    | `ball_frequency`            | one row per ball (1-25)                      | `ball_nbr`                            |
 | gold    | `ball_gap`                  | one row per ball (1-25)                      | `ball_nbr`                            |
 | gold    | `ball_quintets`              | one row per possible 5-ball combination     | `(ball_1_nbr .. ball_5_nbr)`          |
+
+Every column of every table is described in the
+[data dictionary](docs/DATA_DICTIONARY.md), generated from the dbt yml files.
 
 `cube_contest` carries the draw date and place, the drawn balls as two integer
 arrays (`balls_draw_order` in the order they came out, `balls_sorted` in numeric

@@ -5,14 +5,27 @@ seeds:
     description: >
       Static dictionary mapping each Lotofacil ball number (1-25) to its
       name. Primary key: number, enforced in PostgreSQL via a post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Dicionário fixo que liga cada dezena da Lotofácil (1 a 25) ao seu nome. Chave primária:
+          number, garantida no PostgreSQL por um post-hook.
     columns:
       - name: number
         description: Ball number, 1-25 (primary key).
+        config:
+          meta:
+            description_pt_br: >
+              Número da dezena, de 1 a 25 (chave primária).
         tests:
           - unique
           - not_null
       - name: name
         description: Portuguese name of the ball, e.g. "BOLA UM".
+        config:
+          meta:
+            description_pt_br: >
+              Nome da dezena em português, por exemplo, "BOLA UM".
         tests:
           - unique
           - not_null
@@ -21,14 +34,27 @@ seeds:
     description: >
       Static dictionary mapping each draw position (1-15) to its name.
       Primary key: draw_order, enforced in PostgreSQL via a post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Dicionário fixo que liga cada posição de sorteio (1 a 15) ao seu nome. Chave primária:
+          draw_order, garantida no PostgreSQL por um post-hook.
     columns:
       - name: draw_order
         description: Position in the draw order, 1-15 (primary key).
+        config:
+          meta:
+            description_pt_br: >
+              Posição na ordem do sorteio, de 1 a 15 (chave primária).
         tests:
           - unique
           - not_null
       - name: name
         description: Portuguese name of the position, e.g. "PRIMEIRA BOLA".
+        config:
+          meta:
+            description_pt_br: >
+              Nome da posição em português, por exemplo, "PRIMEIRA BOLA".
         tests:
           - unique
           - not_null
@@ -42,13 +68,30 @@ seeds:
       Santa, Pascoa and Corpus Christi, which are not legal holidays. When two
       holidays fall on the same date their names are joined with " / ".
       Primary key: holiday_date, enforced in PostgreSQL via a post-hook.
+    config:
+      meta:
+        description_pt_br: >
+          Feriados nacionais do Brasil, uma linha por data, de 2003 (o primeiro concurso) até o ano
+          que vem. Gerado a partir da BrasilAPI por `uv run lotofacil holidays` e commitado, para o
+          build não precisar de rede. A BrasilAPI lista todas as datas como nacionais, inclusive
+          Carnaval, Sexta-feira Santa, Páscoa e Corpus Christi, que não são feriados por lei. Quando
+          dois feriados caem na mesma data, os nomes são unidos com " / ". Chave primária:
+          holiday_date, garantida no PostgreSQL por um post-hook.
     columns:
       - name: holiday_date
         description: Date of the holiday (primary key).
+        config:
+          meta:
+            description_pt_br: >
+              Data do feriado (chave primária).
         tests:
           - unique
           - not_null
       - name: holiday_name
         description: Portuguese name of the holiday, e.g. "DIA DO TRABALHO".
+        config:
+          meta:
+            description_pt_br: >
+              Nome do feriado em português, por exemplo, "DIA DO TRABALHO".
         tests:
           - not_null

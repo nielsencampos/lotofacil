@@ -70,8 +70,11 @@ Everything is rebuilt from scratch on every run. Nothing is incremental.
   dbt builds the new table next to the old one and named indexes would collide.
 - Every model reads each input through its own leading import CTE that selects only the columns
   it uses, and never joins a bare `{{ ref() }}`.
-- Every table and column has an English description in the yml files; `persist_docs` writes
-  them as PostgreSQL comments. Every model has a tag (`bronze`, `silver`, `gold`, plus its kind).
+- Every table and column has an English `description` in the yml files, which `persist_docs`
+  writes as PostgreSQL comments, and a Brazilian Portuguese one in `config.meta.description_pt_br`.
+  `docs/DATA_DICTIONARY.md` and its pt-BR version are generated from both by
+  `uv run python scripts/data_dictionary.py`: never edit them by hand (a pre-commit hook checks
+  they are current). Every model has a tag (`bronze`, `silver`, `gold`, plus its kind).
 - Composite keys are tested with the custom generic test `unique_combination_of_columns`
   (`dbt/macros/`). Business rules get singular tests in `dbt/tests/`.
 - SQL style is checked by sqlfluff (lower-case keywords, explicit `as`, 100 columns). Jinja loops
@@ -94,12 +97,11 @@ Everything is rebuilt from scratch on every run. Nothing is incremental.
 
 User-facing docs are bilingual: the English file is the main one (`README.md`) and the Brazilian
 Portuguese translation sits beside it (`README.pt-BR.md`), with language links at the top of each.
-This covers README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, docs/SESSION_PROMPT.md and
-the statistics report. **Every doc change updates both versions in the same PR.** The Portuguese
-must read as written by a Brazilian, not machine-translated, and pass `scripts/check_text.py`
-(LanguageTool). Fix what it flags; add to `scripts/text_check.toml` only false positives,
-with the reason. This file (CLAUDE.md) is English
-only.
+This covers README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, docs/SESSION_PROMPT.md, the
+data dictionary (generated) and the statistics report. **Every doc change updates both versions in
+the same PR.** The Portuguese must read as written by a Brazilian, not machine-translated, and pass
+`scripts/check_text.py` (LanguageTool). Fix what it flags; add to `scripts/text_check.toml` only
+false positives, with the reason. This file (CLAUDE.md) is English only.
 
 ## Working rules
 

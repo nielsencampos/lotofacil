@@ -57,8 +57,9 @@ Rules that are easy to break:
 - `data/raw/` is the source of truth. Never edit a raw JSON file by hand.
 - Bronze types and renames only (no logic, no joins, text as sent). Silver normalizes text only
   through the macros in `dbt/macros/normalize_texts.sql`. Gold reads only from silver.
-- Keys are enforced in PostgreSQL by post-hooks; every table and column has a description in the
-  dbt yml files.
+- Keys are enforced in PostgreSQL by post-hooks. Every table and column has a description in the
+  dbt yml files, in English and in Brazilian Portuguese (`config.meta.description_pt_br`); after
+  changing one, regenerate the data dictionary: `uv run python scripts/data_dictionary.py`.
 - Every change to a bilingual doc (README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, this
   prompt, the statistics report) updates the English and the Brazilian Portuguese versions in the
   same PR.

@@ -205,9 +205,10 @@ docker-compose.yml      Serviço do PostgreSQL
 update.sh               Busca concursos novos para data/raw/ (sem Docker)
 load.sh                 Carrega data/raw/ na transient.raw do PostgreSQL
 rebuild.sh              load.sh + dbt seed/run/test: rebuild completo num passo só
-scripts/                Checagem dos documentos em pt-BR com o LanguageTool (languagetool.sh, check_text.py)
+scripts/                Gerador do dicionário de dados e checagem dos documentos em pt-BR com o LanguageTool
 workspace/              Notebooks Jupyter para exploração (fora do lint)
 docs/assets/            Identidade visual (logo)
+docs/DATA_DICTIONARY.md Todas as tabelas e colunas, gerado a partir dos yml do dbt
 docs/SESSION_PROMPT.md  Prompt para colar no começo de uma sessão com um assistente de IA
 CLAUDE.md               Regras do projeto para assistentes de IA
 .claude/skills/         Skills de revisão para assistentes de IA (ponytail-review, ponytail-audit)
@@ -308,6 +309,10 @@ a partir da silver, sem nenhuma chave além da natural.
 | gold    | `ball_frequency`            | uma linha por dezena (1-25)                  | `ball_nbr`                            |
 | gold    | `ball_gap`                  | uma linha por dezena (1-25)                  | `ball_nbr`                            |
 | gold    | `ball_quintets`             | uma linha por combinação possível de 5 dezenas | `(ball_1_nbr .. ball_5_nbr)`        |
+
+Todas as colunas de todas as tabelas estão descritas no
+[dicionário de dados](docs/DATA_DICTIONARY.pt-BR.md), gerado a partir dos yml
+do dbt.
 
 `cube_contest` traz a data e o local do sorteio, as dezenas sorteadas em dois
 arrays de inteiros (`balls_draw_order`, na ordem em que saíram, e

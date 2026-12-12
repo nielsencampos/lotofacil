@@ -1203,6 +1203,7 @@ dependencies = [
 dev = [
     { name = "codespell" },
     { name = "pre-commit" },
+    { name = "pyyaml" },
     { name = "ruff" },
     { name = "sqlfluff" },
 ]
@@ -1227,6 +1228,7 @@ requires-dist = [
 dev = [
     { name = "codespell", specifier = ">=2.4.3" },
     { name = "pre-commit", specifier = ">=4.7.0" },
+    { name = "pyyaml", specifier = ">=6.0.3" },
     { name = "ruff", specifier = ">=0.17.7" },
     { name = "sqlfluff", specifier = ">=4.6.0" },
 ]

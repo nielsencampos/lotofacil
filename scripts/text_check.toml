@@ -26,7 +26,7 @@ words = [
     # The dbt layers and objects.
     "bronze", "silver", "gold", "raw", "seed", "seeds", "macros", "schema", "CTE", "CTEs",
     "constraints", "lock", "aliases", "join", "joins", "array", "arrays", "hash", "hashes", "ids", "yml", "lint",
-    "Lint", "format", "rebuild", "hook", "hooks", "skills",
+    "Lint", "format", "rebuild", "hook", "hooks", "skills", "Seed", "Array", "transient",
     # Git and GitHub.
     "commit", "Commit", "commits", "Commits", "commitado", "commitados", "commitadas", "branch",
     "merge", "push", "fork", "main", "repo", "release", "issue", "issues", "Issues", "PRs",
@@ -34,7 +34,7 @@ words = [
     # File names in prose and the language link.
     "README", "LICENSE", "CONTRIBUTING", "SECURITY", "English",
     # Adjectives the dictionary misses.
-    "booleana",
+    "booleana", "booleano",
 ]
 
 [disabled]

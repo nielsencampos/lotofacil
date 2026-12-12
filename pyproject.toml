@@ -29,6 +29,7 @@ packages = ["src/lotofacil"]
 dev = [
     "codespell>=2.4.3",
     "pre-commit>=4.7.0",
+    "pyyaml>=6.0.3",
     "ruff>=0.17.7",
     "sqlfluff>=4.6.0",
 ]
@@ -76,5 +77,8 @@ load_macros_from_path = "dbt/macros"
 # codespell only knows English, so the Brazilian Portuguese docs (*.pt-BR.*)
 # are skipped instead of flooding it with false positives.
 skip = "./.git,./.venv,./data,./dbt/target,./dbt/logs,./dbt/dbt_packages,*.lock,*.svg,*.png,*.pt-BR.*"
+# The same goes for the Portuguese descriptions in the dbt yml files: every line of a
+# `description_pt_br: >` block, which all share one indent.
+ignore-multiline-regex = 'description_pt_br: >\n( +)\S[^\n]*\n(?:\1\S[^\n]*\n)*'
 # SQL aliases (fpt = fact_prize_tiers, nd = next date) and an API field name.
 ignore-words-list = "fpt,nd,serie"

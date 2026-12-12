@@ -1,0 +1,51 @@
+# The English text of docs/DATA_DICTIONARY.md around the table and column descriptions, which
+# come from the dbt yml files. Read by scripts/data_dictionary.py; the Brazilian Portuguese
+# version is scripts/data_dictionary.pt-BR.toml. Paragraphs are separated by a blank line.
+
+title = "Data dictionary"
+languages = "**English** · [Português (Brasil)](DATA_DICTIONARY.pt-BR.md)"
+intro = """
+Every table and column in the PostgreSQL database, by schema. The layers are explained in the
+[README](../README.md#architecture).
+
+This file is generated from the dbt yml files by `scripts/data_dictionary.py`: do not edit it by
+hand. Change the `description` (English) or the `config.meta.description_pt_br` (Portuguese) of
+the model, then run `uv run python scripts/data_dictionary.py`. The English text is also stored in
+PostgreSQL as comments: `\\d+ gold.cube_contest` in psql shows them, with the column types.
+"""
+contents = "Contents"
+seed = "Seed (a CSV in `dbt/seeds/`)."
+column_head = "| Column | Description |"
+
+[suffixes]
+title = "Column suffixes"
+intro = """
+Silver and gold column names end in a suffix that says what they hold. Bronze keeps names closer
+to the source.
+"""
+head = "| Suffix | Meaning |"
+
+[suffixes.meaning]
+_id = "key (primary or foreign)"
+_nbr = "number"
+_nm = "name"
+_cd = "code"
+_dt = "date"
+_flg = "boolean flag"
+_desc = "description"
+_amt = "decimal amount, in BRL for money"
+_qtty = "integer quantity"
+_pct = "percentage, 0 to 100"
+_avg = "decimal average"
+
+[schema]
+transient = "Each payload from the Caixa API, untouched, loaded by Python."
+bronze = """
+One table per JSON attribute that carries data, typed and renamed to English, plus the seeds.
+Text stays exactly as the source sent it.
+"""
+silver = """
+A star schema built from bronze: `dim_*` tables describe, `fact_*` tables measure. Text is
+normalized.
+"""
+gold = "Tables built from silver and shaped for a reader, each one independent."

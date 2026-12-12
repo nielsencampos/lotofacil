@@ -50,6 +50,10 @@ assistente segue. Para revisões, as skills `ponytail-review` e `ponytail-audit`
   `docker compose down -v` e outra com o banco já populado), para que o build e os testes do
   `dbt test` passem nos dois cenários. Uma mudança que não deveria alterar os dados, como
   formatação, precisa deixar todas as tabelas idênticas.
+- Toda tabela e coluna nos yml do dbt precisa de uma `description` em inglês e de uma
+  `config.meta.description_pt_br` em português. Depois de mudar alguma, rode
+  `uv run python scripts/data_dictionary.py` para atualizar o `docs/DATA_DICTIONARY*.md`; o
+  hook do pre-commit falha se você esquecer.
 - A documentação é bilíngue: `README.md` e `README.pt-BR.md`, e o mesmo vale para ROADMAP,
   CONTRIBUTING, CODE_OF_CONDUCT, SECURITY e o prompt de sessão. Altere as duas versões no
   mesmo pull request.

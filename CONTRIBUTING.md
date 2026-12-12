@@ -49,6 +49,10 @@ this pipeline.
   once over an already-populated database) so both the build and the `dbt test` suite pass
   in both scenarios. A change that should not alter the data, such as formatting, must leave
   every table identical.
+- Every table and column in the dbt yml files needs a `description` in English and a
+  `config.meta.description_pt_br` in Brazilian Portuguese. After changing them, run
+  `uv run python scripts/data_dictionary.py` to update `docs/DATA_DICTIONARY*.md`; the
+  pre-commit hook fails if you forget.
 - Docs are bilingual: `README.md` and `README.pt-BR.md`, and the same for ROADMAP,
   CONTRIBUTING, CODE_OF_CONDUCT, SECURITY and the session prompt. Change both versions in the
   same pull request.

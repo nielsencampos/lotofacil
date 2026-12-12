@@ -1,0 +1,53 @@
+# The Brazilian Portuguese text of docs/DATA_DICTIONARY.pt-BR.md around the table and column
+# descriptions, which come from the dbt yml files. Read by scripts/data_dictionary.py; the
+# English version is scripts/data_dictionary.en.toml. Paragraphs are separated by a blank line.
+
+title = "Dicionário de dados"
+languages = "[English](DATA_DICTIONARY.md) · **Português (Brasil)**"
+intro = """
+Todas as tabelas e colunas do banco PostgreSQL, por schema. As camadas são explicadas no
+[README](../README.pt-BR.md#arquitetura).
+
+Este arquivo é gerado a partir dos yml do dbt pelo `scripts/data_dictionary.py`: não o edite à
+mão. Mude a `description` (inglês) ou a `config.meta.description_pt_br` (português) do modelo e
+rode `uv run python scripts/data_dictionary.py`. O texto em inglês também fica no PostgreSQL como
+comentário: `\\d+ gold.cube_contest` no psql mostra os comentários, com os tipos das colunas.
+"""
+contents = "Conteúdo"
+seed = "Seed (um CSV em `dbt/seeds/`)."
+column_head = "| Coluna | Descrição |"
+
+[suffixes]
+title = "Sufixos das colunas"
+intro = """
+Os nomes das colunas das camadas silver e gold terminam num sufixo que diz o que elas guardam. A
+camada bronze mantém nomes mais próximos da fonte.
+"""
+head = "| Sufixo | Significado |"
+
+[suffixes.meaning]
+_id = "chave (primária ou estrangeira)"
+_nbr = "número"
+_nm = "nome"
+_cd = "código"
+_dt = "data"
+_flg = "indicador booleano"
+_desc = "descrição"
+_amt = "valor decimal, em reais quando é dinheiro"
+_qtty = "quantidade inteira"
+_pct = "percentual, de 0 a 100"
+_avg = "média decimal"
+
+[schema]
+transient = "Cada resposta da API da Caixa, intacta, carregada pelo Python."
+bronze = """
+Uma tabela por atributo do JSON que traz dados, tipada e renomeada para inglês, mais os seeds. O
+texto fica exatamente como a fonte mandou.
+"""
+silver = """
+Um esquema estrela construído a partir da camada bronze: as tabelas `dim_*` descrevem e as
+`fact_*` medem. O texto é normalizado.
+"""
+gold = """
+Tabelas construídas a partir da silver e pensadas para quem lê, cada uma independente das outras.
+"""

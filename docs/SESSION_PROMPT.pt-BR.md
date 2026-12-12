@@ -60,8 +60,9 @@ Regras fáceis de quebrar:
 - `data/raw/` é a fonte da verdade. Nunca edite um JSON bruto na mão.
 - A bronze só tipa e renomeia (sem lógica, sem joins, texto como veio). A silver normaliza texto
   só pelos macros de `dbt/macros/normalize_texts.sql`. A gold lê só da silver.
-- As chaves são garantidas no PostgreSQL por post-hooks; toda tabela e coluna tem descrição nos
-  arquivos yml do dbt.
+- As chaves são garantidas no PostgreSQL por post-hooks. Toda tabela e coluna tem descrição nos
+  arquivos yml do dbt, em inglês e em português (`config.meta.description_pt_br`); depois de
+  mudar uma, gere de novo o dicionário de dados: `uv run python scripts/data_dictionary.py`.
 - Toda mudança num documento bilíngue (README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY,
   este prompt, o relatório de estatísticas) atualiza as versões em inglês e em português do
   Brasil no mesmo PR.
