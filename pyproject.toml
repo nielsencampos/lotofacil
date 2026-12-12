@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 dependencies = [
-    "httpx>=0.28.1",
+    "httpx>=0.29.0",
     "psycopg[binary]>=3.3.10",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
@@ -34,8 +34,8 @@ dev = [
 ]
 notebook = [
     "jupyterlab>=4.6.4",
-    "pandas>=3.0.6",
-    "itables>=2.9.1",
+    "pandas>=3.1.2",
+    "itables>=2.9.2",
 ]
 
 [tool.ruff]
