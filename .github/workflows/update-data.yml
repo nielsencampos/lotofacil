@@ -1,0 +1,134 @@
+name: Update data
+
+# Fetches new contests from the Caixa API and, when there are any, opens a pull request with the
+# new JSON files and the rebuilt report, then turns on auto-merge: it lands on main only when the
+# required CI checks pass. Never pushes to main.
+#
+# Lotofacil is drawn at 21:00 in Brasilia (00:00 UTC), on most days of the week. The first run
+# comes after the result is usually published; the second picks up one published late. A run with
+# nothing new ends without a commit or a pull request.
+#
+# The pull request is opened with a GitHub App token, not GITHUB_TOKEN: events from GITHUB_TOKEN
+# start no workflows, so CI would never run on the pull request and Pages would not publish the
+# merge. Needs the variable UPDATER_APP_CLIENT_ID and the secret UPDATER_APP_PRIVATE_KEY.
+
+on:
+  schedule:
+    - cron: "17 2 * * *"  # 23:17 in Brasilia
+    - cron: "17 13 * * *"  # 10:17 in Brasilia
+  workflow_dispatch:
+
+# One update at a time; a run that starts while another is going waits for it.
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: lotofacil
+          POSTGRES_USER: lotofacil
+          POSTGRES_PASSWORD: lotofacil
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lotofacil -d lotofacil"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: lotofacil
+      POSTGRES_USER: lotofacil
+      POSTGRES_PASSWORD: lotofacil
+    steps:
+      - uses: actions/create-github-app-token@v3
+        id: app
+        with:
+          client-id: ${{ vars.UPDATER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.UPDATER_APP_PRIVATE_KEY }}
+
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ steps.app.outputs.token }}
+
+      # A data pull request still open (waiting for CI, or failed) would conflict with a new one
+      # over the report, so this run stops and leaves it to be fixed or merged first.
+      - name: Check for an open data pull request
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          open=$(gh pr list --state open --json headRefName \
+            --jq '[.[] | select(.headRefName | startswith("data/"))] | length')
+          if [ "$open" -gt 0 ]; then
+            echo "::error::A data pull request is still open; merge or close it first."
+            exit 1
+          fi
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - run: uv sync --locked
+
+      # Fails when the API errors (down, blocked, timing out); a contest not published in full
+      # yet is left for a later run.
+      - name: Fetch new contests
+        id: fetch
+        run: |
+          uv run lotofacil update --skip-load
+          new=$(git ls-files --others --exclude-standard data/raw | sed 's|data/raw/||; s|\.json$||' | sort -n)
+          if [ -z "$new" ]; then
+            echo "No new contests."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          first=$(echo "$new" | head -n 1)
+          last=$(echo "$new" | tail -n 1)
+          echo "new=true" >> "$GITHUB_OUTPUT"
+          echo "first=$first" >> "$GITHUB_OUTPUT"
+          echo "last=$last" >> "$GITHUB_OUTPUT"
+
+      # The same build and tests as CI, so a broken update never becomes a pull request.
+      - if: steps.fetch.outputs.new == 'true'
+        run: |
+          uv run lotofacil init-db
+          uv run lotofacil load
+          uv run dbt seed --project-dir dbt --profiles-dir dbt
+          uv run dbt run --project-dir dbt --profiles-dir dbt
+          uv run dbt test --project-dir dbt --profiles-dir dbt
+          uv run lotofacil report
+
+      - name: Open the pull request with auto-merge
+        if: steps.fetch.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          FIRST: ${{ steps.fetch.outputs.first }}
+          LAST: ${{ steps.fetch.outputs.last }}
+        run: |
+          if [ "$FIRST" = "$LAST" ]; then
+            contests="contest $LAST"
+          else
+            contests="contests $FIRST to $LAST"
+          fi
+          branch="data/contest-$LAST"
+          user_id=$(gh api "/users/${APP_SLUG}%5Bbot%5D" --jq .id)
+          git config user.name "${APP_SLUG}[bot]"
+          git config user.email "${user_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add data/raw docs/report
+          git commit -m "Add $contests"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "Add $contests" --body \
+            "Fetched by the [Update data workflow]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID): the new JSON files from the Caixa API and the rebuilt report. dbt build and tests passed in that run. Auto-merge lands it when CI passes."
+          gh pr merge "$branch" --auto --squash
