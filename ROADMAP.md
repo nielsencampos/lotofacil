@@ -8,33 +8,43 @@ file is for what doesn't yet, and for the open questions we already know about.
 ## Where we are
 
 `Caixa API -> data/raw -> transient.raw -> bronze -> silver -> gold`, all rebuilt from
-`data/raw/` with `./rebuild.sh`. The modeling is closed: a typed bronze layer, a
-silver star schema, `gold.cube_contest` (one wide row per contest, balls as arrays,
-winners per tier), `gold.similar_contests` (pairs of contests sharing 13+ of the
-same 15 balls), `gold.ball_frequency` (per ball, how often it came out, as a
-percentage, over several windows), `gold.ball_gap` (per ball, contests since it
+`data/raw/` with `./rebuild.sh`. The modeling is closed, and the statistics report reads
+it: a typed bronze layer, a silver star schema, `gold.cube_contest` (one wide row per
+contest, balls as arrays, winners per tier), `gold.similar_contests` (pairs of contests
+sharing 13+ of the same 15 balls), `gold.ball_frequency` (per ball, how often it came
+out, as a percentage, over several windows), `gold.ball_gap` (per ball, contests since it
 last came out, and how that compares with its own history) and `gold.ball_quintets`
-(every possible 5-ball combination, how many contests drew all 5 together -- 5
-because that is the mathematical floor two draws always share). No more gold
-tables are planned; the only thing left is *using* what's already there.
+(every possible 5-ball combination, how many contests drew all 5 together -- 5 because
+that is the mathematical floor two draws always share). No more gold tables are planned;
+the only thing left is *using* what's already there.
 
-## Next: statistics and probability
+## Done in version 1.1.0: the statistics report
 
-Ideas for notebooks in `workspace/`, roughly in the order worth doing them.
+The first three ideas of the previous roadmap are now the
+[statistics report](https://nielsencampos.github.io/lotofacil/)
+(`uv run lotofacil report`, see the [README](README.md#statistics-report)):
 
-1. **Do the draws look fair?** Test that the 25 balls come out equally often
-   (chi-square), and look at pairs, runs, the sum of the 15 balls and the even/odd
-   split. The expected result is that everything looks like a fair draw; the value is in
-   confirming it, and in knowing the data is sound.
-2. **Theory versus observed.** The chance of each tier is hypergeometric,
-   `C(15, k) * C(10, 15 - k) / C(25, 15)` for `k` hits. Compare it with the winners
-   actually reported per tier in `tier_*_winner_qtty`.
-3. **Payout and expected value.** `collected_amt` against the sum of
-   `winners * prize` over the tiers gives the share of sales that returns as prizes,
-   and from it the expected value of a bet. It needs no outside data.
-4. **Sales behavior.** How `collected_amt` moves with the accumulated prize, the day of
+1. **Do the draws look fair?** Ball frequency (with the variance of draws without
+   replacement), odd and even, the sum of the balls and runs, with Holm's correction.
+2. **Theory versus observed.** The hypergeometric odds of each tier against the winners
+   reported, using the bets implied by `collected_amt` and the new `bet_prices` seed.
+3. **Payout and expected value.** The share of the money collected paid as prizes, by
+   year, and what a bet returns at the current price.
+
+Similar contests are compared with the counts chance predicts, and a dbt test warns if two
+contests ever repeat all 15 balls.
+
+## Next
+
+1. **Sales behavior.** How `collected_amt` moves with the accumulated prize, the day of
    the week, holidays and the Independence draws. This is where a real effect exists.
-5. **Gaps.** Already backed by `gold.ball_gap` (current, max and average gap per
+2. **The ball-frequency result.** The report's frequency test rejects a fair draw
+   (adjusted p-value about 0.001 as of contest 3852), while odd/even, sums and runs look
+   fair. Looking afterwards, the deviation sits mostly in the second half of the history.
+   That split was chosen after seeing the data, so it is a lead, not a result. A follow-up
+   should say up front what it tests (for example, changes of equipment or venue, via
+   `location_nm` and dates) and correct for it. None of it would make a ball "due".
+3. **Gaps.** Already backed by `gold.ball_gap` (current, max and average gap per
    ball) -- descriptive only, nothing left to compute here.
 
 ### Ground rules
@@ -50,7 +60,8 @@ Ideas for notebooks in `workspace/`, roughly in the order worth doing them.
 
 ### Tooling
 
-- Add `scipy`, `statsmodels` and `matplotlib` to the `notebook` dependency group
+- `scipy` and `matplotlib` are runtime dependencies now (the report uses them); add
+  `statsmodels` to the `notebook` group when a notebook needs it
   (`uv add --group notebook ...`).
 - Stay with pandas, SQL or DuckDB. PySpark would only add a JVM for a few thousand contests.
 - [CLAUDE.md](CLAUDE.md) records these rules and the data caveats below, so every
@@ -67,8 +78,13 @@ Ideas for notebooks in `workspace/`, roughly in the order worth doing them.
   `tier_15_winner_qtty` in 79 contests (as of contest 3852), usually by a few units. The
   largest gap is contest 2034: the source reports 103 winners, but its municipalities
   add up to 43. Both are kept as the source sent them.
-- **The price of a bet is not in the data**, and it changed over the years. Estimating
-  the number of bets per contest needs a seed with the price by period.
+- **The price of a bet is not in the API.** It comes from the `bet_prices` seed, built
+  from official acts and Caixa announcements. For 2009, 2014 and 2015 the source gives
+  only a date, so the first contest at the new price is the first one drawn after it;
+  the 2009 date has the weakest source. The number of bets is estimated as
+  `collected_amt / bet_price_amt` in simple-bet equivalents.
+- **Money figures start at contest 429.** Before it, `collected_amt` and the other money
+  columns are 0 in the source, so the report's money sections start there.
 - **Holidays come from BrasilAPI**, which lists everything as national, including
   Carnaval, Sexta-feira Santa, Pascoa and Corpus Christi. The seed is committed;
   `uv run lotofacil holidays` extends it (about once a year), and the

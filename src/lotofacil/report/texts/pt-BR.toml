@@ -1,0 +1,192 @@
+# Textos do relatório em português. Cada texto é um template Jinja: os valores entre {{ }} vêm
+# de lotofacil/report/build.py, já formatados para esta língua. A versão em inglês (a principal)
+# é en.toml, com as mesmas chaves. Pode usar HTML simples (<strong>, <em>, <code>).
+
+lang = "pt-BR"
+title = "Lotofácil em números"
+subtitle = "O que mais de vinte anos de sorteios mostram, e o que eles não podem mostrar."
+other_language = '<a href="../">English</a>'
+data_line = "Dados até o concurso {{ last_contest }}, de {{ last_date }}: {{ contests }} concursos desde {{ first_date }}."
+
+[warning]
+title = "Antes de tudo"
+body = """
+<p>Cada sorteio é independente dos outros. Nada do que aconteceu antes muda a chance de qualquer
+dezena no próximo concurso: nenhuma dezena está "atrasada" ou "quente", e nenhuma estatística
+deste relatório ajuda a escolher números. Aqui só se descreve o passado e se confere se ele parece
+com um sorteio justo.</p>
+<p>Aposta é entretenimento, não investimento: em média, mais da metade do dinheiro apostado não
+volta (veja <a href="#money">para onde vai o dinheiro</a>). Jogo é proibido para menores de 18
+anos. Se apostar deixou de ser diversão, procure ajuda.</p>
+"""
+odds_title = "As chances de uma aposta simples (15 dezenas)"
+odds_head = ["Acertos", "Chance"]
+odds_row = "1 em {{ odds }}"
+odds_any = "Qualquer prêmio (11 ou mais acertos): 1 em {{ odds }}."
+
+[reading]
+title = "Como ler este relatório"
+body = """
+<p>Para cada pergunta, o relatório compara o que aconteceu com o que um sorteio justo produziria:
+15 dezenas tiradas de 25, todas as combinações com a mesma chance. Esse valor esperado vem de
+contas exatas, não de simulação.</p>
+<p>O <strong>p-valor</strong> diz com que frequência um sorteio justo produziria uma diferença
+pelo menos tão grande quanto a observada. Um p-valor pequeno (abaixo de 0,05) indica uma
+diferença maior do que o acaso costuma explicar; um p-valor grande indica que os dados combinam
+com um sorteio justo. Como o relatório faz {{ tests }} testes, os p-valores passam pela
+<strong>correção de Holm</strong>: quanto mais testes, mais fácil achar uma diferença por puro
+acaso, e a correção compensa isso.</p>
+"""
+
+[fairness]
+title = "O sorteio parece justo?"
+intro = "Quatro testes, todos sobre os {{ contests }} concursos:"
+head = ["Teste", "O que confere", "Estatística", "Graus de liberdade", "p-valor", "p-valor corrigido", "Resultado"]
+ok = "Compatível com um sorteio justo"
+flag = "Diferença maior do que o acaso explica"
+
+[fairness.tests.frequency]
+name = "Frequência das dezenas"
+what = "Se cada dezena saiu o mesmo número de vezes"
+[fairness.tests.odd]
+name = "Pares e ímpares"
+what = "Quantas dezenas ímpares cada sorteio tem"
+[fairness.tests.sum]
+name = "Soma das dezenas"
+what = "A soma das 15 dezenas de cada sorteio"
+[fairness.tests.runs]
+name = "Sequências"
+what = "Em quantos blocos de números seguidos as dezenas aparecem"
+
+[frequency]
+title = "Frequência das dezenas"
+body = """
+<p>Num sorteio justo, cada dezena sai em 15 de cada 25 concursos: {{ expected }} vezes em
+{{ contests }} concursos. A faixa cinza mostra onde a contagem de cada dezena costuma cair (dois
+desvios-padrão em torno do esperado, cerca de 95% das vezes). Mesmo num sorteio justo, uma ou duas
+das 25 dezenas costumam ficar fora dela; o teste abaixo olha para todas de uma vez.</p>
+{% if significant %}
+<p><strong>Aqui a diferença é maior do que o acaso costuma explicar</strong> (p-valor corrigido
+{{ adjusted }}). A dezena que mais saiu tem {{ max_count }} aparições e a que menos saiu,
+{{ min_count }}: uma diferença de {{ spread }} entre elas. Isso descreve o passado e não diz qual
+dezena sai no próximo concurso. Um resultado assim pede uma explicação física (as bolas, os
+globos e o equipamento mudaram ao longo de mais de vinte anos), não uma estratégia de aposta. O
+teste também trata cada concurso como independente dos outros, o que vale para o sorteio, mas
+não diz nada sobre mudanças de equipamento ao longo do tempo.</p>
+{% else %}
+<p>As contagens ficam dentro do que o acaso explica (p-valor corrigido {{ adjusted }}).</p>
+{% endif %}
+<p>Detalhe técnico: as 15 dezenas de um sorteio saem sem reposição, então as contagens não são
+independentes. O teste usa a variância certa para esse caso. A fórmula comum do qui-quadrado daria
+um valor 2,4 vezes menor e faria qualquer sorteio parecer justo demais.</p>
+"""
+chart = { x = "Dezena", y = "Vezes que saiu", observed = "Observado", expected = "Esperado num sorteio justo", band = "Faixa usual (±2 desvios-padrão)" }
+table_head = ["Dezena", "Vezes que saiu", "Esperado"]
+
+[odd]
+title = "Pares e ímpares"
+body = """
+<p>Das 25 dezenas, 13 são ímpares e 12 são pares, então a maioria dos sorteios tem 7 ou 8
+ímpares. O gráfico compara a parcela de concursos com cada quantidade de ímpares com a de um
+sorteio justo. {% if significant %}A diferença é maior do que o acaso costuma explicar (p-valor
+corrigido {{ adjusted }}).{% else %}Os dados combinam com um sorteio justo (p-valor corrigido
+{{ adjusted }}).{% endif %}</p>
+"""
+chart = { x = "Dezenas ímpares no sorteio", y = "Concursos", observed = "Observado", expected = "Esperado num sorteio justo" }
+
+[sum]
+title = "Soma das dezenas"
+body = """
+<p>A soma das 15 dezenas vai de 120 a 270, mas em 96% dos sorteios justos fica entre 159 e 231,
+em torno de 195. O gráfico agrupa as somas em faixas de 5.
+{% if significant %}A diferença é maior do que o acaso costuma explicar (p-valor
+corrigido {{ adjusted }}).{% else %}Os dados combinam com um sorteio justo (p-valor corrigido
+{{ adjusted }}).{% endif %} O teste agrupa as somas em {{ groups }} faixas de mesma probabilidade.</p>
+"""
+chart = { x = "Soma das 15 dezenas", y = "Concursos", observed = "Observado", expected = "Esperado num sorteio justo" }
+
+[runs]
+title = "Sequências"
+body = """
+<p>Em ordem crescente, as 15 dezenas formam blocos de números seguidos: 1, 2, 3, 7, 9, 10 são três
+blocos. Num sorteio justo, três de cada quatro sorteios têm de 6 a 8 blocos. {% if significant %}A diferença é maior do
+que o acaso costuma explicar (p-valor corrigido {{ adjusted }}).{% else %}Os dados combinam com
+um sorteio justo (p-valor corrigido {{ adjusted }}).{% endif %}</p>
+"""
+chart = { x = "Blocos de números seguidos", y = "Concursos", observed = "Observado", expected = "Esperado num sorteio justo" }
+
+[winners]
+title = "Chances e ganhadores"
+body = """
+<p>Se cada aposta tem a chance da tabela do início, o número esperado de ganhadores de uma faixa é
+o número de apostas vezes essa chance. O número de apostas não vem da Caixa: é o valor arrecadado
+dividido pelo preço da aposta simples. Quem marca 16 dezenas paga o preço de 16 apostas simples e
+concorre como 16 delas, então a conta continua certa. São {{ bets }} apostas simples equivalentes, do concurso
+{{ first_contest }} em diante ({{ money_contests }} concursos; antes dele a fonte não traz valores
+em dinheiro).</p>
+<p>Nas faixas mais baixas, observado e esperado ficam muito perto. Nas de 14 e 15 acertos os
+ganhadores são poucos e chegam em grupos: muita gente repete os mesmos números (datas, sequências,
+o jogo da semana passada), e quando essas combinações saem, saem para muitos de uma vez. A
+diferença não muda a chance de ninguém. Por isso esta tabela não tem p-valor: as apostas não são
+independentes umas das outras.</p>
+"""
+head = ["Acertos", "Chance", "Ganhadores esperados", "Ganhadores informados", "Informados / esperados"]
+
+[money]
+title = "Para onde vai o dinheiro"
+body = """
+<p>Do concurso {{ first_contest }} em diante, {{ payout_total }} do valor arrecadado voltou aos
+apostadores como prêmio. O resto vai para repasses definidos em lei (seguridade social, esporte,
+cultura, segurança pública e outros), para a reserva que garante os prêmios e para custos e
+tarifas. A parcela paga em prêmios quase não muda de um ano para outro.</p>
+"""
+chart = { x = "Ano", y = "Arrecadação paga em prêmios" }
+table_year_head = ["Ano", "Arrecadação paga em prêmios"]
+value_title = "Quanto volta de uma aposta"
+value_body = """
+<p>Com o preço atual da aposta simples, {{ price }} (do concurso {{ price_since }} em diante,
+{{ price_contests }} concursos), cada aposta devolveu em média <strong>{{ expected_value }}</strong>
+em prêmios: {{ return_pct }} do que custou. Em média, quem aposta {{ price }} perde
+{{ loss }}. A tabela mostra de onde vem esse valor: a chance de cada faixa, o prêmio médio pago a
+cada ganhador e quanto a faixa devolve por aposta.</p>
+<p>O valor por aposta divide o dinheiro pago na faixa pelo número de apostas simples. Ele já conta
+os prêmios acumulados: o prêmio de 15 acertos que não sai num concurso entra no de um concurso
+seguinte.</p>
+"""
+value_head = ["Acertos", "Chance", "Prêmio médio por ganhador", "Devolvido por aposta"]
+value_total = "Total"
+price_note = """
+O preço da aposta não vem da API da Caixa: ele está no seed <code>bet_prices</code>, com a fonte de
+cada reajuste (veja o <a href="https://github.com/nielsencampos/lotofacil/blob/main/docs/DATA_DICTIONARY.pt-BR.md">dicionário de dados</a>).
+"""
+
+[similarity]
+title = "Concursos parecidos"
+body = """
+<p>Dois concursos quaisquer têm, em média, 9 dezenas em comum. Ter 13, 14 ou até as 15 iguais é
+raro para um par, mas há {{ pairs }} pares de concursos, então alguns pares muito parecidos são
+esperados. A chance de dois sorteios terem k dezenas em comum é a mesma de uma aposta acertar k
+dezenas, o que dá o número esperado de pares.</p>
+<p>Até agora nenhum par de concursos repetiu as 15 dezenas, mas um sorteio justo produziria cerca de
+{{ expected_15 }} pares assim. Não ter nenhum é comum: acontece em {{ no_identical }} das vezes.
+Aqui também não há p-valor, porque os pares compartilham concursos e não são independentes.</p>
+"""
+head = ["Dezenas em comum", "Pares observados", "Pares esperados"]
+examples_title = "Os pares mais recentes com 14 dezenas em comum"
+examples_head = ["Concurso", "Data", "Concurso", "Data", "Dezenas em comum"]
+
+[method]
+title = "Como este relatório é feito"
+body = """
+<p>O relatório lê só as tabelas da camada gold do
+<a href="https://github.com/nielsencampos/lotofacil">projeto lotofacil</a>, montadas a partir
+dos resultados publicados pela Caixa, e é gerado de novo com um comando, sem acesso à rede:
+<code>uv run lotofacil report</code>. As contas estão em <code>src/lotofacil/report/</code>, com
+testes.</p>
+<p>Foram feitos {{ tests }} testes de hipótese, todos listados na seção sobre o sorteio, com
+correção de Holm. As comparações de ganhadores e de concursos parecidos são descritivas, sem
+p-valor. Limitações conhecidas: os valores em dinheiro só existem do concurso {{ first_contest }}
+em diante, e as datas dos reajustes de 2009, 2014 e 2015 vêm só da data informada pela fonte.</p>
+"""
+table_view = "Ver os números em tabela"
+footer = "Gerado a partir dos dados até o concurso {{ last_contest }}. Código aberto, licença MIT."

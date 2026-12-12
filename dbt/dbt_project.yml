@@ -1,5 +1,5 @@
 name: "lotofacil"
-version: "1.0.0"
+version: "1.1.0"
 config-version: 2
 
 profile: "lotofacil"
@@ -53,6 +53,15 @@ seeds:
       +post-hook:
         - "alter table {{ this }} drop constraint if exists {{ this.identifier }}_pkey"
         - "alter table {{ this }} add primary key (draw_order)"
+    bet_prices:
+      +column_types:
+        first_contest_number: integer
+        effective_date: date
+        bet_price: numeric(10, 2)
+        source: text
+      +post-hook:
+        - "alter table {{ this }} drop constraint if exists {{ this.identifier }}_pkey"
+        - "alter table {{ this }} add primary key (first_contest_number)"
     holidays:
       +column_types:
         holiday_date: date

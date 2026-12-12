@@ -83,5 +83,22 @@ def holidays(
     typer.echo(f"Wrote {count} holiday(s) to {path}")
 
 
+@app.command()
+def report(
+    output: Path = typer.Option(Path("docs/report"), help="Folder to write the report to."),
+    check: bool = typer.Option(False, help="Write nothing; fail if the report is out of date."),
+) -> None:
+    """Build the statistics report (English and pt-BR) from the gold tables. No network."""
+    from lotofacil.report.build import build
+
+    changed = build(output, check=check)
+    if check and changed:
+        names = ", ".join(str(p) for p in changed)
+        typer.echo(f"Out of date: {names}. Run: uv run lotofacil report", err=True)
+        raise typer.Exit(1)
+    for path in [] if check else changed:
+        typer.echo(f"Wrote {path}")
+
+
 if __name__ == "__main__":
     app()

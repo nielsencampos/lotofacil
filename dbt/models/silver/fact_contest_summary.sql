@@ -5,6 +5,8 @@
 --   enforced as UNIQUE. Decimal values are _amt (thesaurus).
 -- - accumulated_amt is the bronze accumulated_amount_0_5 (the "0-5" cycle);
 --   the 0_5 is dropped from the name like it is in dim_contest.
+-- - bet_price_amt is the price of the minimum bet when the contest was sold:
+--   the bet_prices row with the highest first_contest_number not above it.
 -- Joining to dim_contest guarantees referential integrity and tells dbt to
 -- build dim_contest first. Constraints are left unnamed where they create an
 -- index — see the note in dim_location.sql on why.
@@ -35,6 +37,14 @@ dim_contest as (
         dim_contest_id,
         contest_nbr
     from {{ ref('dim_contest') }}
+),
+
+bet_prices as (
+    select
+        first_contest_number,
+        bet_price,
+        lead(first_contest_number) over (order by first_contest_number) as next_first_contest_number
+    from {{ ref('bet_prices') }}
 )
 
 select
@@ -46,6 +56,11 @@ select
     d.next_accumulated_amount as next_accumulated_amt,
     d.next_estimated_prize as next_estimated_prize_amt,
     d.guarantee_fund_balance as guarantee_fund_balance_amt,
-    d.total_prize_tier_one_amount as total_prize_tier_one_amt
+    d.total_prize_tier_one_amount as total_prize_tier_one_amt,
+    p.bet_price as bet_price_amt
 from draws as d
 inner join dim_contest as c on d.contest_number = c.contest_nbr
+inner join bet_prices as p
+    on
+        d.contest_number >= p.first_contest_number
+        and (d.contest_number < p.next_first_contest_number or p.next_first_contest_number is null)

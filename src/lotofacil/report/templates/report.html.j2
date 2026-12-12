@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="{{ t.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t.title }}</title>
+<meta name="description" content="{{ t.subtitle }}">
+<style>
+  :root {
+    --bg: #0d1628; --panel: #14213d; --line: #2b3a5c;
+    --accent: #fca311; --text: #f5f3ee; --muted: #a9b4c8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 20px 64px; }
+  header img { width: 280px; max-width: 70%; height: auto; display: block; }
+  .lang { float: right; font-size: 14px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 24px 0 4px; }
+  h2 { font-size: 24px; margin: 48px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 19px; margin: 32px 0 8px; }
+  .subtitle { color: var(--muted); font-size: 18px; margin: 0 0 8px; }
+  .data-line { color: var(--muted); font-size: 14px; }
+  a { color: var(--accent); }
+  code { font-size: 0.9em; background: var(--panel); padding: 1px 5px; border-radius: 4px; }
+  .box { background: var(--panel); border-left: 4px solid var(--accent); border-radius: 8px; padding: 4px 20px 16px; margin: 24px 0; }
+  .box h2 { border: 0; margin-top: 12px; }
+  .chart { background: var(--panel); border-radius: 8px; padding: 12px; margin: 16px 0 8px; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 16px; font-size: 15px; }
+  th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  td.n { white-space: nowrap; }
+  tfoot td { font-weight: 600; }
+  .flag { color: var(--accent); font-weight: 600; }
+  details { margin: 0 0 16px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+  .scroll { overflow-x: auto; }
+  footer { color: var(--muted); font-size: 14px; margin-top: 48px; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="lang">{{ t.other_language }}</span>
+  <img src="{{ asset_prefix }}assets/logo-wordmark.svg" alt="lotofacil">
+  <h1>{{ t.title }}</h1>
+  <p class="subtitle">{{ t.subtitle }}</p>
+  <p class="data-line">{{ t.data_line }}</p>
+</header>
+
+<section class="box" id="warning">
+  <h2>{{ t.warning.title }}</h2>
+  {{ t.warning.body }}
+  <h3>{{ t.warning.odds_title }}</h3>
+  <table>
+    <thead><tr><th>{{ t.warning.odds_head[0] }}</th><th class="n">{{ t.warning.odds_head[1] }}</th></tr></thead>
+    <tbody>
+    {% for row in odds %}<tr><td>{{ row.tier }}</td><td class="n">{{ row.text }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  <p>{{ t.warning.odds_any }}</p>
+</section>
+
+<section id="reading">
+  <h2>{{ t.reading.title }}</h2>
+  {{ t.reading.body }}
+</section>
+
+<section id="fairness">
+  <h2>{{ t.fairness.title }}</h2>
+  <p>{{ t.fairness.intro }}</p>
+  <div class="scroll"><table>
+    <thead><tr>{% for h in t.fairness.head %}<th{% if 2 <= loop.index0 <= 5 %} class="n"{% endif %}>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in tests %}<tr>
+      <td><a href="#{{ row.key }}">{{ row.name }}</a></td><td>{{ row.what }}</td>
+      <td class="n">{{ row.statistic }}</td><td class="n">{{ row.df }}</td>
+      <td class="n">{{ row.p }}</td><td class="n">{{ row.adjusted }}</td>
+      <td{% if row.significant %} class="flag"{% endif %}>{{ row.result }}</td>
+    </tr>
+    {% endfor %}</tbody>
+  </table></div>
+
+  {% for section in distributions %}
+  <h3 id="{{ section.key }}">{{ section.title }}</h3>
+  {{ section.body }}
+  <div class="chart" role="img" aria-label="{{ section.title }}">{{ section.svg }}</div>
+  <details><summary>{{ t.method.table_view }}</summary><div class="scroll"><table>
+    <thead><tr>{% for h in section.table_head %}<th{% if not loop.first %} class="n"{% endif %}>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in section.rows %}<tr>{% for cell in row %}<td{% if not loop.first %} class="n"{% endif %}>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div></details>
+  {% endfor %}
+</section>
+
+<section id="winners">
+  <h2>{{ t.winners.title }}</h2>
+  {{ t.winners.body }}
+  <div class="scroll"><table>
+    <thead><tr>{% for h in t.winners.head %}<th{% if not loop.first %} class="n"{% endif %}>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in winners %}<tr>{% for cell in row %}<td{% if not loop.first %} class="n"{% endif %}>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section id="money">
+  <h2>{{ t.money.title }}</h2>
+  {{ t.money.body }}
+  <div class="chart" role="img" aria-label="{{ t.money.chart.y }}">{{ payout_svg }}</div>
+  <details><summary>{{ t.method.table_view }}</summary><table>
+    <thead><tr><th>{{ t.money.table_year_head[0] }}</th><th class="n">{{ t.money.table_year_head[1] }}</th></tr></thead>
+    <tbody>{% for year, share in payout_rows %}<tr><td>{{ year }}</td><td class="n">{{ share }}</td></tr>{% endfor %}</tbody>
+  </table></details>
+  <h3>{{ t.money.value_title }}</h3>
+  {{ t.money.value_body }}
+  <div class="scroll"><table>
+    <thead><tr>{% for h in t.money.value_head %}<th{% if not loop.first %} class="n"{% endif %}>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in value_rows %}<tr>{% for cell in row %}<td{% if not loop.first %} class="n"{% endif %}>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    <tfoot><tr><td>{{ t.money.value_total }}</td><td></td><td></td><td class="n">{{ value_total }}</td></tr></tfoot>
+  </table></div>
+  <p class="data-line">{{ t.money.price_note }}</p>
+</section>
+
+<section id="similarity">
+  <h2>{{ t.similarity.title }}</h2>
+  {{ t.similarity.body }}
+  <table>
+    <thead><tr>{% for h in t.similarity.head %}<th{% if not loop.first %} class="n"{% endif %}>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in similarity_rows %}<tr>{% for cell in row %}<td{% if not loop.first %} class="n"{% endif %}>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+  <h3>{{ t.similarity.examples_title }}</h3>
+  <div class="scroll"><table>
+    <thead><tr>{% for h in t.similarity.examples_head %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in example_rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section id="method">
+  <h2>{{ t.method.title }}</h2>
+  {{ t.method.body }}
+</section>
+
+<footer>{{ t.method.footer }}</footer>
+</main>
+</body>
+</html>

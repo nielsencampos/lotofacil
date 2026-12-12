@@ -1,0 +1,189 @@
+# The report's English text (the main version). Each text is a Jinja template: the values in
+# {{ }} come from lotofacil/report/build.py, already formatted for this language. The Brazilian
+# Portuguese version is pt-BR.toml, with the same keys. Plain HTML (<strong>, <em>, <code>)
+# is allowed.
+
+lang = "en"
+title = "Lotofácil in numbers"
+subtitle = "What more than twenty years of draws show, and what they cannot show."
+other_language = '<a href="pt-br/">Português (Brasil)</a>'
+data_line = "Data up to contest {{ last_contest }}, drawn on {{ last_date }}: {{ contests }} contests since {{ first_date }}."
+
+[warning]
+title = "First things first"
+body = """
+<p>Every draw is independent of the others. Nothing that happened before changes the chance of any
+ball in the next contest: no ball is "due" or "hot", and no statistic in this report helps pick
+numbers. It only describes the past and checks whether it looks like a fair draw.</p>
+<p>Betting is entertainment, not an investment: on average, more than half of the money bet does not come
+back (see <a href="#money">where the money goes</a>). Gambling is for adults (18+) only. If betting
+has stopped being fun, seek help.</p>
+"""
+odds_title = "The odds of a simple bet (15 numbers)"
+odds_head = ["Hits", "Odds"]
+odds_row = "1 in {{ odds }}"
+odds_any = "Any prize (11 or more hits): 1 in {{ odds }}."
+
+[reading]
+title = "How to read this report"
+body = """
+<p>For each question, the report compares what happened with what a fair draw would produce: 15
+balls taken from 25, every combination equally likely. That expected value comes from exact
+calculations, not from simulation.</p>
+<p>The <strong>p-value</strong> says how often a fair draw would produce a difference at least as
+large as the one observed. A small p-value (below 0.05) points to a difference larger than chance
+usually explains; a large one means the data fit a fair draw. Since the report runs {{ tests }}
+tests, the p-values go through the <strong>Holm correction</strong>: the more tests, the easier it
+is to find a difference by pure chance, and the correction makes up for that.</p>
+"""
+
+[fairness]
+title = "Does the draw look fair?"
+intro = "Four tests, all over the {{ contests }} contests:"
+head = ["Test", "What it checks", "Statistic", "Degrees of freedom", "p-value", "Adjusted p-value", "Result"]
+ok = "Consistent with a fair draw"
+flag = "Larger difference than chance explains"
+
+[fairness.tests.frequency]
+name = "Ball frequency"
+what = "Whether every ball came out equally often"
+[fairness.tests.odd]
+name = "Odd and even"
+what = "How many odd balls each draw has"
+[fairness.tests.sum]
+name = "Sum of the balls"
+what = "The sum of the 15 balls of each draw"
+[fairness.tests.runs]
+name = "Runs"
+what = "How many blocks of consecutive numbers the balls form"
+
+[frequency]
+title = "Ball frequency"
+body = """
+<p>In a fair draw each ball comes out in 15 of every 25 contests: {{ expected }} times in
+{{ contests }} contests. The gray band shows where each ball's count usually falls (two standard
+deviations around the expected count, about 95% of the time). Even in a fair draw, one or two of
+the 25 balls usually fall outside it; the test below looks at all of them at once.</p>
+{% if significant %}
+<p><strong>Here the difference is larger than chance usually explains</strong> (adjusted p-value
+{{ adjusted }}). The ball drawn most often came out {{ max_count }} times and the one drawn least
+often {{ min_count }} times, a gap of {{ spread }}. This describes the past and says nothing about
+which ball comes out next. A result like this calls for a physical explanation (the balls, the
+drums and the equipment changed over more than twenty years), not a betting strategy. The test
+also treats every contest as independent of the others, which holds for the draw, but says
+nothing about equipment changing over time.</p>
+{% else %}
+<p>The counts stay within what chance explains (adjusted p-value {{ adjusted }}).</p>
+{% endif %}
+<p>Technical note: the 15 balls of a draw come out without replacement, so the counts are not
+independent. The test uses the right variance for that case. The usual chi-square formula would
+give a value 2.4 times too small and make any draw look too fair.</p>
+"""
+chart = { x = "Ball", y = "Times drawn", observed = "Observed", expected = "Expected in a fair draw", band = "Usual range (±2 standard deviations)" }
+table_head = ["Ball", "Times drawn", "Expected"]
+
+[odd]
+title = "Odd and even"
+body = """
+<p>Of the 25 balls, 13 are odd and 12 are even, so most draws have 7 or 8 odd balls. The chart
+compares the share of contests with each number of odd balls with that of a fair draw.
+{% if significant %}The difference is larger than chance usually explains (adjusted p-value
+{{ adjusted }}).{% else %}The data fit a fair draw (adjusted p-value {{ adjusted }}).{% endif %}</p>
+"""
+chart = { x = "Odd balls in the draw", y = "Contests", observed = "Observed", expected = "Expected in a fair draw" }
+
+[sum]
+title = "Sum of the balls"
+body = """
+<p>The sum of the 15 balls ranges from 120 to 270, but in 96% of fair draws it falls between 159
+and 231, around 195. The chart groups the sums in fives. {% if significant %}The difference is
+larger than chance usually explains (adjusted p-value {{ adjusted }}).{% else %}The data fit a
+fair draw (adjusted p-value {{ adjusted }}).{% endif %} The test groups the sums into {{ groups }}
+ranges of equal probability.</p>
+"""
+chart = { x = "Sum of the 15 balls", y = "Contests", observed = "Observed", expected = "Expected in a fair draw" }
+
+[runs]
+title = "Runs"
+body = """
+<p>In ascending order, the 15 balls form blocks of consecutive numbers: 1, 2, 3, 7, 9, 10 is three
+blocks. In a fair draw, three in every four draws have 6 to 8 blocks. {% if significant %}The
+difference is larger than chance usually explains (adjusted p-value {{ adjusted }}).{% else %}The
+data fit a fair draw (adjusted p-value {{ adjusted }}).{% endif %}</p>
+"""
+chart = { x = "Blocks of consecutive numbers", y = "Contests", observed = "Observed", expected = "Expected in a fair draw" }
+
+[winners]
+title = "Odds and winners"
+body = """
+<p>If every bet has the odds in the table at the top, the expected number of winners in a tier is
+the number of bets times those odds. Caixa does not publish the number of bets: it is the amount
+collected divided by the price of a simple bet. A 16-number bet costs 16 simple bets and counts as
+16, so the arithmetic still holds. That makes {{ bets }} simple-bet equivalents, from contest
+{{ first_contest }} on ({{ money_contests }} contests; before it the source has no money
+figures).</p>
+<p>In the lower tiers, observed and expected are very close. At 14 and 15 hits the winners are few
+and come in clusters: many people play the same numbers (dates, sequences, last week's draw), and
+when those combinations come out they come out for many at once. The difference does not change
+anyone's odds. That is why this table has no p-value: the bets are not independent of each
+other.</p>
+"""
+head = ["Hits", "Odds", "Expected winners", "Reported winners", "Reported / expected"]
+
+[money]
+title = "Where the money goes"
+body = """
+<p>From contest {{ first_contest }} on, {{ payout_total }} of the money collected went back to
+players as prizes. The rest goes to transfers set by law (social security, sport, culture, public
+safety and others), to the reserve that guarantees the prizes, and to costs and fees. The share
+paid as prizes barely changes from one year to the next.</p>
+"""
+chart = { x = "Year", y = "Collected paid as prizes" }
+table_year_head = ["Year", "Collected paid as prizes"]
+value_title = "How much a bet returns"
+value_body = """
+<p>At the current price of a simple bet, {{ price }} (from contest {{ price_since }} on,
+{{ price_contests }} contests), each bet returned on average <strong>{{ expected_value }}</strong>
+in prizes: {{ return_pct }} of what it cost. On average, someone who bets {{ price }} loses
+{{ loss }}. The table shows where that value comes from: the odds of each tier, the average prize
+paid to each winner, and how much the tier returns per bet.</p>
+<p>The value per bet divides the money paid in the tier by the number of simple bets. It already
+counts rolled-over prizes: a 15-hit prize nobody wins in one contest goes into a later one.</p>
+"""
+value_head = ["Hits", "Odds", "Average prize per winner", "Returned per bet"]
+value_total = "Total"
+price_note = """
+The price of a bet does not come from the Caixa API: it is in the <code>bet_prices</code> seed,
+with the source of each change (see the <a href="https://github.com/nielsencampos/lotofacil/blob/main/docs/DATA_DICTIONARY.md">data dictionary</a>).
+"""
+
+[similarity]
+title = "Similar contests"
+body = """
+<p>Any two contests share 9 balls on average. Sharing 13, 14 or even all 15 is rare for one pair,
+but there are {{ pairs }} pairs of contests, so a few very similar pairs are expected. The chance
+that two draws share k balls is the same as a bet's chance of k hits, which gives the expected
+number of pairs.</p>
+<p>So far no two contests have repeated all 15 balls, but a fair draw would produce about
+{{ expected_15 }} such pairs. Having none is common: it happens {{ no_identical }} of the time.
+There is no p-value here either, because pairs share contests and are not independent.</p>
+"""
+head = ["Balls in common", "Pairs observed", "Pairs expected"]
+examples_title = "The latest pairs with 14 balls in common"
+examples_head = ["Contest", "Date", "Contest", "Date", "Balls in common"]
+
+[method]
+title = "How this report is made"
+body = """
+<p>The report reads only the gold-layer tables of the
+<a href="https://github.com/nielsencampos/lotofacil">lotofacil project</a>, built from the
+results Caixa publishes, and is rebuilt with one command, with no network access:
+<code>uv run lotofacil report</code>. The calculations are in <code>src/lotofacil/report/</code>,
+with tests.</p>
+<p>{{ tests }} hypothesis tests were run, all listed in the section on the draw, with the Holm
+correction. The comparisons of winners and of similar contests are descriptive, with no p-value.
+Known limits: money figures only exist from contest {{ first_contest }} on, and the dates of the
+2009, 2014 and 2015 price changes come only from the date the source gives.</p>
+"""
+table_view = "Show the numbers as a table"
+footer = "Built from the data up to contest {{ last_contest }}. Open source, MIT license."

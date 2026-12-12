@@ -8,35 +8,47 @@ arquivo trata do que ainda não existe e das questões em aberto que já conhece
 ## Onde estamos
 
 `Caixa API -> data/raw -> transient.raw -> bronze -> silver -> gold`, tudo reconstruído a
-partir de `data/raw/` com `./rebuild.sh`. A modelagem está fechada: uma camada bronze
-tipada, um esquema estrela na silver, `gold.cube_contest` (uma linha larga por concurso,
-dezenas em arrays, ganhadores por faixa), `gold.similar_contests` (pares de concursos com
-13 ou mais das mesmas 15 dezenas), `gold.ball_frequency` (por dezena, com que frequência
-ela saiu, em percentual, em várias janelas), `gold.ball_gap` (por dezena, quantos
-concursos desde a última vez que saiu e como isso se compara com o próprio histórico) e
-`gold.ball_quintets` (toda combinação possível de 5 dezenas, com quantos concursos
-sortearam as 5 juntas; 5 porque esse é o piso matemático que dois sorteios sempre têm em
-comum). Não há mais tabelas gold planejadas; o que falta é *usar* o que já existe.
+partir de `data/raw/` com `./rebuild.sh`. A modelagem está fechada, e o relatório de
+estatísticas lê dela: uma camada bronze tipada, um esquema estrela na silver,
+`gold.cube_contest` (uma linha larga por concurso, dezenas em arrays, ganhadores por
+faixa), `gold.similar_contests` (pares de concursos com 13 ou mais das mesmas 15
+dezenas), `gold.ball_frequency` (por dezena, com que frequência ela saiu, em percentual,
+em várias janelas), `gold.ball_gap` (por dezena, quantos concursos desde a última vez que
+saiu e como isso se compara com o próprio histórico) e `gold.ball_quintets` (toda
+combinação possível de 5 dezenas, com quantos concursos sortearam as 5 juntas; 5 porque
+esse é o piso matemático que dois sorteios sempre têm em comum). Não há mais tabelas gold
+planejadas; o que falta é *usar* o que já existe.
 
-## Próximo passo: estatística e probabilidade
+## Feito na versão 1.1.0: o relatório de estatísticas
 
-Ideias para notebooks em `workspace/`, mais ou menos na ordem em que vale a pena fazer.
+As três primeiras ideias do roadmap anterior agora são o
+[relatório de estatísticas](https://nielsencampos.github.io/lotofacil/pt-br/)
+(`uv run lotofacil report`; veja o [README](README.pt-BR.md#relatório-de-estatísticas)):
 
-1. **Os sorteios parecem justos?** Testar se as 25 dezenas saem com a mesma frequência
-   (qui-quadrado) e olhar pares, sequências, a soma das 15 dezenas e a divisão entre pares
-   e ímpares. O esperado é que tudo pareça um sorteio justo; o valor está em confirmar
-   isso e em saber que os dados estão consistentes.
-2. **O que a teoria prevê e o que se observa.** A chance de cada faixa é hipergeométrica,
-   `C(15, k) * C(10, 15 - k) / C(25, 15)` para `k` acertos. Comparar com os ganhadores
-   de fato informados por faixa em `tier_*_winner_qtty`.
-3. **Prêmio e valor esperado.** O `collected_amt` comparado com a soma de
-   `ganhadores * prêmio` em todas as faixas dá a parcela da arrecadação que volta em
-   prêmios e, a partir dela, o valor esperado de uma aposta. Não precisa de nenhum dado de
-   fora.
-4. **Comportamento das vendas.** Como o `collected_amt` varia com o prêmio acumulado, o
+1. **Os sorteios parecem justos?** Frequência das dezenas (com a variância de sorteios sem
+   reposição), pares e ímpares, soma das dezenas e sequências, com correção de Holm.
+2. **O que a teoria prevê e o que se observa.** As chances hipergeométricas de cada faixa
+   comparadas com os ganhadores informados, usando as apostas que o `collected_amt` e o
+   novo seed `bet_prices` permitem estimar.
+3. **Prêmio e valor esperado.** A parcela da arrecadação paga em prêmios, por ano, e
+   quanto uma aposta devolve no preço atual.
+
+Os concursos parecidos são comparados com as contagens que o acaso prevê, e um teste do dbt
+avisa se dois concursos algum dia repetirem as 15 dezenas.
+
+## Próximos passos
+
+1. **Comportamento das vendas.** Como o `collected_amt` varia com o prêmio acumulado, o
    dia da semana, os feriados e os sorteios da Independência. É aqui que existe um efeito
    de verdade.
-5. **Atrasos.** Já atendido pela `gold.ball_gap` (atraso atual, máximo e médio por
+2. **O resultado da frequência das dezenas.** O teste de frequência do relatório rejeita
+   um sorteio justo (p-valor corrigido de cerca de 0,001 até o concurso 3852), enquanto
+   pares e ímpares, somas e sequências parecem justos. Olhando depois, o desvio está
+   quase todo na segunda metade do histórico. Essa divisão foi escolhida depois de ver os
+   dados, então é uma pista, não um resultado. Um estudo seguinte deve dizer antes o que
+   vai testar (por exemplo, mudanças de equipamento ou de local, pelo `location_nm` e
+   pelas datas) e corrigir por isso. Nada disso faria uma dezena ficar "atrasada".
+3. **Atrasos.** Já atendido pela `gold.ball_gap` (atraso atual, máximo e médio por
    dezena); é só descritivo, não há mais nada a calcular aqui.
 
 ### Regras de base
@@ -54,7 +66,8 @@ Ideias para notebooks em `workspace/`, mais ou menos na ordem em que vale a pena
 
 ### Ferramentas
 
-- Adicionar `scipy`, `statsmodels` e `matplotlib` ao grupo de dependências `notebook`
+- O `scipy` e o `matplotlib` agora são dependências de execução (o relatório usa os
+  dois); adicione o `statsmodels` ao grupo `notebook` quando um notebook precisar dele
   (`uv add --group notebook ...`).
 - Ficar com pandas, SQL ou DuckDB. O PySpark só acrescentaria uma JVM para alguns
   milhares de concursos.
@@ -72,8 +85,14 @@ Ideias para notebooks em `workspace/`, mais ou menos na ordem em que vale a pena
   `tier_15_winner_qtty` em 79 concursos (até o concurso 3852), quase sempre por poucas
   unidades. A maior diferença é a do concurso 2034: a fonte informa 103 ganhadores, mas
   os municípios somam 43. Os dois números ficam como a fonte mandou.
-- **O preço da aposta não está nos dados**, e ele mudou ao longo dos anos. Estimar o
-  número de apostas por concurso exige um seed com o preço por período.
+- **O preço da aposta não vem da API.** Ele vem do seed `bet_prices`, montado a partir
+  de atos oficiais e de anúncios da Caixa. Para 2009, 2014 e 2015 a fonte dá só uma data,
+  então o primeiro concurso com o preço novo é o primeiro sorteado depois dela; a data de
+  2009 é a que tem a fonte mais fraca. O número de apostas é estimado como
+  `collected_amt / bet_price_amt`, em apostas simples equivalentes.
+- **Os valores em dinheiro começam no concurso 429.** Antes dele, o `collected_amt` e as
+  outras colunas de dinheiro vêm zeradas na fonte, então as seções de dinheiro do
+  relatório começam ali.
 - **Os feriados vêm da BrasilAPI**, que lista tudo como nacional, inclusive Carnaval,
   Sexta-feira Santa, Páscoa e Corpus Christi. O seed fica commitado;
   `uv run lotofacil holidays` o estende (mais ou menos uma vez por ano), e o teste

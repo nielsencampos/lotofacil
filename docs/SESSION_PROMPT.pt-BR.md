@@ -48,6 +48,8 @@ Testes:
   (codespell, ruff check, ruff format, sqlfluff)
 - Documentos em português, depois de mudar um *.pt-BR.md (precisa de Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`
+- As estatísticas do relatório: `uv run pytest`. Depois de mudar os dados, os modelos ou o
+  relatório, gere-o de novo com `uv run lotofacil report` (o CI falha se ele estiver velho).
 - Build completo e testes do dbt: `./rebuild.sh`. Depois de mudar um modelo dbt, rode duas vezes:
   uma depois de `docker compose down -v` e outra com o banco já populado.
 - Uma refatoração que não deveria mudar dados (formatação, renomeação) precisa deixar todas as

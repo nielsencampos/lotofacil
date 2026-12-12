@@ -26,13 +26,16 @@ cp .env.example .env    # once
 docker compose down -v  # drop the database; ./rebuild.sh restores everything from data/raw/
 ```
 
-`uv run lotofacil --help` lists the CLI (`init-db`, `update`, `fetch`, `load`, `holidays`).
+`uv run lotofacil --help` lists the CLI (`init-db`, `update`, `fetch`, `load`, `holidays`,
+`report`). `uv run lotofacil report` rebuilds the statistics report (`docs/report/`) from gold.
 
 ## Test
 
 ```bash
 uv run pre-commit run --all-files   # codespell, ruff check, ruff format, sqlfluff (same as CI)
 scripts/languagetool.sh --background && uv run python scripts/check_text.py   # pt-BR docs, Java 17+
+uv run pytest                       # the report's statistics and formatting
+uv run lotofacil report --check     # the committed report matches the data (needs the database)
 ./rebuild.sh                        # full build and all dbt tests
 uv run dbt build --project-dir dbt --profiles-dir dbt --select <model>+   # one model and below
 ```
@@ -40,7 +43,11 @@ uv run dbt build --project-dir dbt --profiles-dir dbt --select <model>+   # one 
 After changing a dbt model, run `./rebuild.sh` twice: once after `docker compose down -v` and
 once over the populated database. A pure refactor (formatting, renaming a CTE) must leave every
 table identical: compare row counts and hashes before and after, not only the test results.
-CI (`.github/workflows/ci.yml`) runs the pre-commit hooks and the full dbt build on every PR.
+CI (`.github/workflows/ci.yml`) runs the pre-commit hooks, pytest, LanguageTool, the full dbt
+build and the report check on every PR. After a change to the data, the models or the report,
+run `uv run lotofacil report` and commit `docs/report/`. The report's texts are in
+`src/lotofacil/report/texts/` (both languages, same keys); the ground rules below apply to every
+sentence in them.
 
 ## Layers
 

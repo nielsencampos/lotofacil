@@ -1,6 +1,6 @@
 [project]
 name = "lotofacil"
-version = "1.0.0"
+version = "1.1.0"
 description = "Data pipeline for Lotofacil (a Brazilian lottery) with insights."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -13,6 +13,9 @@ dependencies = [
     "typer>=0.29.3",
     "dbt-core>=1.12.8",
     "dbt-postgres>=1.11.0",
+    "jinja2>=3.1.6",
+    "matplotlib>=3.11.2",
+    "scipy>=1.18.1",
 ]
 
 [project.scripts]
@@ -29,6 +32,7 @@ packages = ["src/lotofacil"]
 dev = [
     "codespell>=2.4.3",
     "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
     "pyyaml>=6.0.3",
     "ruff>=0.17.7",
     "sqlfluff>=4.6.0",
@@ -74,11 +78,15 @@ apply_dbt_builtins = true
 load_macros_from_path = "dbt/macros"
 
 [tool.codespell]
-# codespell only knows English, so the Brazilian Portuguese docs (*.pt-BR.*)
-# are skipped instead of flooding it with false positives.
-skip = "./.git,./.venv,./data,./dbt/target,./dbt/logs,./dbt/dbt_packages,*.lock,*.svg,*.png,*.pt-BR.*"
+# codespell only knows English, so the Brazilian Portuguese docs (*.pt-BR.*) and
+# texts (*pt-BR.toml) are skipped instead of flooding it with false positives;
+# LanguageTool checks them. docs/report/ is generated from texts checked there.
+skip = "./.git,./.venv,./data,./dbt/target,./dbt/logs,./dbt/dbt_packages,./docs/report,*.lock,*.svg,*.png,*.pt-BR.*,*pt-BR.toml"
 # The same goes for the Portuguese descriptions in the dbt yml files: every line of a
 # `description_pt_br: >` block, which all share one indent.
 ignore-multiline-regex = 'description_pt_br: >\n( +)\S[^\n]*\n(?:\1\S[^\n]*\n)*'
 # SQL aliases (fpt = fact_prize_tiers, nd = next date) and an API field name.
 ignore-words-list = "fpt,nd,serie"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

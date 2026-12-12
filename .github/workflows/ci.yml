@@ -20,6 +20,8 @@ jobs:
       # Same hooks as the local pre-commit: codespell, ruff check, ruff format
       # and sqlfluff. A hook that would change a file fails the job.
       - run: uv run pre-commit run --all-files --show-diff-on-failure
+      # Unit tests of the report's statistics and formatting (no database).
+      - run: uv run pytest
 
   # Grammar and spelling of the Brazilian Portuguese docs. codespell only knows
   # English; LanguageTool runs here and not in pre-commit because it needs Java
@@ -86,3 +88,5 @@ jobs:
       - run: uv run dbt seed --project-dir dbt --profiles-dir dbt
       - run: uv run dbt run --project-dir dbt --profiles-dir dbt
       - run: uv run dbt test --project-dir dbt --profiles-dir dbt
+      # The committed report must match what the data gives (no network involved).
+      - run: uv run lotofacil report --check
