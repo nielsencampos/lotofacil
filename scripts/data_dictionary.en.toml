@@ -45,7 +45,7 @@ One table per JSON attribute that carries data, typed and renamed to English, pl
 Text stays exactly as the source sent it.
 """
 silver = """
-A star schema built from bronze: `dim_*` tables describe, `fact_*` tables measure. Text is
-normalized.
+A star schema built from bronze: dimensions (`dim_*`) describe, facts (`fact_*`) measure. Text
+is normalized.
 """
 gold = "Tables built from silver and shaped for a reader, each one independent."

@@ -18,7 +18,7 @@ ignore = [
 # developers write in English (commit, branch, merge, join...).
 words = [
     # The project and its sources.
-    "lotofacil", "Lotofácil", "BrasilAPI", "Anthropic",
+    "lotofacil", "Lotofácil", "BrasilAPI", "Anthropic", "Holm",
     # Tools and technologies.
     "dbt", "uv", "Ruff", "ruff", "codespell", "sqlfluff", "Postgres", "PostgreSQL", "psql",
     "JSONB", "DuckDB", "PySpark", "JVM", "Jinja", "jinja", "unaccent", "trim", "Compose",
@@ -33,6 +33,8 @@ words = [
     "requests",
     # File names in prose and the language link.
     "README", "LICENSE", "CONTRIBUTING", "SECURITY", "English",
+    # The language code in lang = "pt-BR" of the TOML texts.
+    "pt",
     # Adjectives the dictionary misses.
     "booleana", "booleano",
 ]

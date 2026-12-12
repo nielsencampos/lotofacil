@@ -1,10 +1,12 @@
 """Checks the grammar and spelling of the Brazilian Portuguese docs with LanguageTool.
 
-codespell only knows English, so the `*.pt-BR.md` files get this check instead. Each file goes
+codespell only knows English, so the `*.pt-BR.md` files get this check instead, and so do the
+Portuguese texts kept in TOML (`*pt-BR.toml`: the report and the data dictionary). Each file goes
 through a local LanguageTool server's HTTP API as pt-BR, and any match that
 `scripts/text_check.toml` does not allow fails the check. Markdown that is not prose (code,
-link targets, HTML, table rules, file and column names) is not checked. A fenced block marked
-`text` is prose, such as the session prompt, and is checked.
+link targets, HTML, Jinja tags, table rules, file and column names) is not checked. A fenced
+block marked `text` is prose, such as the session prompt, and is checked. In a TOML file only
+the strings are prose, each one its own paragraph.
 
 Start the server first (`scripts/languagetool.sh`, which needs Java 17 or newer), then:
 
@@ -30,13 +32,17 @@ LANGUAGE = "pt-BR"
 # Markdown that is not prose, by what it stands for in a sentence: a word (inline code, URLs,
 # a link whose text is a URL, snake_case, file names and paths), a paragraph break (a table
 # cell bar and its padding) or nothing (comments, HTML, link brackets and targets, table rules,
-# heading, list and emphasis marks, indentation, GitHub alert markers).
+# heading, list and emphasis marks, indentation, GitHub alert markers). A Jinja value ({{ x }})
+# and an HTML <code> span read as a word, and a Jinja tag ({% if %}) as a paragraph break, since
+# the branches of an if/else would otherwise read as one sentence.
 _TARGET = r"\]\((?:[^()\n]|\([^()\n]*\))*\)"
 MARKUP = re.compile(
     r"(?P<word>`[^`\n]*(?:\n[^`\n]*)?`|<https?://[^>\n]+>|https?://[^\s)]+"
     rf"|\[[^\]\s]*[./][^\]\s]*{_TARGET}|\b\w+_\w+\b"
     r"|[\w.*/-]+\.(?:md|json|sql|yml|yaml|toml|py|sh|csv|svg|png|lock)\b"
-    r"|(?<![\w/])\.?[\w.-]+/(?:[\w.*-]+/?)*)"
+    r"|(?<![\w/])\.?[\w.-]+/(?:[\w.*-]+/?)*"
+    r"|\{\{.*?\}\}|<code>[^<]*</code>)"
+    r"|(?P<tag>\{%.*?%\})"
     r"|(?P<none><!--.*?-->|<[^>\n]+>|!?\[(?=[^\]\n]*\]\()"
     rf"|{_TARGET}"
     r"|^[ \t>]*\|?(?:[ \t]*:?-+:?[ \t]*\|)+[ \t]*:?-*:?[ \t]*$"
@@ -45,7 +51,7 @@ MARKUP = re.compile(
     r"|(?P<cell>[ \t]*\|[ \t]*)",
     re.DOTALL | re.MULTILINE,
 )
-STANDS_FOR = {"word": "X", "none": "", "cell": "\n\n"}
+STANDS_FOR = {"word": "X", "none": "", "cell": "\n\n", "tag": "\n\n"}
 FENCE = re.compile(r"^[ \t]*```(\w*)[ \t]*$")
 WORD = re.compile(r"[\w'’-]+")
 # A chunk of text: (is_markup, chunk, what LanguageTool reads in its place).
@@ -116,6 +122,32 @@ def split_markdown(text: str) -> list[Part]:
     return parts
 
 
+TOML_STRING = re.compile(
+    r'"""(.*?)"""|\'\'\'(.*?)\'\'\'|"((?:[^"\\\n]|\\.)*)"|\'([^\'\n]*)\'', re.DOTALL
+)
+
+
+def split_toml(text: str) -> list[Part]:
+    """Splits a TOML file into prose (the contents of its strings) and markup (everything else).
+
+    Args:
+        text: The whole file.
+
+    Returns:
+        The chunks, which join back into the text.
+    """
+    parts: list[Part] = []
+    last = 0
+    for m in TOML_STRING.finditer(text):
+        group = next(i for i in range(1, 5) if m.group(i) is not None)
+        start, end = m.start(group), m.end(group)
+        parts.append((True, text[last:start], "\n\n"))
+        parts += split_inline(text[start:end])
+        last = end
+    parts.append((True, text[last:], "\n\n"))
+    return [p for p in parts if p[1]]
+
+
 def check(url: str, parts: list[Part]) -> list[dict]:
     """Sends a text to LanguageTool as pt-BR.
 
@@ -179,12 +211,20 @@ def main() -> int:
 
     config = tomllib.loads(CONFIG.read_text(encoding="utf-8"))
     words = set(config.get("allow", {}).get("words", []))
-    files = args.paths or sorted({*ROOT.glob("*.pt-BR.md"), *ROOT.glob("docs/**/*.pt-BR.md")})
+    files = args.paths or sorted(
+        {
+            *ROOT.glob("*.pt-BR.md"),
+            *ROOT.glob("docs/**/*.pt-BR.md"),
+            *ROOT.glob("scripts/*pt-BR.toml"),
+            *ROOT.glob("src/**/pt-BR.toml"),
+        }
+    )
     errors = 0
     for path in files:
         path = path.resolve()
         rel = path.relative_to(ROOT)
-        parts = split_markdown(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+        parts = split_toml(text) if path.suffix == ".toml" else split_markdown(text)
         whole = "".join(chunk for _, chunk, _ in parts)
         utf16 = whole.encode("utf-16-le")  # LanguageTool counts offsets in UTF-16 units
         for match in check(args.url, parts):

@@ -162,7 +162,7 @@ Static dictionary mapping each draw position (1-15) to its name. Primary key: `d
 
 Seed (a CSV in `dbt/seeds/`).
 
-Price of the minimum Lotofacil bet (15 numbers) over time, one row per price, keyed by the first contest sold at it. The Caixa API does not send the price, so it comes from the official acts and Caixa announcements in the source column. Where a source gives only a date (2009, 2014, 2015), the first contest is the first one drawn after it. The 2009 date has the weakest source. Primary key: `first_contest_number`, enforced in PostgreSQL via a post-hook.
+Price of the minimum Lotofacil bet (15 numbers) over time, one row per price, keyed by the first contest sold at it. The Caixa API does not send the price, so it comes from the official acts and Caixa announcements in the `source` column. Where a source gives only a date (2009, 2014, 2015), the first contest is the first one drawn after it. The 2009 date has the weakest source. Primary key: `first_contest_number`, enforced in PostgreSQL via a post-hook.
 
 | Column | Description |
 |---|---|
@@ -184,7 +184,7 @@ Brazilian national holidays, one row per date, from 2003 (the first contest) thr
 
 ## `silver`
 
-A star schema built from bronze: `dim_*` tables describe, `fact_*` tables measure. Text is normalized.
+A star schema built from bronze: dimensions (`dim_*`) describe, facts (`fact_*`) measure. Text is normalized.
 
 ### `silver.dim_contest`
 

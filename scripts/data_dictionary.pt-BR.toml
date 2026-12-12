@@ -45,8 +45,8 @@ Uma tabela por atributo do JSON que traz dados, tipada e renomeada para inglês,
 texto fica exatamente como a fonte mandou.
 """
 silver = """
-Um esquema estrela construído a partir da camada bronze: as tabelas `dim_*` descrevem e as
-`fact_*` medem. O texto é normalizado.
+Um esquema estrela construído a partir da camada bronze: as dimensões (`dim_*`) descrevem e
+os fatos (`fact_*`) medem. O texto é normalizado.
 """
 gold = """
 Tabelas construídas a partir da silver e pensadas para quem lê, cada uma independente das outras.

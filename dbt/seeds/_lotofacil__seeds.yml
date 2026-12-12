@@ -64,7 +64,7 @@ seeds:
       Price of the minimum Lotofacil bet (15 numbers) over time, one row per
       price, keyed by the first contest sold at it. The Caixa API does not send
       the price, so it comes from the official acts and Caixa announcements in
-      the source column. Where a source gives only a date (2009, 2014, 2015),
+      the `source` column. Where a source gives only a date (2009, 2014, 2015),
       the first contest is the first one drawn after it. The 2009 date has the
       weakest source. Primary key: first_contest_number, enforced in
       PostgreSQL via a post-hook.
@@ -73,7 +73,7 @@ seeds:
         description_pt_br: >
           Preço da aposta mínima da Lotofácil (15 dezenas) ao longo do tempo, uma linha por preço,
           identificada pelo primeiro concurso vendido a esse preço. A API da Caixa não manda o
-          preço, então ele vem dos atos oficiais e dos anúncios da Caixa citados na coluna source.
+          preço, então ele vem dos atos oficiais e dos anúncios da Caixa citados na coluna `source`.
           Quando a fonte dá só uma data (2009, 2014 e 2015), o primeiro concurso é o primeiro
           sorteado depois dela. A data de 2009 é a que tem a fonte mais fraca. Chave primária:
           first_contest_number, garantida no PostgreSQL por um post-hook.

@@ -162,7 +162,7 @@ Dicionário fixo que liga cada posição de sorteio (1 a 15) ao seu nome. Chave 
 
 Seed (um CSV em `dbt/seeds/`).
 
-Preço da aposta mínima da Lotofácil (15 dezenas) ao longo do tempo, uma linha por preço, identificada pelo primeiro concurso vendido a esse preço. A API da Caixa não manda o preço, então ele vem dos atos oficiais e dos anúncios da Caixa citados na coluna source. Quando a fonte dá só uma data (2009, 2014 e 2015), o primeiro concurso é o primeiro sorteado depois dela. A data de 2009 é a que tem a fonte mais fraca. Chave primária: `first_contest_number`, garantida no PostgreSQL por um post-hook.
+Preço da aposta mínima da Lotofácil (15 dezenas) ao longo do tempo, uma linha por preço, identificada pelo primeiro concurso vendido a esse preço. A API da Caixa não manda o preço, então ele vem dos atos oficiais e dos anúncios da Caixa citados na coluna `source`. Quando a fonte dá só uma data (2009, 2014 e 2015), o primeiro concurso é o primeiro sorteado depois dela. A data de 2009 é a que tem a fonte mais fraca. Chave primária: `first_contest_number`, garantida no PostgreSQL por um post-hook.
 
 | Coluna | Descrição |
 |---|---|
@@ -184,7 +184,7 @@ Feriados nacionais do Brasil, uma linha por data, de 2003 (o primeiro concurso) 
 
 ## `silver`
 
-Um esquema estrela construído a partir da camada bronze: as tabelas `dim_*` descrevem e as `fact_*` medem. O texto é normalizado.
+Um esquema estrela construído a partir da camada bronze: as dimensões (`dim_*`) descrevem e os fatos (`fact_*`) medem. O texto é normalizado.
 
 ### `silver.dim_contest`
 
