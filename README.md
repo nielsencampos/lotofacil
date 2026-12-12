@@ -3,7 +3,7 @@
 [![CI](https://github.com/nielsencampos/lotofacil/actions/workflows/ci.yml/badge.svg)](https://github.com/nielsencampos/lotofacil/actions/workflows/ci.yml)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)
 ![dbt](https://img.shields.io/badge/dbt-1.12+-FF694B.svg?logo=dbt&logoColor=white)
-![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1.svg?logo=postgresql&logoColor=white)
+![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-4169E1.svg?logo=postgresql&logoColor=white)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 ![Claude](https://img.shields.io/badge/Claude-claude--code-D97757?logo=anthropic&logoColor=white)
@@ -345,12 +345,12 @@ Ruff enforces a 100-character line length. `data/` (raw JSON) and
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every push to `main` (including a PR
-merge, once this project starts using PRs — right now we commit to `main`
-directly). It does not run on PR open/sync events.
+`.github/workflows/ci.yml` runs on every pull request and on every push to
+`main`. Both jobs install with `uv sync --locked`, so a `pyproject.toml`
+change without the matching `uv.lock` fails fast.
 
 - **lint**: `uv run ruff check src/`.
-- **dbt**: starts a `postgres:16-alpine` service container, then runs
+- **dbt**: starts a `postgres:18-alpine` service container, then runs
   `lotofacil init-db` + `lotofacil load` (loading the JSON files already
   committed under `data/raw/` — no calls to the Caixa API) followed by
   `dbt seed`, `dbt run`, and `dbt test`.
@@ -378,7 +378,7 @@ container — stop it first (`docker compose stop db`) or `act` will fail with
 ## Dependabot
 
 `.github/dependabot.yml` keeps three ecosystems up to date on a weekly
-schedule: `pip` (`pyproject.toml`/`uv.lock`), `github-actions`
+schedule: `uv` (`pyproject.toml` and `uv.lock` together), `github-actions`
 (`.github/workflows/`), and `docker-compose` (the Postgres image). It runs
 on GitHub's own infrastructure, not in CI.
 

@@ -9,7 +9,9 @@ services:
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # Postgres 18+ images keep data in a versioned subdirectory
+      # (/var/lib/postgresql/<major>/docker), so the volume goes one level up.
+      - pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lotofacil} -d ${POSTGRES_DB:-lotofacil}"]
       interval: 5s

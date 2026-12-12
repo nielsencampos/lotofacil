@@ -1,8 +1,9 @@
 version: 2
 
 updates:
-  # Python dependencies (pyproject.toml / uv.lock)
-  - package-ecosystem: "pip"
+  # Python dependencies (pyproject.toml / uv.lock). The "uv" ecosystem updates
+  # the lockfile too; "pip" only touched pyproject.toml.
+  - package-ecosystem: "uv"
     directory: "/"
     schedule:
       interval: "weekly"
