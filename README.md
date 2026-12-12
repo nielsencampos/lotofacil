@@ -1,4 +1,10 @@
+<p align="center">
+  <img src="docs/assets/logo-wordmark.svg" alt="lotofacil logo: a 5x5 grid of 25 balls with 15 lit up, next to the name, the tagline Data pipeline and statistics, Lotofácil, and Python, dbt, PostgreSQL" width="480">
+</p>
+
 # lotofacil
+
+**English** · [Português (Brasil)](README.pt-BR.md)
 
 [![CI](https://github.com/nielsencampos/lotofacil/actions/workflows/ci.yml/badge.svg)](https://github.com/nielsencampos/lotofacil/actions/workflows/ci.yml)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)
@@ -9,6 +15,25 @@
 ![Claude](https://img.shields.io/badge/Claude-claude--code-D97757?logo=anthropic&logoColor=white)
 
 Data pipeline for Lotofacil (a Brazilian lottery) with insights.
+
+> [!IMPORTANT]
+> **A study project, not a way to win.** This is a data engineering and descriptive
+> statistics project, for research and learning. It does not predict results and does
+> not improve anyone's chances: every draw is independent of the ones before it.
+>
+> A simple bet picks 15 of the 25 numbers, and there are C(25,15) = 3,268,760 possible
+> draws, so the chance of hitting all 15 is 1 in 3,268,760. The odds for each prize tier:
+>
+> | Hits | Chance per simple bet |
+> |-----:|----------------------:|
+> | 15   | 1 in 3,268,760        |
+> | 14   | 1 in ~21,792          |
+> | 13   | 1 in ~692             |
+> | 12   | 1 in ~60              |
+> | 11   | 1 in ~11.4            |
+>
+> Play responsibly: lotteries are for adults (18+), bet only what you can afford to
+> lose, and look for help if it stops being fun.
 
 It fetches draw results from the public Caixa API, stores the raw responses
 as JSON, loads them into PostgreSQL, and models them with dbt: a typed
@@ -167,6 +192,7 @@ update.sh               Fetches new contests into data/raw/ (no Docker needed)
 load.sh                 Loads data/raw/ into PostgreSQL's transient.raw
 rebuild.sh              load.sh + dbt seed/run/test — full rebuild in one step
 workspace/              Jupyter notebooks for ad-hoc exploration (not linted)
+docs/assets/            Visual identity (logo)
 .github/workflows/      CI (lint + dbt build/test)
 .actrc                  Pins the runner image for local CI runs via act
 .env                    Local credentials/host config (gitignored)
@@ -401,6 +427,11 @@ without actually opening one.
 Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md)
 for the workflow, [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for expected
 behavior, and [SECURITY.md](SECURITY.md) to report a vulnerability privately.
+
+## Support
+
+The project is free and open source. If it helped you, you can support it on GitHub:
+[♥ Sponsor on GitHub](https://github.com/sponsors/nielsencampos)
 
 ## License
 
