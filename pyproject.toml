@@ -1,6 +1,6 @@
 [project]
 name = "lotofacil"
-version = "1.0.0"
+version = "1.1.0"
 description = "Data pipeline for Lotofacil (a Brazilian lottery) with insights."
 readme = "README.md"
 requires-python = ">=3.12"
