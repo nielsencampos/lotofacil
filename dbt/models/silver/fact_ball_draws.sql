@@ -54,7 +54,7 @@ select
     c.dim_contest_id,
     p.dim_draw_position_id,
     b.dim_ball_id
-from ball_draws bd
-inner join dim_contest c on c.contest_nbr = bd.contest_number
-inner join dim_draw_position p on p.draw_position_nbr = bd.draw_order
-inner join dim_ball b on b.ball_nbr = bd.ball_number
+from ball_draws as bd
+inner join dim_contest as c on bd.contest_number = c.contest_nbr
+inner join dim_draw_position as p on bd.draw_order = p.draw_position_nbr
+inner join dim_ball as b on bd.ball_number = b.ball_nbr

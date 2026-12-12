@@ -49,11 +49,15 @@ dim_contest as (
 ),
 
 -- Every 5-ball combination out of the 25 balls: C(25,5) = 53,130.
-universe(quintet, last_ball) as (
-    select array[b], b
+universe (quintet, last_ball) as (
+    select
+        array[b],
+        b
     from generate_series(1, 25) as b
     union all
-    select universe.quintet || b, b
+    select
+        universe.quintet || b,
+        b
     from universe, generate_series(universe.last_ball + 1, 25) as b
     where array_length(universe.quintet, 1) < 5
 ),
@@ -66,11 +70,15 @@ universe_5 as (
 
 -- Every 5-position combination out of the 15 draw slots: C(15,5) = 3,003.
 -- Computed once, independent of any contest.
-position_combos(positions, last_position) as (
-    select array[p], p
+position_combos (positions, last_position) as (
+    select
+        array[p],
+        p
     from generate_series(1, 15) as p
     union all
-    select position_combos.positions || p, p
+    select
+        position_combos.positions || p,
+        p
     from position_combos, generate_series(position_combos.last_position + 1, 15) as p
     where array_length(position_combos.positions, 1) < 5
 ),
@@ -85,8 +93,8 @@ contest_balls as (
     select
         fbd.dim_contest_id,
         array_agg(db.ball_nbr order by db.ball_nbr) as balls_sorted
-    from fact_ball_draws fbd
-    inner join dim_ball db on db.dim_ball_id = fbd.dim_ball_id
+    from fact_ball_draws as fbd
+    inner join dim_ball as db on fbd.dim_ball_id = db.dim_ball_id
     group by fbd.dim_contest_id
 ),
 
@@ -100,9 +108,9 @@ observed as (
             cb.balls_sorted[pc.positions[5]]
         ] as quintet,
         count(*) as together_qtty
-    from contest_balls cb
-    cross join position_combos_5 pc
-    group by 1
+    from contest_balls as cb
+    cross join position_combos_5 as pc
+    group by quintet
 ),
 
 contest_count as (
@@ -118,6 +126,6 @@ select
     u.quintet[5] as ball_5_nbr,
     coalesce(o.together_qtty, 0) as together_qtty,
     round(100.0 * coalesce(o.together_qtty, 0) / cc.total_contest_qtty, 4) as together_pct
-from universe_5 u
-left join observed o on o.quintet = u.quintet
-cross join contest_count cc
+from universe_5 as u
+left join observed as o on u.quintet = o.quintet
+cross join contest_count as cc

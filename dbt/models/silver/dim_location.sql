@@ -39,14 +39,22 @@ from_draws as (
     select
         {{ normalize_location_nm('draw_location') }} as location_nm,
         {{ normalize_city_nm("split_part(draw_city_state, ',', 1)") }} as city_nm,
-        {{ normalize_state_cd("split_part(draw_city_state, ',', 2)", "split_part(draw_city_state, ',', 1)") }} as state_cd
+        {{ normalize_state_cd("split_part(draw_city_state, ',', 2)", "split_part(draw_city_state, ',', 1)") }} as state_cd -- noqa: LT05
     from {{ ref('draws') }}
 ),
 
 all_locations as (
-    select location_nm, city_nm, state_cd from from_winners
+    select
+        location_nm,
+        city_nm,
+        state_cd
+    from from_winners
     union
-    select location_nm, city_nm, state_cd from from_draws
+    select
+        location_nm,
+        city_nm,
+        state_cd
+    from from_draws
 )
 
 select

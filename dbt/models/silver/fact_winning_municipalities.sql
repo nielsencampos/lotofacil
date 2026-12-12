@@ -54,9 +54,10 @@ select
     wm.winner_index as winner_index_nbr,
     l.dim_location_id,
     wm.winner_count as winner_qtty
-from winning_municipalities wm
-inner join dim_contest c on c.contest_nbr = wm.contest_number
-inner join dim_location l
-    on l.location_nm = {{ not_applicable() }}
-   and l.city_nm = {{ normalize_city_nm('wm.city') }}
-   and l.state_cd = {{ normalize_state_cd('wm.state', 'wm.city') }}
+from winning_municipalities as wm
+inner join dim_contest as c on wm.contest_number = c.contest_nbr
+inner join dim_location as l
+    on
+        l.location_nm = {{ not_applicable() }}
+        and l.city_nm = {{ normalize_city_nm('wm.city') }}
+        and l.state_cd = {{ normalize_state_cd('wm.state', 'wm.city') }}

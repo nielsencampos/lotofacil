@@ -24,9 +24,16 @@
     "alter table {{ this }} add primary key (dim_date_id)",
     "alter table {{ this }} add unique (date_dt)"
 ]) }}
-{%- set month_names = ['JANEIRO', 'FEVEREIRO', 'MARCO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'] -%}
-{%- set month_abbrs = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'] -%}
-{%- set weekday_names = ['SEGUNDA-FEIRA', 'TERCA-FEIRA', 'QUARTA-FEIRA', 'QUINTA-FEIRA', 'SEXTA-FEIRA', 'SABADO', 'DOMINGO'] -%}
+{%- set month_names = [
+    'JANEIRO', 'FEVEREIRO', 'MARCO', 'ABRIL', 'MAIO', 'JUNHO',
+    'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'
+] -%}
+{%- set month_abbrs = [
+    'JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'
+] -%}
+{%- set weekday_names = [
+    'SEGUNDA-FEIRA', 'TERCA-FEIRA', 'QUARTA-FEIRA', 'QUINTA-FEIRA', 'SEXTA-FEIRA', 'SABADO', 'DOMINGO'
+] -%}
 {%- set weekday_abbrs = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB', 'DOM'] %}
 with draws as (
     select
@@ -81,10 +88,13 @@ select
     to_char(date_dt, 'YYYYMMDD')::integer as dim_date_id,
     date_dt,
     to_char(date_dt, 'DD/MM/YYYY') as date_desc,
+    -- The name arrays below render as one long line, which sqlfluff would split.
+    -- noqa: disable=LT01,LT02,LT05
     (array['{{ weekday_names | join("', '") }}'])[day_of_week_nbr]
         || ', ' || day_nbr || ' DE '
         || (array['{{ month_names | join("', '") }}'])[month_nbr]
         || ' DE ' || year_nbr as date_long_desc,
+    -- noqa: enable=LT01,LT02,LT05
 
     year_nbr,
     ((year_nbr % 4 = 0 and year_nbr % 100 <> 0) or year_nbr % 400 = 0) as leap_year_flg,
@@ -102,10 +112,12 @@ select
     year_nbr * 100 + bimester_nbr as year_bimester_nbr,
 
     month_nbr,
+    -- noqa: disable=LT01,LT02,LT05
     (array['{{ month_names | join("', '") }}'])[month_nbr] as month_nm,
     (array['{{ month_abbrs | join("', '") }}'])[month_nbr] as month_abbr_nm,
     year_nbr * 100 + month_nbr as year_month_nbr,
     (array['{{ month_abbrs | join("', '") }}'])[month_nbr] || '/' || year_nbr as year_month_desc,
+    -- noqa: enable=LT01,LT02,LT05
     extract(day from month_end_dt)::integer as days_in_month_qtty,
     month_start_dt,
     month_end_dt,
@@ -121,10 +133,12 @@ select
     day_nbr,
     extract(doy from date_dt)::integer as day_of_year_nbr,
     day_of_week_nbr,
+    -- noqa: disable=LT01,LT02,LT05
     (array['{{ weekday_names | join("', '") }}'])[day_of_week_nbr] as day_of_week_nm,
     (array['{{ weekday_abbrs | join("', '") }}'])[day_of_week_nbr] as day_of_week_abbr_nm,
+    -- noqa: enable=LT01,LT02,LT05
     (day_of_week_nbr in (6, 7)) as weekend_flg,
     (h.holiday_date is not null) as holiday_flg,
     coalesce(h.holiday_name, {{ not_applicable() }}) as holiday_nm
 from enriched
-left join holidays h on h.holiday_date = enriched.date_dt
+left join holidays as h on enriched.date_dt = h.holiday_date
