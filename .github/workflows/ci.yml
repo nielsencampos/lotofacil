@@ -17,7 +17,9 @@ jobs:
           enable-cache: true
 
       - run: uv sync --locked
-      - run: uv run ruff check src/
+      # Same hooks as the local pre-commit: codespell, ruff check, ruff format
+      # and sqlfluff. A hook that would change a file fails the job.
+      - run: uv run pre-commit run --all-files --show-diff-on-failure
 
   dbt:
     runs-on: ubuntu-latest
