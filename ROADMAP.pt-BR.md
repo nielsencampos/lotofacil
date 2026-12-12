@@ -26,7 +26,7 @@ Ideias para notebooks em `workspace/`, mais ou menos na ordem em que vale a pena
    (qui-quadrado) e olhar pares, sequências, a soma das 15 dezenas e a divisão entre pares
    e ímpares. O esperado é que tudo pareça um sorteio justo; o valor está em confirmar
    isso e em saber que os dados estão consistentes.
-2. **Teoria versus observado.** A chance de cada faixa é hipergeométrica,
+2. **O que a teoria prevê e o que se observa.** A chance de cada faixa é hipergeométrica,
    `C(15, k) * C(10, 15 - k) / C(25, 15)` para `k` acertos. Comparar com os ganhadores
    de fato informados por faixa em `tier_*_winner_qtty`.
 3. **Prêmio e valor esperado.** O `collected_amt` comparado com a soma de
@@ -69,7 +69,7 @@ Ideias para notebooks em `workspace/`, mais ou menos na ordem em que vale a pena
   Isso é uma inferência, não algo que a Caixa documente. As faixas de 11 a 14 não têm
   nenhum dado de local.
 - **Os ganhadores por município nem sempre fecham.** A soma deles difere do
-  `tier_15_winner_qtty` em 79 concursos (até o concurso 3852), em geral por poucas
+  `tier_15_winner_qtty` em 79 concursos (até o concurso 3852), quase sempre por poucas
   unidades. A maior diferença é a do concurso 2034: a fonte informa 103 ganhadores, mas
   os municípios somam 43. Os dois números ficam como a fonte mandou.
 - **O preço da aposta não está nos dados**, e ele mudou ao longo dos anos. Estimar o
@@ -79,6 +79,6 @@ Ideias para notebooks em `workspace/`, mais ou menos na ordem em que vale a pena
   `uv run lotofacil holidays` o estende (mais ou menos uma vez por ano), e o teste
   `dim_date_years_have_holidays` falha quando falta um ano. Uma coluna com o tipo de
   feriado ou um `business_day_flg` exigiria decidir o que conta como dia útil.
-- **O texto da bronze fica como a fonte mandou.** Maiúsculas e remoção de acentos
-  acontecem na silver, então as colunas de texto da bronze e da silver são diferentes de
+- **O texto da camada bronze fica como a fonte mandou.** Maiúsculas e remoção de acentos
+  acontecem na silver, então as colunas de texto das camadas bronze e silver são diferentes de
   propósito.

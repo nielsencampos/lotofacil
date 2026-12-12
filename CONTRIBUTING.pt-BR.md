@@ -43,6 +43,9 @@ assistente segue. Para revisões, as skills `ponytail-review` e `ponytail-audit`
 - Os hooks do pre-commit rodam a cada commit: codespell (ortografia em inglês), Ruff (lint e
   formatação) e sqlfluff (modelos e testes do dbt). Para rodar em tudo, use
   `uv run pre-commit run --all-files`. O CI roda os mesmos hooks.
+- Se mudar um arquivo `*.pt-BR.md`, confira com o LanguageTool (precisa de Java 17+):
+  `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.
+  O CI também roda essa checagem.
 - Se mexer num modelo dbt, rode o `./rebuild.sh` duas vezes (uma depois de
   `docker compose down -v` e outra com o banco já populado), para que o build e os testes do
   `dbt test` passem nos dois cenários. Uma mudança que não deveria alterar os dados, como
@@ -51,15 +54,16 @@ assistente segue. Para revisões, as skills `ponytail-review` e `ponytail-audit`
   CONTRIBUTING, CODE_OF_CONDUCT, SECURITY e o prompt de sessão. Altere as duas versões no
   mesmo pull request.
 - Se quiser, valide o CI localmente com o [`act`](https://github.com/nektos/act) (veja a
-  seção "Rodando localmente com o act" do README). Pare o container `db` antes
+  seção "Rodando localmente com o act" do README). Pare o contêiner `db` antes
   (`docker compose stop db`) para que o Postgres do próprio `act` consiga usar a porta 5432,
   e suba de novo depois (`docker compose up -d db`).
 
 ## Enviando um pull request
 
 1. Faça push da sua branch e abra um pull request contra a `main`.
-2. Descreva o que mudou, por que mudou e como você testou.
-3. O CI (hooks do pre-commit + build e testes do dbt) precisa passar antes do merge.
+2. Descreva o que mudou, o motivo e como você testou.
+3. O CI (hooks do pre-commit, a checagem do LanguageTool e o build e os testes do dbt)
+   precisa passar antes do merge.
 
 Código, comentários, commits, issues e pull requests ficam em inglês. A conversa nas issues
 e nos PRs pode ser em português, sem problema.

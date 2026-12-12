@@ -21,6 +21,32 @@ jobs:
       # and sqlfluff. A hook that would change a file fails the job.
       - run: uv run pre-commit run --all-files --show-diff-on-failure
 
+  # Grammar and spelling of the Brazilian Portuguese docs. codespell only knows
+  # English; LanguageTool runs here and not in pre-commit because it needs Java
+  # and takes a while to start.
+  text:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/cache@v6
+        with:
+          path: .cache/LanguageTool-*
+          key: languagetool-${{ hashFiles('scripts/languagetool.sh') }}
+
+      - run: uv sync --locked
+      - run: scripts/languagetool.sh --background
+      - run: uv run python scripts/check_text.py
+
   dbt:
     runs-on: ubuntu-latest
     services:

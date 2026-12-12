@@ -32,6 +32,7 @@ docker compose down -v  # drop the database; ./rebuild.sh restores everything fr
 
 ```bash
 uv run pre-commit run --all-files   # codespell, ruff check, ruff format, sqlfluff (same as CI)
+scripts/languagetool.sh --background && uv run python scripts/check_text.py   # pt-BR docs, Java 17+
 ./rebuild.sh                        # full build and all dbt tests
 uv run dbt build --project-dir dbt --profiles-dir dbt --select <model>+   # one model and below
 ```
@@ -95,7 +96,9 @@ User-facing docs are bilingual: the English file is the main one (`README.md`) a
 Portuguese translation sits beside it (`README.pt-BR.md`), with language links at the top of each.
 This covers README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, docs/SESSION_PROMPT.md and
 the statistics report. **Every doc change updates both versions in the same PR.** The Portuguese
-must read as written by a Brazilian, not machine-translated. This file (CLAUDE.md) is English
+must read as written by a Brazilian, not machine-translated, and pass `scripts/check_text.py`
+(LanguageTool). Fix what it flags; add to `scripts/text_check.toml` only false positives,
+with the reason. This file (CLAUDE.md) is English
 only.
 
 ## Working rules

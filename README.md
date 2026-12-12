@@ -191,6 +191,7 @@ docker-compose.yml      PostgreSQL service
 update.sh               Fetches new contests into data/raw/ (no Docker needed)
 load.sh                 Loads data/raw/ into PostgreSQL's transient.raw
 rebuild.sh              load.sh + dbt seed/run/test — full rebuild in one step
+scripts/                LanguageTool check of the pt-BR docs (languagetool.sh, check_text.py)
 workspace/              Jupyter notebooks for ad-hoc exploration (not linted)
 docs/assets/            Visual identity (logo)
 docs/SESSION_PROMPT.md  Prompt to paste at the start of a session with an AI assistant
@@ -385,14 +386,31 @@ current:
   most findings. Jinja loops it cannot lay out are fenced with
   `-- noqa: disable=...`; `dbt/macros/` is not linted.
 
+The Brazilian Portuguese docs get a grammar and spelling check with
+[LanguageTool](https://languagetool.org) instead, since codespell is
+English-only. It needs Java 17 or newer, so it runs in CI and on demand, not
+on every commit:
+
+```bash
+scripts/languagetool.sh --background   # downloads LanguageTool 6.6 into .cache/ once, starts it
+uv run python scripts/check_text.py    # checks every *.pt-BR.md
+```
+
+`scripts/text_check.toml` lists what LanguageTool gets wrong here (tool
+names, dev jargon such as `commit` and `join`), each with its reason. Add
+only false positives there, never a real error. If port 8081 is taken, set
+`LANGUAGETOOL_PORT` for the server and `LANGUAGETOOL_URL` for the check.
+
 ## CI
 
 `.github/workflows/ci.yml` runs on every pull request and on every push to
 `main`. Both jobs install with `uv sync --locked`, so a `pyproject.toml`
 change without the matching `uv.lock` fails fast.
 
-- **lint**: `uv run pre-commit run --all-files` (codespell, Ruff, sqlfluff).
-- **dbt**: starts a `postgres:18-alpine` service container, then runs
+- **`lint`**: `uv run pre-commit run --all-files` (codespell, Ruff, sqlfluff).
+- **`text`**: starts LanguageTool (cached between runs) and checks the pt-BR
+  docs with `scripts/check_text.py`.
+- **`dbt`**: starts a `postgres:18-alpine` service container, then runs
   `lotofacil init-db` + `lotofacil load` (loading the JSON files already
   committed under `data/raw/` — no calls to the Caixa API) followed by
   `dbt seed`, `dbt run`, and `dbt test`.

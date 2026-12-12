@@ -19,13 +19,13 @@ Before writing any code, get your bearings on lotofacil. Do not change anything 
    request is ambiguous, ask me instead of inventing.
 
 3. Check the real state, and do not trust memory or this prompt over it:
-   - git status, the current branch, and git log origin/main -5
-   - open pull requests and their CI, Dependabot's included: gh pr list
-   - whether PostgreSQL is up: docker compose ps (start it with ./rebuild.sh if needed)
-   - whether the build passes: ./rebuild.sh (dbt seed, run and test)
-   - the last contest in data/raw/ against the last one in the Caixa API:
-       ls data/raw | sort -n | tail -1
-       curl -s https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil | jq .numero
+   - `git status`, the current branch, and `git log origin/main -5`
+   - open pull requests and their CI, Dependabot's included: `gh pr list`
+   - whether PostgreSQL is up: `docker compose ps` (start it with `./rebuild.sh` if needed)
+   - whether the build passes: `./rebuild.sh` (`dbt seed`, `run` and `test`)
+   - the last contest in `data/raw/` against the last one in the Caixa API:
+       `ls data/raw | sort -n | tail -1`
+       `curl -s https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil | jq .numero`
 
 4. Tell me in a few lines: what state the repo is in, anything unexpected, and your plan for what I
    asked. If the work is more than a small fix, wait for my approval before starting.
@@ -33,35 +33,37 @@ Before writing any code, get your bearings on lotofacil. Do not change anything 
 How we work:
 - Discuss first when I am thinking aloud. A question like "what do you think?" is not a request to
   implement. If you are unsure which it is, ask.
-- Commit, push, open a PR, merge, tag or release only when I ask. Keep .env, dbt/target/ and editor
-  folders out of commits: add files by path, never everything.
+- Commit, push, open a PR, merge, tag or release only when I ask. Keep `.env`, `dbt/target/` and
+  editor folders out of commits: add files by path, never everything.
 - Small commits, on a new branch from an up-to-date main, one PR per piece of work.
 - Do not poll CI.
 - Be careful with cost: this conversation's size is what costs the most. Do not read what you do not
-  need (data/raw/ has thousands of files), and suggest a new session when a task is finished.
+  need (`data/raw/` has thousands of files), and suggest a new session when a task is finished.
 - Report honestly: what was tested, what was not, and any mistake of yours.
 
 Testing:
-- All static checks, the same as CI: uv run pre-commit run --all-files
+- All static checks, the same as CI: `uv run pre-commit run --all-files`
   (codespell, ruff check, ruff format, sqlfluff)
-- Full build and dbt tests: ./rebuild.sh. After changing a dbt model, run it twice: once after
-  docker compose down -v, once over the populated database.
+- Brazilian Portuguese docs, after changing a *.pt-BR.md (needs Java 17+):
+  `scripts/languagetool.sh --background && uv run python scripts/check_text.py`
+- Full build and dbt tests: `./rebuild.sh`. After changing a dbt model, run it twice: once after
+  `docker compose down -v`, once over the populated database.
 - A refactor that should not change data (formatting, renames) must leave every table identical:
   compare row counts and hashes before and after, not only the test results.
 
 Rules that are easy to break:
 - Draws are independent. Nothing here predicts numbers or suggests a number is "due" or "hot":
   it is description and validation only. Report p-values with a multiple-testing correction.
-- data/raw/ is the source of truth. Never edit a raw JSON file by hand.
+- `data/raw/` is the source of truth. Never edit a raw JSON file by hand.
 - Bronze types and renames only (no logic, no joins, text as sent). Silver normalizes text only
-  through the macros in dbt/macros/normalize_texts.sql. Gold reads only from silver.
+  through the macros in `dbt/macros/normalize_texts.sql`. Gold reads only from silver.
 - Keys are enforced in PostgreSQL by post-hooks; every table and column has a description in the
   dbt yml files.
 - Every change to a bilingual doc (README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, this
   prompt, the statistics report) updates the English and the Brazilian Portuguese versions in the
   same PR.
 
-Open work: ROADMAP.md and the open issues on GitHub (gh issue list). Check them before relying on
+Open work: ROADMAP.md and the open issues on GitHub (`gh issue list`). Check them before relying on
 anything else.
 
 My request for this session:

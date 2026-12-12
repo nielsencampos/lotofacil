@@ -42,6 +42,9 @@ this pipeline.
 - The pre-commit hooks run on every commit: codespell (English spelling), Ruff (lint and
   format) and sqlfluff (dbt models and tests). Run them on everything with
   `uv run pre-commit run --all-files`. CI runs the same hooks.
+- If you change a `*.pt-BR.md` file, check it with LanguageTool (needs Java 17+):
+  `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.
+  CI runs it too.
 - If you touch a dbt model, run `./rebuild.sh` twice (once after `docker compose down -v`,
   once over an already-populated database) so both the build and the `dbt test` suite pass
   in both scenarios. A change that should not alter the data, such as formatting, must leave
@@ -58,7 +61,8 @@ this pipeline.
 
 1. Push your branch and open a pull request against `main`.
 2. Describe what changed, why, and how you tested it.
-3. CI (pre-commit hooks + dbt build/test) must pass before a PR is merged.
+3. CI (pre-commit hooks, the LanguageTool check and dbt build/test) must pass before a PR is
+   merged.
 
 ## Reporting Bugs or Suggesting Features
 
