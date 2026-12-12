@@ -1,4 +1,4 @@
-"""Builds the static report: docs/report/index.html (pt-BR) and docs/report/en/index.html.
+"""Builds the static report: docs/report/index.html (English) and docs/report/pt-br/index.html.
 
 Reads the gold tables, runs the analysis, draws the charts and fills the template with the texts
 of each language. The output depends only on the data, so it is committed, and with check=True
@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 OUTPUT = ROOT / "docs" / "report"
 LOGO = ROOT / "docs" / "assets" / "logo-wordmark.svg"
-LANGUAGES = {"pt-BR": Path("index.html"), "en": Path("en") / "index.html"}
+LANGUAGES = {"en": Path("index.html"), "pt-BR": Path("pt-br") / "index.html"}
 
 
 def load_texts(lang: str) -> dict[str, Any]:
@@ -172,7 +172,7 @@ def context(report: Report, lang: str, env: Environment) -> dict[str, Any]:
 
     return {
         "t": t,
-        "asset_prefix": "" if lang == "pt-BR" else "../",
+        "asset_prefix": "" if lang == "en" else "../",
         "odds": odds,
         "tests": tests,
         "distributions": distributions,

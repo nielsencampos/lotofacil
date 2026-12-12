@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lotofácil in numbers</title>
-<meta name="description" content="What more than twenty years of draws show, and what they cannot show.">
+<title>Lotofácil em números</title>
+<meta name="description" content="O que mais de vinte anos de sorteios mostram, e o que eles não podem mostrar.">
 <style>
   :root {
     --bg: #0d1628; --panel: #14213d; --line: #2b3a5c;
@@ -45,102 +45,104 @@
 <body>
 <main>
 <header>
-  <span class="lang"><a href="../">Português (Brasil)</a></span>
+  <span class="lang"><a href="../">English</a></span>
   <img src="../assets/logo-wordmark.svg" alt="lotofacil">
-  <h1>Lotofácil in numbers</h1>
-  <p class="subtitle">What more than twenty years of draws show, and what they cannot show.</p>
-  <p class="data-line">Data up to contest 3852, drawn on 2026-12-11: 3,852 contests since 2003-09-29.</p>
+  <h1>Lotofácil em números</h1>
+  <p class="subtitle">O que mais de vinte anos de sorteios mostram, e o que eles não podem mostrar.</p>
+  <p class="data-line">Dados até o concurso 3852, de 11/12/2026: 3.852 concursos desde 29/09/2003.</p>
 </header>
 
 <section class="box" id="warning">
-  <h2>First things first</h2>
-  <p>Every draw is independent of the others. Nothing that happened before changes the chance of any
-ball in the next contest: no ball is "due" or "hot", and no statistic in this report helps pick
-numbers. It only describes the past and checks whether it looks like a fair draw.</p>
-<p>Betting is entertainment, not an investment: on average, more than half of the money bet does not come
-back (see <a href="#money">where the money goes</a>). Gambling is for adults (18+) only. If betting
-has stopped being fun, seek help.</p>
+  <h2>Antes de tudo</h2>
+  <p>Cada sorteio é independente dos outros. Nada do que aconteceu antes muda a chance de qualquer
+dezena no próximo concurso: nenhuma dezena está "atrasada" ou "quente", e nenhuma estatística
+deste relatório ajuda a escolher números. Aqui só se descreve o passado e se confere se ele parece
+com um sorteio justo.</p>
+<p>Aposta é entretenimento, não investimento: em média, mais da metade do dinheiro apostado não
+volta (veja <a href="#money">para onde vai o dinheiro</a>). Jogo é proibido para menores de 18
+anos. Se apostar deixou de ser diversão, procure ajuda.</p>
 
-  <h3>The odds of a simple bet (15 numbers)</h3>
+  <h3>As chances de uma aposta simples (15 dezenas)</h3>
   <table>
-    <thead><tr><th>Hits</th><th class="n">Odds</th></tr></thead>
+    <thead><tr><th>Acertos</th><th class="n">Chance</th></tr></thead>
     <tbody>
-    <tr><td>15</td><td class="n">1 in 3,268,760</td></tr>
-    <tr><td>14</td><td class="n">1 in 21,791.73</td></tr>
-    <tr><td>13</td><td class="n">1 in 691.80</td></tr>
-    <tr><td>12</td><td class="n">1 in 59.87</td></tr>
-    <tr><td>11</td><td class="n">1 in 11.40</td></tr>
+    <tr><td>15</td><td class="n">1 em 3.268.760</td></tr>
+    <tr><td>14</td><td class="n">1 em 21.791,73</td></tr>
+    <tr><td>13</td><td class="n">1 em 691,80</td></tr>
+    <tr><td>12</td><td class="n">1 em 59,87</td></tr>
+    <tr><td>11</td><td class="n">1 em 11,40</td></tr>
     </tbody>
   </table>
-  <p>Any prize (11 or more hits): 1 in 9.44.</p>
+  <p>Qualquer prêmio (11 ou mais acertos): 1 em 9,44.</p>
 </section>
 
 <section id="reading">
-  <h2>How to read this report</h2>
-  <p>For each question, the report compares what happened with what a fair draw would produce: 15
-balls taken from 25, every combination equally likely. That expected value comes from exact
-calculations, not from simulation.</p>
-<p>The <strong>p-value</strong> says how often a fair draw would produce a difference at least as
-large as the one observed. A small p-value (below 0.05) points to a difference larger than chance
-usually explains; a large one means the data fit a fair draw. Since the report runs 4
-tests, the p-values go through the <strong>Holm correction</strong>: the more tests, the easier it
-is to find a difference by pure chance, and the correction makes up for that.</p>
+  <h2>Como ler este relatório</h2>
+  <p>Para cada pergunta, o relatório compara o que aconteceu com o que um sorteio justo produziria:
+15 dezenas tiradas de 25, todas as combinações com a mesma chance. Esse valor esperado vem de
+contas exatas, não de simulação.</p>
+<p>O <strong>p-valor</strong> diz com que frequência um sorteio justo produziria uma diferença
+pelo menos tão grande quanto a observada. Um p-valor pequeno (abaixo de 0,05) indica uma
+diferença maior do que o acaso costuma explicar; um p-valor grande indica que os dados combinam
+com um sorteio justo. Como o relatório faz 4 testes, os p-valores passam pela
+<strong>correção de Holm</strong>: quanto mais testes, mais fácil achar uma diferença por puro
+acaso, e a correção compensa isso.</p>
 
 </section>
 
 <section id="fairness">
-  <h2>Does the draw look fair?</h2>
-  <p>Four tests, all over the 3,852 contests:</p>
+  <h2>O sorteio parece justo?</h2>
+  <p>Quatro testes, todos sobre os 3.852 concursos:</p>
   <div class="scroll"><table>
-    <thead><tr><th>Test</th><th>What it checks</th><th class="n">Statistic</th><th class="n">Degrees of freedom</th><th class="n">p-value</th><th class="n">Adjusted p-value</th><th>Result</th></tr></thead>
+    <thead><tr><th>Teste</th><th>O que confere</th><th class="n">Estatística</th><th class="n">Graus de liberdade</th><th class="n">p-valor</th><th class="n">p-valor corrigido</th><th>Resultado</th></tr></thead>
     <tbody>
     <tr>
-      <td><a href="#frequency">Ball frequency</a></td><td>Whether every ball came out equally often</td>
-      <td class="n">55.1</td><td class="n">24</td>
-      <td class="n">&lt; 0.001</td><td class="n">0.001</td>
-      <td class="flag">Larger difference than chance explains</td>
+      <td><a href="#frequency">Frequência das dezenas</a></td><td>Se cada dezena saiu o mesmo número de vezes</td>
+      <td class="n">55,1</td><td class="n">24</td>
+      <td class="n">&lt; 0,001</td><td class="n">0,001</td>
+      <td class="flag">Diferença maior do que o acaso explica</td>
     </tr>
     <tr>
-      <td><a href="#odd">Odd and even</a></td><td>How many odd balls each draw has</td>
-      <td class="n">2.9</td><td class="n">7</td>
-      <td class="n">0.893</td><td class="n">0.893</td>
-      <td>Consistent with a fair draw</td>
+      <td><a href="#odd">Pares e ímpares</a></td><td>Quantas dezenas ímpares cada sorteio tem</td>
+      <td class="n">2,9</td><td class="n">7</td>
+      <td class="n">0,893</td><td class="n">0,893</td>
+      <td>Compatível com um sorteio justo</td>
     </tr>
     <tr>
-      <td><a href="#sum">Sum of the balls</a></td><td>The sum of the 15 balls of each draw</td>
-      <td class="n">11.1</td><td class="n">9</td>
-      <td class="n">0.268</td><td class="n">0.536</td>
-      <td>Consistent with a fair draw</td>
+      <td><a href="#sum">Soma das dezenas</a></td><td>A soma das 15 dezenas de cada sorteio</td>
+      <td class="n">11,1</td><td class="n">9</td>
+      <td class="n">0,268</td><td class="n">0,536</td>
+      <td>Compatível com um sorteio justo</td>
     </tr>
     <tr>
-      <td><a href="#runs">Runs</a></td><td>How many blocks of consecutive numbers the balls form</td>
-      <td class="n">11.7</td><td class="n">7</td>
-      <td class="n">0.110</td><td class="n">0.331</td>
-      <td>Consistent with a fair draw</td>
+      <td><a href="#runs">Sequências</a></td><td>Em quantos blocos de números seguidos as dezenas aparecem</td>
+      <td class="n">11,7</td><td class="n">7</td>
+      <td class="n">0,110</td><td class="n">0,331</td>
+      <td>Compatível com um sorteio justo</td>
     </tr>
     </tbody>
   </table></div>
 
   
-  <h3 id="frequency">Ball frequency</h3>
-  <p>In a fair draw each ball comes out in 15 of every 25 contests: 2,311.2 times in
-3,852 contests. The gray band shows where each ball's count usually falls (two standard
-deviations around the expected count, about 95% of the time). Even in a fair draw, one or two of
-the 25 balls usually fall outside it; the test below looks at all of them at once.</p>
+  <h3 id="frequency">Frequência das dezenas</h3>
+  <p>Num sorteio justo, cada dezena sai em 15 de cada 25 concursos: 2.311,2 vezes em
+3.852 concursos. A faixa cinza mostra onde a contagem de cada dezena costuma cair (dois
+desvios-padrão em torno do esperado, cerca de 95% das vezes). Mesmo num sorteio justo, uma ou duas
+das 25 dezenas costumam ficar fora dela; o teste abaixo olha para todas de uma vez.</p>
 
-<p><strong>Here the difference is larger than chance usually explains</strong> (adjusted p-value
-0.001). The ball drawn most often came out 2,400 times and the one drawn least
-often 2,208 times, a gap of 192. This describes the past and says nothing about
-which ball comes out next. A result like this calls for a physical explanation (the balls, the
-drums and the equipment changed over more than twenty years), not a betting strategy. The test
-also treats every contest as independent of the others, which holds for the draw, but says
-nothing about equipment changing over time.</p>
+<p><strong>Aqui a diferença é maior do que o acaso costuma explicar</strong> (p-valor corrigido
+0,001). A dezena que mais saiu tem 2.400 aparições e a que menos saiu,
+2.208: uma diferença de 192 entre elas. Isso descreve o passado e não diz qual
+dezena sai no próximo concurso. Um resultado assim pede uma explicação física (as bolas, os
+globos e o equipamento mudaram ao longo de mais de vinte anos), não uma estratégia de aposta. O
+teste também trata cada concurso como independente dos outros, o que vale para o sorteio, mas
+não diz nada sobre mudanças de equipamento ao longo do tempo.</p>
 
-<p>Technical note: the 15 balls of a draw come out without replacement, so the counts are not
-independent. The test uses the right variance for that case. The usual chi-square formula would
-give a value 2.4 times too small and make any draw look too fair.</p>
+<p>Detalhe técnico: as 15 dezenas de um sorteio saem sem reposição, então as contagens não são
+independentes. O teste usa a variância certa para esse caso. A fórmula comum do qui-quadrado daria
+um valor 2,4 vezes menor e faria qualquer sorteio parecer justo demais.</p>
 
-  <div class="chart" role="img" aria-label="Ball frequency"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="507.002656pt" height="250.290381pt" viewBox="0 0 507.002656 250.290381" xmlns="http://www.w3.org/2000/svg" version="1.1">
+  <div class="chart" role="img" aria-label="Frequência das dezenas"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="507.334687pt" height="250.460694pt" viewBox="0 0 507.334687 250.460694" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
@@ -154,10 +156,10 @@ give a value 2.4 times too small and make any draw look too fair.</p>
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 250.290381 
-L 507.002656 250.290381 
-L 507.002656 -0 
-L 0 -0 
+   <path d="M 0 250.460694 
+L 507.334687 250.460694 
+L 507.334687 0 
+L 0 0 
 z
 " style="fill: #14213d"/>
   </g>
@@ -427,7 +429,7 @@ L 0 3.5
      </g>
     </g>
     <g id="text_26">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="257.708906" y="213.206437" transform="rotate(-0 257.708906 213.206437)">Ball</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="257.708906" y="213.205656" transform="rotate(-0 257.708906 213.205656)">Dezena</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
@@ -435,7 +437,7 @@ L 0 3.5
      <g id="line2d_26">
       <path d="M 56.828906 183.264 
 L 458.588906 183.264 
-" clip-path="url(#p97745cee59)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p18de4864c9)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_27">
       <defs>
@@ -448,14 +450,14 @@ L -3.5 0
       </g>
      </g>
      <g id="text_27">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="49.828906" y="187.062828" transform="rotate(-0 49.828906 187.062828)">2,200</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="49.828906" y="187.062828" transform="rotate(-0 49.828906 187.062828)">2.200</text>
      </g>
     </g>
     <g id="ytick_2">
      <g id="line2d_28">
       <path d="M 56.828906 141.264 
 L 458.588906 141.264 
-" clip-path="url(#p97745cee59)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p18de4864c9)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_29">
       <g>
@@ -463,14 +465,14 @@ L 458.588906 141.264
       </g>
      </g>
      <g id="text_28">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="49.828906" y="145.062828" transform="rotate(-0 49.828906 145.062828)">2,250</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="49.828906" y="145.062828" transform="rotate(-0 49.828906 145.062828)">2.250</text>
      </g>
     </g>
     <g id="ytick_3">
      <g id="line2d_30">
       <path d="M 56.828906 99.264 
 L 458.588906 99.264 
-" clip-path="url(#p97745cee59)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p18de4864c9)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_31">
       <g>
@@ -478,14 +480,14 @@ L 458.588906 99.264
       </g>
      </g>
      <g id="text_29">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="49.828906" y="103.062828" transform="rotate(-0 49.828906 103.062828)">2,300</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="49.828906" y="103.062828" transform="rotate(-0 49.828906 103.062828)">2.300</text>
      </g>
     </g>
     <g id="ytick_4">
      <g id="line2d_32">
       <path d="M 56.828906 57.264 
 L 458.588906 57.264 
-" clip-path="url(#p97745cee59)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p18de4864c9)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_33">
       <g>
@@ -493,14 +495,14 @@ L 458.588906 57.264
       </g>
      </g>
      <g id="text_30">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="49.828906" y="61.062828" transform="rotate(-0 49.828906 61.062828)">2,350</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="49.828906" y="61.062828" transform="rotate(-0 49.828906 61.062828)">2.350</text>
      </g>
     </g>
     <g id="ytick_5">
      <g id="line2d_34">
       <path d="M 56.828906 15.264 
 L 458.588906 15.264 
-" clip-path="url(#p97745cee59)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p18de4864c9)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_35">
       <g>
@@ -508,11 +510,11 @@ L 458.588906 15.264
       </g>
      </g>
      <g id="text_31">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="49.828906" y="19.062828" transform="rotate(-0 49.828906 19.062828)">2,400</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="49.828906" y="19.062828" transform="rotate(-0 49.828906 19.062828)">2.400</text>
      </g>
     </g>
     <g id="text_32">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="14.798438" y="95.904" transform="rotate(-90 14.798438 95.904)">Times drawn</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="14.798438" y="95.904" transform="rotate(-90 14.798438 95.904)">Vezes que saiu</text>
     </g>
    </g>
    <g id="patch_3">
@@ -521,12 +523,12 @@ L 458.588906 140.936841
 L 458.588906 38.775159 
 L 56.828906 38.775159 
 z
-" clip-path="url(#p97745cee59)" style="fill: #a9b4c8; opacity: 0.15"/>
+" clip-path="url(#p18de4864c9)" style="fill: #a9b4c8; opacity: 0.15"/>
    </g>
    <g id="line2d_36">
     <path d="M 56.828906 89.856 
 L 458.588906 89.856 
-" clip-path="url(#p97745cee59)" style="fill: none; stroke: #a9b4c8; stroke-width: 2; stroke-linecap: square"/>
+" clip-path="url(#p18de4864c9)" style="fill: none; stroke: #a9b4c8; stroke-width: 2; stroke-linecap: square"/>
    </g>
    <g id="patch_4">
     <path d="M 56.828906 184.608 
@@ -552,7 +554,7 @@ C -1.55874 2.683901 -0.795609 3 0 3
 z
 " style="stroke: #fca311"/>
     </defs>
-    <g clip-path="url(#p97745cee59)">
+    <g clip-path="url(#p18de4864c9)">
      <use xlink:href="#mcfcf6f42cc" x="75.090724" y="72.384" style="fill: #fca311; stroke: #fca311"/>
      <use xlink:href="#mcfcf6f42cc" x="90.308906" y="100.944" style="fill: #fca311; stroke: #fca311"/>
      <use xlink:href="#mcfcf6f42cc" x="105.527088" y="79.944" style="fill: #fca311; stroke: #fca311"/>
@@ -582,54 +584,55 @@ z
    </g>
    <g id="legend_1">
     <g id="patch_6">
-     <path d="M 19.615156 236.688038 
-L 39.615156 236.688038 
-L 39.615156 229.688038 
-L 19.615156 229.688038 
+     <path d="M 19.283125 236.85835 
+L 39.283125 236.85835 
+L 39.283125 229.85835 
+L 19.283125 229.85835 
 z
 " style="fill: #a9b4c8; opacity: 0.15"/>
     </g>
     <g id="text_33">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #f5f3ee" x="47.615156" y="236.688038" transform="rotate(-0 47.615156 236.688038)">Usual range (±2 standard deviations)</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #f5f3ee" x="47.283125" y="236.85835" transform="rotate(-0 47.283125 236.85835)">Faixa usual (±2 desvios-padrão)</text>
     </g>
     <g id="line2d_37">
-     <path d="M 255.769844 233.188038 
-L 265.769844 233.188038 
-L 275.769844 233.188038 
+     <path d="M 228.4675 233.35835 
+L 238.4675 233.35835 
+L 248.4675 233.35835 
 " style="fill: none; stroke: #a9b4c8; stroke-width: 2; stroke-linecap: square"/>
     </g>
     <g id="text_34">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #f5f3ee" x="283.769844" y="236.688038" transform="rotate(-0 283.769844 236.688038)">Expected in a fair draw</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #f5f3ee" x="256.4675" y="236.85835" transform="rotate(-0 256.4675 236.85835)">Esperado num sorteio justo</text>
     </g>
     <g id="PathCollection_2">
      <g>
-      <use xlink:href="#mcfcf6f42cc" x="429.688594" y="234.063038" style="fill: #fca311; stroke: #fca311"/>
+      <use xlink:href="#mcfcf6f42cc" x="423.926875" y="234.23335" style="fill: #fca311; stroke: #fca311"/>
      </g>
     </g>
     <g id="text_35">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #f5f3ee" x="447.688594" y="236.688038" transform="rotate(-0 447.688594 236.688038)">Observed</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #f5f3ee" x="441.926875" y="236.85835" transform="rotate(-0 441.926875 236.85835)">Observado</text>
     </g>
    </g>
   </g>
  </g>
  <defs>
-  <clipPath id="p97745cee59">
+  <clipPath id="p18de4864c9">
    <rect x="56.828906" y="7.2" width="401.76" height="177.408"/>
   </clipPath>
  </defs>
 </svg>
 </div>
-  <details><summary>Show the numbers as a table</summary><div class="scroll"><table>
-    <thead><tr><th>Ball</th><th class="n">Times drawn</th><th class="n">Expected</th></tr></thead>
-    <tbody><tr><td>1</td><td class="n">2,332</td><td class="n">2,311.2</td></tr><tr><td>2</td><td class="n">2,298</td><td class="n">2,311.2</td></tr><tr><td>3</td><td class="n">2,323</td><td class="n">2,311.2</td></tr><tr><td>4</td><td class="n">2,327</td><td class="n">2,311.2</td></tr><tr><td>5</td><td class="n">2,326</td><td class="n">2,311.2</td></tr><tr><td>6</td><td class="n">2,266</td><td class="n">2,311.2</td></tr><tr><td>7</td><td class="n">2,273</td><td class="n">2,311.2</td></tr><tr><td>8</td><td class="n">2,237</td><td class="n">2,311.2</td></tr><tr><td>9</td><td class="n">2,296</td><td class="n">2,311.2</td></tr><tr><td>10</td><td class="n">2,389</td><td class="n">2,311.2</td></tr><tr><td>11</td><td class="n">2,369</td><td class="n">2,311.2</td></tr><tr><td>12</td><td class="n">2,316</td><td class="n">2,311.2</td></tr><tr><td>13</td><td class="n">2,351</td><td class="n">2,311.2</td></tr><tr><td>14</td><td class="n">2,328</td><td class="n">2,311.2</td></tr><tr><td>15</td><td class="n">2,310</td><td class="n">2,311.2</td></tr><tr><td>16</td><td class="n">2,208</td><td class="n">2,311.2</td></tr><tr><td>17</td><td class="n">2,263</td><td class="n">2,311.2</td></tr><tr><td>18</td><td class="n">2,288</td><td class="n">2,311.2</td></tr><tr><td>19</td><td class="n">2,295</td><td class="n">2,311.2</td></tr><tr><td>20</td><td class="n">2,400</td><td class="n">2,311.2</td></tr><tr><td>21</td><td class="n">2,289</td><td class="n">2,311.2</td></tr><tr><td>22</td><td class="n">2,296</td><td class="n">2,311.2</td></tr><tr><td>23</td><td class="n">2,268</td><td class="n">2,311.2</td></tr><tr><td>24</td><td class="n">2,343</td><td class="n">2,311.2</td></tr><tr><td>25</td><td class="n">2,389</td><td class="n">2,311.2</td></tr></tbody>
+  <details><summary>Ver os números em tabela</summary><div class="scroll"><table>
+    <thead><tr><th>Dezena</th><th class="n">Vezes que saiu</th><th class="n">Esperado</th></tr></thead>
+    <tbody><tr><td>1</td><td class="n">2.332</td><td class="n">2.311,2</td></tr><tr><td>2</td><td class="n">2.298</td><td class="n">2.311,2</td></tr><tr><td>3</td><td class="n">2.323</td><td class="n">2.311,2</td></tr><tr><td>4</td><td class="n">2.327</td><td class="n">2.311,2</td></tr><tr><td>5</td><td class="n">2.326</td><td class="n">2.311,2</td></tr><tr><td>6</td><td class="n">2.266</td><td class="n">2.311,2</td></tr><tr><td>7</td><td class="n">2.273</td><td class="n">2.311,2</td></tr><tr><td>8</td><td class="n">2.237</td><td class="n">2.311,2</td></tr><tr><td>9</td><td class="n">2.296</td><td class="n">2.311,2</td></tr><tr><td>10</td><td class="n">2.389</td><td class="n">2.311,2</td></tr><tr><td>11</td><td class="n">2.369</td><td class="n">2.311,2</td></tr><tr><td>12</td><td class="n">2.316</td><td class="n">2.311,2</td></tr><tr><td>13</td><td class="n">2.351</td><td class="n">2.311,2</td></tr><tr><td>14</td><td class="n">2.328</td><td class="n">2.311,2</td></tr><tr><td>15</td><td class="n">2.310</td><td class="n">2.311,2</td></tr><tr><td>16</td><td class="n">2.208</td><td class="n">2.311,2</td></tr><tr><td>17</td><td class="n">2.263</td><td class="n">2.311,2</td></tr><tr><td>18</td><td class="n">2.288</td><td class="n">2.311,2</td></tr><tr><td>19</td><td class="n">2.295</td><td class="n">2.311,2</td></tr><tr><td>20</td><td class="n">2.400</td><td class="n">2.311,2</td></tr><tr><td>21</td><td class="n">2.289</td><td class="n">2.311,2</td></tr><tr><td>22</td><td class="n">2.296</td><td class="n">2.311,2</td></tr><tr><td>23</td><td class="n">2.268</td><td class="n">2.311,2</td></tr><tr><td>24</td><td class="n">2.343</td><td class="n">2.311,2</td></tr><tr><td>25</td><td class="n">2.389</td><td class="n">2.311,2</td></tr></tbody>
   </table></div></details>
   
-  <h3 id="odd">Odd and even</h3>
-  <p>Of the 25 balls, 13 are odd and 12 are even, so most draws have 7 or 8 odd balls. The chart
-compares the share of contests with each number of odd balls with that of a fair draw.
-The data fit a fair draw (adjusted p-value 0.893).</p>
+  <h3 id="odd">Pares e ímpares</h3>
+  <p>Das 25 dezenas, 13 são ímpares e 12 são pares, então a maioria dos sorteios tem 7 ou 8
+ímpares. O gráfico compara a parcela de concursos com cada quantidade de ímpares com a de um
+sorteio justo. Os dados combinam com um sorteio justo (p-valor corrigido
+0,893).</p>
 
-  <div class="chart" role="img" aria-label="Odd and even"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="459.386562pt" height="253.838541pt" viewBox="0 0 459.386562 253.838541" xmlns="http://www.w3.org/2000/svg" version="1.1">
+  <div class="chart" role="img" aria-label="Pares e ímpares"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="459.386562pt" height="253.838541pt" viewBox="0 0 459.386562 253.838541" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
@@ -776,7 +779,7 @@ L 0 3.5
      </g>
     </g>
     <g id="text_12">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="251.306563" y="213.206437" transform="rotate(-0 251.306563 213.206437)">Odd balls in the draw</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="251.306563" y="213.606437" transform="rotate(-0 251.306563 213.606437)">Dezenas ímpares no sorteio</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
@@ -891,7 +894,7 @@ L 452.186563 22.574659
      </g>
     </g>
     <g id="text_20">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="14.797656" y="95.904" transform="rotate(-90 14.797656 95.904)">Contests</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="14.797656" y="95.904" transform="rotate(-90 14.797656 95.904)">Concursos</text>
     </g>
    </g>
    <g id="patch_3">
@@ -1018,22 +1021,22 @@ z
    <g id="legend_1">
     <g id="PathCollection_2">
      <g>
-      <use xlink:href="#m823359ed8f" x="141.290156" y="237.611198" style="fill: #a9b4c8; stroke: #a9b4c8"/>
+      <use xlink:href="#m823359ed8f" x="127.472969" y="237.611198" style="fill: #a9b4c8; stroke: #a9b4c8"/>
      </g>
     </g>
     <g id="text_21">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #f5f3ee" x="159.290156" y="240.236198" transform="rotate(-0 159.290156 240.236198)">Expected in a fair draw</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #f5f3ee" x="145.472969" y="240.236198" transform="rotate(-0 145.472969 240.236198)">Esperado num sorteio justo</text>
     </g>
     <g id="patch_16">
-     <path d="M 295.208906 240.236198 
-L 315.208906 240.236198 
-L 315.208906 233.236198 
-L 295.208906 233.236198 
+     <path d="M 302.932344 240.236198 
+L 322.932344 240.236198 
+L 322.932344 233.236198 
+L 302.932344 233.236198 
 z
 " style="fill: #fca311"/>
     </g>
     <g id="text_22">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #f5f3ee" x="323.208906" y="240.236198" transform="rotate(-0 323.208906 240.236198)">Observed</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #f5f3ee" x="330.932344" y="240.236198" transform="rotate(-0 330.932344 240.236198)">Observado</text>
     </g>
    </g>
   </g>
@@ -1045,18 +1048,18 @@ z
  </defs>
 </svg>
 </div>
-  <details><summary>Show the numbers as a table</summary><div class="scroll"><table>
-    <thead><tr><th>Odd balls in the draw</th><th class="n">Observed</th><th class="n">Expected in a fair draw</th></tr></thead>
-    <tbody><tr><td>3</td><td class="n">0</td><td class="n">0.3</td></tr><tr><td>4</td><td class="n">12</td><td class="n">10.1</td></tr><tr><td>5</td><td class="n">104</td><td class="n">100.1</td></tr><tr><td>6</td><td class="n">438</td><td class="n">444.9</td></tr><tr><td>7</td><td class="n">977</td><td class="n">1,001.0</td></tr><tr><td>8</td><td class="n">1,205</td><td class="n">1,201.2</td></tr><tr><td>9</td><td class="n">796</td><td class="n">778.5</td></tr><tr><td>10</td><td class="n">278</td><td class="n">266.9</td></tr><tr><td>11</td><td class="n">39</td><td class="n">45.5</td></tr><tr><td>12</td><td class="n">3</td><td class="n">3.4</td></tr><tr><td>13</td><td class="n">0</td><td class="n">0.1</td></tr></tbody>
+  <details><summary>Ver os números em tabela</summary><div class="scroll"><table>
+    <thead><tr><th>Dezenas ímpares no sorteio</th><th class="n">Observado</th><th class="n">Esperado num sorteio justo</th></tr></thead>
+    <tbody><tr><td>3</td><td class="n">0</td><td class="n">0,3</td></tr><tr><td>4</td><td class="n">12</td><td class="n">10,1</td></tr><tr><td>5</td><td class="n">104</td><td class="n">100,1</td></tr><tr><td>6</td><td class="n">438</td><td class="n">444,9</td></tr><tr><td>7</td><td class="n">977</td><td class="n">1.001,0</td></tr><tr><td>8</td><td class="n">1.205</td><td class="n">1.201,2</td></tr><tr><td>9</td><td class="n">796</td><td class="n">778,5</td></tr><tr><td>10</td><td class="n">278</td><td class="n">266,9</td></tr><tr><td>11</td><td class="n">39</td><td class="n">45,5</td></tr><tr><td>12</td><td class="n">3</td><td class="n">3,4</td></tr><tr><td>13</td><td class="n">0</td><td class="n">0,1</td></tr></tbody>
   </table></div></details>
   
-  <h3 id="sum">Sum of the balls</h3>
-  <p>The sum of the 15 balls ranges from 120 to 270, but in 96% of fair draws it falls between 159
-and 231, around 195. The chart groups the sums in fives. The data fit a
-fair draw (adjusted p-value 0.536). The test groups the sums into 10
-ranges of equal probability.</p>
+  <h3 id="sum">Soma das dezenas</h3>
+  <p>A soma das 15 dezenas vai de 120 a 270, mas em 96% dos sorteios justos fica entre 159 e 231,
+em torno de 195. O gráfico agrupa as somas em faixas de 5.
+Os dados combinam com um sorteio justo (p-valor corrigido
+0,536). O teste agrupa as somas em 10 faixas de mesma probabilidade.</p>
 
-  <div class="chart" role="img" aria-label="Sum of the balls"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="464.898483pt" height="253.838541pt" viewBox="0 0 464.898483 253.838541" xmlns="http://www.w3.org/2000/svg" version="1.1">
+  <div class="chart" role="img" aria-label="Soma das dezenas"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="464.898483pt" height="253.838541pt" viewBox="0 0 464.898483 253.838541" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
@@ -1183,7 +1186,7 @@ L 0 3.5
      </g>
     </g>
     <g id="text_10">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="251.306563" y="213.206438" transform="rotate(-0 251.306563 213.206438)">Sum of the 15 balls</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="251.306563" y="213.206438" transform="rotate(-0 251.306563 213.206438)">Soma das 15 dezenas</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
@@ -1283,7 +1286,7 @@ L 452.186563 27.549123
      </g>
     </g>
     <g id="text_17">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="14.797656" y="95.904" transform="rotate(-90 14.797656 95.904)">Contests</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="14.797656" y="95.904" transform="rotate(-90 14.797656 95.904)">Concursos</text>
     </g>
    </g>
    <g id="patch_3">
@@ -1580,24 +1583,24 @@ L 452.186563 184.608
    </g>
    <g id="legend_1">
     <g id="line2d_23">
-     <path d="M 131.290156 236.736198 
-L 141.290156 236.736198 
-L 151.290156 236.736198 
+     <path d="M 117.472969 236.736198 
+L 127.472969 236.736198 
+L 137.472969 236.736198 
 " style="fill: none; stroke: #a9b4c8; stroke-width: 2; stroke-linecap: square"/>
     </g>
     <g id="text_18">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #f5f3ee" x="159.290156" y="240.236198" transform="rotate(-0 159.290156 240.236198)">Expected in a fair draw</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #f5f3ee" x="145.472969" y="240.236198" transform="rotate(-0 145.472969 240.236198)">Esperado num sorteio justo</text>
     </g>
     <g id="patch_36">
-     <path d="M 295.208906 240.236198 
-L 315.208906 240.236198 
-L 315.208906 233.236198 
-L 295.208906 233.236198 
+     <path d="M 302.932344 240.236198 
+L 322.932344 240.236198 
+L 322.932344 233.236198 
+L 302.932344 233.236198 
 z
 " style="fill: #fca311"/>
     </g>
     <g id="text_19">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #f5f3ee" x="323.208906" y="240.236198" transform="rotate(-0 323.208906 240.236198)">Observed</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #f5f3ee" x="330.932344" y="240.236198" transform="rotate(-0 330.932344 240.236198)">Observado</text>
     </g>
    </g>
   </g>
@@ -1609,17 +1612,17 @@ z
  </defs>
 </svg>
 </div>
-  <details><summary>Show the numbers as a table</summary><div class="scroll"><table>
-    <thead><tr><th>Sum of the 15 balls</th><th class="n">Observed</th><th class="n">Expected in a fair draw</th></tr></thead>
-    <tbody><tr><td>120–172</td><td class="n">400</td><td class="n">416.8</td></tr><tr><td>173–180</td><td class="n">400</td><td class="n">408.2</td></tr><tr><td>181–185</td><td class="n">363</td><td class="n">339.5</td></tr><tr><td>186–190</td><td class="n">404</td><td class="n">388.8</td></tr><tr><td>191–195</td><td class="n">416</td><td class="n">414.4</td></tr><tr><td>196–200</td><td class="n">379</td><td class="n">411.5</td></tr><tr><td>201–205</td><td class="n">359</td><td class="n">380.6</td></tr><tr><td>206–210</td><td class="n">326</td><td class="n">327.6</td></tr><tr><td>211–218</td><td class="n">427</td><td class="n">386.5</td></tr><tr><td>219–270</td><td class="n">378</td><td class="n">378.0</td></tr></tbody>
+  <details><summary>Ver os números em tabela</summary><div class="scroll"><table>
+    <thead><tr><th>Soma das 15 dezenas</th><th class="n">Observado</th><th class="n">Esperado num sorteio justo</th></tr></thead>
+    <tbody><tr><td>120–172</td><td class="n">400</td><td class="n">416,8</td></tr><tr><td>173–180</td><td class="n">400</td><td class="n">408,2</td></tr><tr><td>181–185</td><td class="n">363</td><td class="n">339,5</td></tr><tr><td>186–190</td><td class="n">404</td><td class="n">388,8</td></tr><tr><td>191–195</td><td class="n">416</td><td class="n">414,4</td></tr><tr><td>196–200</td><td class="n">379</td><td class="n">411,5</td></tr><tr><td>201–205</td><td class="n">359</td><td class="n">380,6</td></tr><tr><td>206–210</td><td class="n">326</td><td class="n">327,6</td></tr><tr><td>211–218</td><td class="n">427</td><td class="n">386,5</td></tr><tr><td>219–270</td><td class="n">378</td><td class="n">378,0</td></tr></tbody>
   </table></div></details>
   
-  <h3 id="runs">Runs</h3>
-  <p>In ascending order, the 15 balls form blocks of consecutive numbers: 1, 2, 3, 7, 9, 10 is three
-blocks. In a fair draw, three in every four draws have 6 to 8 blocks. The
-data fit a fair draw (adjusted p-value 0.331).</p>
+  <h3 id="runs">Sequências</h3>
+  <p>Em ordem crescente, as 15 dezenas formam blocos de números seguidos: 1, 2, 3, 7, 9, 10 são três
+blocos. Num sorteio justo, três de cada quatro sorteios têm de 6 a 8 blocos. Os dados combinam com
+um sorteio justo (p-valor corrigido 0,331).</p>
 
-  <div class="chart" role="img" aria-label="Runs"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="459.386562pt" height="253.838541pt" viewBox="0 0 459.386562 253.838541" xmlns="http://www.w3.org/2000/svg" version="1.1">
+  <div class="chart" role="img" aria-label="Sequências"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="459.386562pt" height="253.838541pt" viewBox="0 0 459.386562 253.838541" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
@@ -1766,7 +1769,7 @@ L 0 3.5
      </g>
     </g>
     <g id="text_12">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="251.306563" y="213.206437" transform="rotate(-0 251.306563 213.206437)">Blocks of consecutive numbers</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="251.306563" y="213.606437" transform="rotate(-0 251.306563 213.606437)">Blocos de números seguidos</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
@@ -1881,7 +1884,7 @@ L 452.186563 26.893803
      </g>
     </g>
     <g id="text_20">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="14.797656" y="95.904" transform="rotate(-90 14.797656 95.904)">Contests</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="14.797656" y="95.904" transform="rotate(-90 14.797656 95.904)">Concursos</text>
     </g>
    </g>
    <g id="patch_3">
@@ -2008,22 +2011,22 @@ z
    <g id="legend_1">
     <g id="PathCollection_2">
      <g>
-      <use xlink:href="#m823359ed8f" x="141.290156" y="237.611198" style="fill: #a9b4c8; stroke: #a9b4c8"/>
+      <use xlink:href="#m823359ed8f" x="127.472969" y="237.611198" style="fill: #a9b4c8; stroke: #a9b4c8"/>
      </g>
     </g>
     <g id="text_21">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #f5f3ee" x="159.290156" y="240.236198" transform="rotate(-0 159.290156 240.236198)">Expected in a fair draw</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #f5f3ee" x="145.472969" y="240.236198" transform="rotate(-0 145.472969 240.236198)">Esperado num sorteio justo</text>
     </g>
     <g id="patch_16">
-     <path d="M 295.208906 240.236198 
-L 315.208906 240.236198 
-L 315.208906 233.236198 
-L 295.208906 233.236198 
+     <path d="M 302.932344 240.236198 
+L 322.932344 240.236198 
+L 322.932344 233.236198 
+L 302.932344 233.236198 
 z
 " style="fill: #fca311"/>
     </g>
     <g id="text_22">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #f5f3ee" x="323.208906" y="240.236198" transform="rotate(-0 323.208906 240.236198)">Observed</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #f5f3ee" x="330.932344" y="240.236198" transform="rotate(-0 330.932344 240.236198)">Observado</text>
     </g>
    </g>
   </g>
@@ -2035,41 +2038,41 @@ z
  </defs>
 </svg>
 </div>
-  <details><summary>Show the numbers as a table</summary><div class="scroll"><table>
-    <thead><tr><th>Blocks of consecutive numbers</th><th class="n">Observed</th><th class="n">Expected in a fair draw</th></tr></thead>
-    <tbody><tr><td>1</td><td class="n">0</td><td class="n">0.0</td></tr><tr><td>2</td><td class="n">3</td><td class="n">0.9</td></tr><tr><td>3</td><td class="n">12</td><td class="n">17.7</td></tr><tr><td>4</td><td class="n">121</td><td class="n">141.6</td></tr><tr><td>5</td><td class="n">523</td><td class="n">545.0</td></tr><tr><td>6</td><td class="n">1,076</td><td class="n">1,090.0</td></tr><tr><td>7</td><td class="n">1,238</td><td class="n">1,167.8</td></tr><tr><td>8</td><td class="n">657</td><td class="n">667.3</td></tr><tr><td>9</td><td class="n">187</td><td class="n">194.6</td></tr><tr><td>10</td><td class="n">35</td><td class="n">26.0</td></tr><tr><td>11</td><td class="n">0</td><td class="n">1.2</td></tr></tbody>
+  <details><summary>Ver os números em tabela</summary><div class="scroll"><table>
+    <thead><tr><th>Blocos de números seguidos</th><th class="n">Observado</th><th class="n">Esperado num sorteio justo</th></tr></thead>
+    <tbody><tr><td>1</td><td class="n">0</td><td class="n">0,0</td></tr><tr><td>2</td><td class="n">3</td><td class="n">0,9</td></tr><tr><td>3</td><td class="n">12</td><td class="n">17,7</td></tr><tr><td>4</td><td class="n">121</td><td class="n">141,6</td></tr><tr><td>5</td><td class="n">523</td><td class="n">545,0</td></tr><tr><td>6</td><td class="n">1.076</td><td class="n">1.090,0</td></tr><tr><td>7</td><td class="n">1.238</td><td class="n">1.167,8</td></tr><tr><td>8</td><td class="n">657</td><td class="n">667,3</td></tr><tr><td>9</td><td class="n">187</td><td class="n">194,6</td></tr><tr><td>10</td><td class="n">35</td><td class="n">26,0</td></tr><tr><td>11</td><td class="n">0</td><td class="n">1,2</td></tr></tbody>
   </table></div></details>
   
 </section>
 
 <section id="winners">
-  <h2>Odds and winners</h2>
-  <p>If every bet has the odds in the table at the top, the expected number of winners in a tier is
-the number of bets times those odds. Caixa does not publish the number of bets: it is the amount
-collected divided by the price of a simple bet. A 16-number bet costs 16 simple bets and counts as
-16, so the arithmetic still holds. That makes 37,910,796,484 simple-bet equivalents, from contest
-429 on (3,424 contests; before it the source has no money
-figures).</p>
-<p>In the lower tiers, observed and expected are very close. At 14 and 15 hits the winners are few
-and come in clusters: many people play the same numbers (dates, sequences, last week's draw), and
-when those combinations come out they come out for many at once. The difference does not change
-anyone's odds. That is why this table has no p-value: the bets are not independent of each
-other.</p>
+  <h2>Chances e ganhadores</h2>
+  <p>Se cada aposta tem a chance da tabela do início, o número esperado de ganhadores de uma faixa é
+o número de apostas vezes essa chance. O número de apostas não vem da Caixa: é o valor arrecadado
+dividido pelo preço da aposta simples. Quem marca 16 dezenas paga o preço de 16 apostas simples e
+concorre como 16 delas, então a conta continua certa. São 37.910.796.484 apostas simples equivalentes, do concurso
+429 em diante (3.424 concursos; antes dele a fonte não traz valores
+em dinheiro).</p>
+<p>Nas faixas mais baixas, observado e esperado ficam muito perto. Nas de 14 e 15 acertos os
+ganhadores são poucos e chegam em grupos: muita gente repete os mesmos números (datas, sequências,
+o jogo da semana passada), e quando essas combinações saem, saem para muitos de uma vez. A
+diferença não muda a chance de ninguém. Por isso esta tabela não tem p-valor: as apostas não são
+independentes umas das outras.</p>
 
   <div class="scroll"><table>
-    <thead><tr><th>Hits</th><th class="n">Odds</th><th class="n">Expected winners</th><th class="n">Reported winners</th><th class="n">Reported / expected</th></tr></thead>
-    <tbody><tr><td>15</td><td class="n">1 in 3,268,760</td><td class="n">11,598</td><td class="n">10,847</td><td class="n">0.935</td></tr><tr><td>14</td><td class="n">1 in 21,791.73</td><td class="n">1,739,687</td><td class="n">1,727,294</td><td class="n">0.993</td></tr><tr><td>13</td><td class="n">1 in 691.80</td><td class="n">54,800,142</td><td class="n">55,049,881</td><td class="n">1.005</td></tr><tr><td>12</td><td class="n">1 in 59.87</td><td class="n">633,246,090</td><td class="n">636,175,117</td><td class="n">1.005</td></tr><tr><td>11</td><td class="n">1 in 11.40</td><td class="n">3,324,541,971</td><td class="n">3,331,908,636</td><td class="n">1.002</td></tr></tbody>
+    <thead><tr><th>Acertos</th><th class="n">Chance</th><th class="n">Ganhadores esperados</th><th class="n">Ganhadores informados</th><th class="n">Informados / esperados</th></tr></thead>
+    <tbody><tr><td>15</td><td class="n">1 em 3.268.760</td><td class="n">11.598</td><td class="n">10.847</td><td class="n">0,935</td></tr><tr><td>14</td><td class="n">1 em 21.791,73</td><td class="n">1.739.687</td><td class="n">1.727.294</td><td class="n">0,993</td></tr><tr><td>13</td><td class="n">1 em 691,80</td><td class="n">54.800.142</td><td class="n">55.049.881</td><td class="n">1,005</td></tr><tr><td>12</td><td class="n">1 em 59,87</td><td class="n">633.246.090</td><td class="n">636.175.117</td><td class="n">1,005</td></tr><tr><td>11</td><td class="n">1 em 11,40</td><td class="n">3.324.541.971</td><td class="n">3.331.908.636</td><td class="n">1,002</td></tr></tbody>
   </table></div>
 </section>
 
 <section id="money">
-  <h2>Where the money goes</h2>
-  <p>From contest 429 on, 38.7% of the money collected went back to
-players as prizes. The rest goes to transfers set by law (social security, sport, culture, public
-safety and others), to the reserve that guarantees the prizes, and to costs and fees. The share
-paid as prizes barely changes from one year to the next.</p>
+  <h2>Para onde vai o dinheiro</h2>
+  <p>Do concurso 429 em diante, 38,7% do valor arrecadado voltou aos
+apostadores como prêmio. O resto vai para repasses definidos em lei (seguridade social, esporte,
+cultura, segurança pública e outros), para a reserva que garante os prêmios e para custos e
+tarifas. A parcela paga em prêmios quase não muda de um ano para outro.</p>
 
-  <div class="chart" role="img" aria-label="Collected paid as prizes"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="465.749844pt" height="204.430828pt" viewBox="0 0 465.749844 204.430828" xmlns="http://www.w3.org/2000/svg" version="1.1">
+  <div class="chart" role="img" aria-label="Arrecadação paga em prêmios"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="466.149844pt" height="204.430828pt" viewBox="0 0 466.149844 204.430828" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
@@ -2084,18 +2087,18 @@ paid as prizes barely changes from one year to the next.</p>
  <g id="figure_1">
   <g id="patch_1">
    <path d="M 0 204.430828 
-L 465.749844 204.430828 
-L 465.749844 0 
+L 466.149844 204.430828 
+L 466.149844 0 
 L 0 0 
 z
 " style="fill: #14213d"/>
   </g>
   <g id="axes_1">
    <g id="patch_2">
-    <path d="M 56.789844 166.230828 
-L 458.549844 166.230828 
-L 458.549844 10.998828 
-L 56.789844 10.998828 
+    <path d="M 57.189844 166.230828 
+L 458.949844 166.230828 
+L 458.949844 10.998828 
+L 57.189844 10.998828 
 z
 " style="fill: #14213d"/>
    </g>
@@ -2108,103 +2111,103 @@ L 0 3.5
 " style="stroke: #a9b4c8; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m6d92a8cc9f" x="96.536154" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
+       <use xlink:href="#m6d92a8cc9f" x="96.936154" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_1">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="96.536154" y="180.828484" transform="rotate(-0 96.536154 180.828484)">2010</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="96.936154" y="180.828484" transform="rotate(-0 96.936154 180.828484)">2010</text>
      </g>
     </g>
     <g id="xtick_2">
      <g id="line2d_2">
       <g>
-       <use xlink:href="#m6d92a8cc9f" x="139.505138" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
+       <use xlink:href="#m6d92a8cc9f" x="139.905138" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_2">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="139.505138" y="180.828484" transform="rotate(-0 139.505138 180.828484)">2012</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="139.905138" y="180.828484" transform="rotate(-0 139.905138 180.828484)">2012</text>
      </g>
     </g>
     <g id="xtick_3">
      <g id="line2d_3">
       <g>
-       <use xlink:href="#m6d92a8cc9f" x="182.474122" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
+       <use xlink:href="#m6d92a8cc9f" x="182.874122" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_3">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="182.474122" y="180.828484" transform="rotate(-0 182.474122 180.828484)">2014</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="182.874122" y="180.828484" transform="rotate(-0 182.874122 180.828484)">2014</text>
      </g>
     </g>
     <g id="xtick_4">
      <g id="line2d_4">
       <g>
-       <use xlink:href="#m6d92a8cc9f" x="225.443106" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
+       <use xlink:href="#m6d92a8cc9f" x="225.843106" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_4">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="225.443106" y="180.828484" transform="rotate(-0 225.443106 180.828484)">2016</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="225.843106" y="180.828484" transform="rotate(-0 225.843106 180.828484)">2016</text>
      </g>
     </g>
     <g id="xtick_5">
      <g id="line2d_5">
       <g>
-       <use xlink:href="#m6d92a8cc9f" x="268.41209" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
+       <use xlink:href="#m6d92a8cc9f" x="268.81209" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_5">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="268.41209" y="180.828484" transform="rotate(-0 268.41209 180.828484)">2018</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="268.81209" y="180.828484" transform="rotate(-0 268.81209 180.828484)">2018</text>
      </g>
     </g>
     <g id="xtick_6">
      <g id="line2d_6">
       <g>
-       <use xlink:href="#m6d92a8cc9f" x="311.381074" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
+       <use xlink:href="#m6d92a8cc9f" x="311.781074" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_6">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="311.381074" y="180.828484" transform="rotate(-0 311.381074 180.828484)">2020</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="311.781074" y="180.828484" transform="rotate(-0 311.781074 180.828484)">2020</text>
      </g>
     </g>
     <g id="xtick_7">
      <g id="line2d_7">
       <g>
-       <use xlink:href="#m6d92a8cc9f" x="354.350058" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
+       <use xlink:href="#m6d92a8cc9f" x="354.750058" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_7">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="354.350058" y="180.828484" transform="rotate(-0 354.350058 180.828484)">2022</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="354.750058" y="180.828484" transform="rotate(-0 354.750058 180.828484)">2022</text>
      </g>
     </g>
     <g id="xtick_8">
      <g id="line2d_8">
       <g>
-       <use xlink:href="#m6d92a8cc9f" x="397.319042" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
+       <use xlink:href="#m6d92a8cc9f" x="397.719042" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_8">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="397.319042" y="180.828484" transform="rotate(-0 397.319042 180.828484)">2024</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="397.719042" y="180.828484" transform="rotate(-0 397.719042 180.828484)">2024</text>
      </g>
     </g>
     <g id="xtick_9">
      <g id="line2d_9">
       <g>
-       <use xlink:href="#m6d92a8cc9f" x="440.288026" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
+       <use xlink:href="#m6d92a8cc9f" x="440.688026" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_9">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="440.288026" y="180.828484" transform="rotate(-0 440.288026 180.828484)">2026</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="440.688026" y="180.828484" transform="rotate(-0 440.688026 180.828484)">2026</text>
      </g>
     </g>
     <g id="text_10">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="257.669844" y="194.828484" transform="rotate(-0 257.669844 194.828484)">Year</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="258.069844" y="194.828484" transform="rotate(-0 258.069844 194.828484)">Ano</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
     <g id="ytick_1">
      <g id="line2d_10">
-      <path d="M 56.789844 166.230828 
-L 458.549844 166.230828 
-" clip-path="url(#p21b7c7e874)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
+      <path d="M 57.189844 166.230828 
+L 458.949844 166.230828 
+" clip-path="url(#p69500eb836)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_11">
       <defs>
@@ -2213,112 +2216,112 @@ L -3.5 0
 " style="stroke: #a9b4c8; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#mb84a512ace" x="56.789844" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
+       <use xlink:href="#mb84a512ace" x="57.189844" y="166.230828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_11">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="49.789844" y="170.029656" transform="rotate(-0 49.789844 170.029656)">0%</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="50.189844" y="170.029656" transform="rotate(-0 50.189844 170.029656)">0%</text>
      </g>
     </g>
     <g id="ytick_2">
      <g id="line2d_12">
-      <path d="M 56.789844 135.184428 
-L 458.549844 135.184428 
-" clip-path="url(#p21b7c7e874)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
+      <path d="M 57.189844 135.184428 
+L 458.949844 135.184428 
+" clip-path="url(#p69500eb836)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_13">
       <g>
-       <use xlink:href="#mb84a512ace" x="56.789844" y="135.184428" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
+       <use xlink:href="#mb84a512ace" x="57.189844" y="135.184428" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_12">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="49.789844" y="138.983256" transform="rotate(-0 49.789844 138.983256)">20%</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="50.189844" y="138.983256" transform="rotate(-0 50.189844 138.983256)">20%</text>
      </g>
     </g>
     <g id="ytick_3">
      <g id="line2d_14">
-      <path d="M 56.789844 104.138028 
-L 458.549844 104.138028 
-" clip-path="url(#p21b7c7e874)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
+      <path d="M 57.189844 104.138028 
+L 458.949844 104.138028 
+" clip-path="url(#p69500eb836)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_15">
       <g>
-       <use xlink:href="#mb84a512ace" x="56.789844" y="104.138028" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
+       <use xlink:href="#mb84a512ace" x="57.189844" y="104.138028" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_13">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="49.789844" y="107.936856" transform="rotate(-0 49.789844 107.936856)">40%</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="50.189844" y="107.936856" transform="rotate(-0 50.189844 107.936856)">40%</text>
      </g>
     </g>
     <g id="ytick_4">
      <g id="line2d_16">
-      <path d="M 56.789844 73.091628 
-L 458.549844 73.091628 
-" clip-path="url(#p21b7c7e874)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
+      <path d="M 57.189844 73.091628 
+L 458.949844 73.091628 
+" clip-path="url(#p69500eb836)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_17">
       <g>
-       <use xlink:href="#mb84a512ace" x="56.789844" y="73.091628" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
+       <use xlink:href="#mb84a512ace" x="57.189844" y="73.091628" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_14">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="49.789844" y="76.890456" transform="rotate(-0 49.789844 76.890456)">60%</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="50.189844" y="76.890456" transform="rotate(-0 50.189844 76.890456)">60%</text>
      </g>
     </g>
     <g id="ytick_5">
      <g id="line2d_18">
-      <path d="M 56.789844 42.045228 
-L 458.549844 42.045228 
-" clip-path="url(#p21b7c7e874)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
+      <path d="M 57.189844 42.045228 
+L 458.949844 42.045228 
+" clip-path="url(#p69500eb836)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_19">
       <g>
-       <use xlink:href="#mb84a512ace" x="56.789844" y="42.045228" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
+       <use xlink:href="#mb84a512ace" x="57.189844" y="42.045228" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_15">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="49.789844" y="45.844056" transform="rotate(-0 49.789844 45.844056)">80%</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="50.189844" y="45.844056" transform="rotate(-0 50.189844 45.844056)">80%</text>
      </g>
     </g>
     <g id="ytick_6">
      <g id="line2d_20">
-      <path d="M 56.789844 10.998828 
-L 458.549844 10.998828 
-" clip-path="url(#p21b7c7e874)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
+      <path d="M 57.189844 10.998828 
+L 458.949844 10.998828 
+" clip-path="url(#p69500eb836)" style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_21">
       <g>
-       <use xlink:href="#mb84a512ace" x="56.789844" y="10.998828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
+       <use xlink:href="#mb84a512ace" x="57.189844" y="10.998828" style="fill: #a9b4c8; stroke: #a9b4c8; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_16">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="49.789844" y="14.797656" transform="rotate(-0 49.789844 14.797656)">100%</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9b4c8" x="50.189844" y="14.797656" transform="rotate(-0 50.189844 14.797656)">100%</text>
      </g>
     </g>
     <g id="text_17">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="14.798438" y="88.614828" transform="rotate(-90 14.798438 88.614828)">Collected paid as prizes</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9b4c8" x="15.198438" y="88.614828" transform="rotate(-90 15.198438 88.614828)">Arrecadação paga em prêmios</text>
     </g>
    </g>
    <g id="line2d_22">
-    <path d="M 75.051662 105.519331 
-L 96.536154 105.304149 
-L 118.020646 105.662859 
-L 139.505138 106.324084 
-L 160.98963 105.211861 
-L 182.474122 105.313808 
-L 203.958614 105.296643 
-L 225.443106 106.283212 
-L 246.927598 106.300042 
-L 268.41209 106.392124 
-L 289.896582 106.500183 
-L 311.381074 106.612083 
-L 332.865566 106.454094 
-L 354.350058 106.231086 
-L 375.83455 106.610029 
-L 397.319042 106.228559 
-L 418.803534 106.082483 
-L 440.288026 106.4233 
-" clip-path="url(#p21b7c7e874)" style="fill: none; stroke: #fca311; stroke-width: 2; stroke-linecap: square"/>
+    <path d="M 75.451662 105.519331 
+L 96.936154 105.304149 
+L 118.420646 105.662859 
+L 139.905138 106.324084 
+L 161.38963 105.211861 
+L 182.874122 105.313808 
+L 204.358614 105.296643 
+L 225.843106 106.283212 
+L 247.327598 106.300042 
+L 268.81209 106.392124 
+L 290.296582 106.500183 
+L 311.781074 106.612083 
+L 333.265566 106.454094 
+L 354.750058 106.231086 
+L 376.23455 106.610029 
+L 397.719042 106.228559 
+L 419.203534 106.082483 
+L 440.688026 106.4233 
+" clip-path="url(#p69500eb836)" style="fill: none; stroke: #fca311; stroke-width: 2; stroke-linecap: square"/>
     <defs>
      <path id="md5e776a3ba" d="M 0 2.5 
 C 0.663008 2.5 1.29895 2.236584 1.767767 1.767767 
@@ -2332,105 +2335,106 @@ C -1.29895 2.236584 -0.663008 2.5 0 2.5
 z
 " style="stroke: #fca311"/>
     </defs>
-    <g clip-path="url(#p21b7c7e874)">
-     <use xlink:href="#md5e776a3ba" x="75.051662" y="105.519331" style="fill: #fca311; stroke: #fca311"/>
-     <use xlink:href="#md5e776a3ba" x="96.536154" y="105.304149" style="fill: #fca311; stroke: #fca311"/>
-     <use xlink:href="#md5e776a3ba" x="118.020646" y="105.662859" style="fill: #fca311; stroke: #fca311"/>
-     <use xlink:href="#md5e776a3ba" x="139.505138" y="106.324084" style="fill: #fca311; stroke: #fca311"/>
-     <use xlink:href="#md5e776a3ba" x="160.98963" y="105.211861" style="fill: #fca311; stroke: #fca311"/>
-     <use xlink:href="#md5e776a3ba" x="182.474122" y="105.313808" style="fill: #fca311; stroke: #fca311"/>
-     <use xlink:href="#md5e776a3ba" x="203.958614" y="105.296643" style="fill: #fca311; stroke: #fca311"/>
-     <use xlink:href="#md5e776a3ba" x="225.443106" y="106.283212" style="fill: #fca311; stroke: #fca311"/>
-     <use xlink:href="#md5e776a3ba" x="246.927598" y="106.300042" style="fill: #fca311; stroke: #fca311"/>
-     <use xlink:href="#md5e776a3ba" x="268.41209" y="106.392124" style="fill: #fca311; stroke: #fca311"/>
-     <use xlink:href="#md5e776a3ba" x="289.896582" y="106.500183" style="fill: #fca311; stroke: #fca311"/>
-     <use xlink:href="#md5e776a3ba" x="311.381074" y="106.612083" style="fill: #fca311; stroke: #fca311"/>
-     <use xlink:href="#md5e776a3ba" x="332.865566" y="106.454094" style="fill: #fca311; stroke: #fca311"/>
-     <use xlink:href="#md5e776a3ba" x="354.350058" y="106.231086" style="fill: #fca311; stroke: #fca311"/>
-     <use xlink:href="#md5e776a3ba" x="375.83455" y="106.610029" style="fill: #fca311; stroke: #fca311"/>
-     <use xlink:href="#md5e776a3ba" x="397.319042" y="106.228559" style="fill: #fca311; stroke: #fca311"/>
-     <use xlink:href="#md5e776a3ba" x="418.803534" y="106.082483" style="fill: #fca311; stroke: #fca311"/>
-     <use xlink:href="#md5e776a3ba" x="440.288026" y="106.4233" style="fill: #fca311; stroke: #fca311"/>
+    <g clip-path="url(#p69500eb836)">
+     <use xlink:href="#md5e776a3ba" x="75.451662" y="105.519331" style="fill: #fca311; stroke: #fca311"/>
+     <use xlink:href="#md5e776a3ba" x="96.936154" y="105.304149" style="fill: #fca311; stroke: #fca311"/>
+     <use xlink:href="#md5e776a3ba" x="118.420646" y="105.662859" style="fill: #fca311; stroke: #fca311"/>
+     <use xlink:href="#md5e776a3ba" x="139.905138" y="106.324084" style="fill: #fca311; stroke: #fca311"/>
+     <use xlink:href="#md5e776a3ba" x="161.38963" y="105.211861" style="fill: #fca311; stroke: #fca311"/>
+     <use xlink:href="#md5e776a3ba" x="182.874122" y="105.313808" style="fill: #fca311; stroke: #fca311"/>
+     <use xlink:href="#md5e776a3ba" x="204.358614" y="105.296643" style="fill: #fca311; stroke: #fca311"/>
+     <use xlink:href="#md5e776a3ba" x="225.843106" y="106.283212" style="fill: #fca311; stroke: #fca311"/>
+     <use xlink:href="#md5e776a3ba" x="247.327598" y="106.300042" style="fill: #fca311; stroke: #fca311"/>
+     <use xlink:href="#md5e776a3ba" x="268.81209" y="106.392124" style="fill: #fca311; stroke: #fca311"/>
+     <use xlink:href="#md5e776a3ba" x="290.296582" y="106.500183" style="fill: #fca311; stroke: #fca311"/>
+     <use xlink:href="#md5e776a3ba" x="311.781074" y="106.612083" style="fill: #fca311; stroke: #fca311"/>
+     <use xlink:href="#md5e776a3ba" x="333.265566" y="106.454094" style="fill: #fca311; stroke: #fca311"/>
+     <use xlink:href="#md5e776a3ba" x="354.750058" y="106.231086" style="fill: #fca311; stroke: #fca311"/>
+     <use xlink:href="#md5e776a3ba" x="376.23455" y="106.610029" style="fill: #fca311; stroke: #fca311"/>
+     <use xlink:href="#md5e776a3ba" x="397.719042" y="106.228559" style="fill: #fca311; stroke: #fca311"/>
+     <use xlink:href="#md5e776a3ba" x="419.203534" y="106.082483" style="fill: #fca311; stroke: #fca311"/>
+     <use xlink:href="#md5e776a3ba" x="440.688026" y="106.4233" style="fill: #fca311; stroke: #fca311"/>
     </g>
    </g>
    <g id="patch_3">
-    <path d="M 56.789844 166.230828 
-L 56.789844 10.998828 
+    <path d="M 57.189844 166.230828 
+L 57.189844 10.998828 
 " style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_4">
-    <path d="M 56.789844 166.230828 
-L 458.549844 166.230828 
+    <path d="M 57.189844 166.230828 
+L 458.949844 166.230828 
 " style="fill: none; stroke: #2b3a5c; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
   </g>
  </g>
  <defs>
-  <clipPath id="p21b7c7e874">
-   <rect x="56.789844" y="10.998828" width="401.76" height="155.232"/>
+  <clipPath id="p69500eb836">
+   <rect x="57.189844" y="10.998828" width="401.76" height="155.232"/>
   </clipPath>
  </defs>
 </svg>
 </div>
-  <details><summary>Show the numbers as a table</summary><table>
-    <thead><tr><th>Year</th><th class="n">Collected paid as prizes</th></tr></thead>
-    <tbody><tr><td>2009</td><td class="n">39.1%</td></tr><tr><td>2010</td><td class="n">39.2%</td></tr><tr><td>2011</td><td class="n">39.0%</td></tr><tr><td>2012</td><td class="n">38.6%</td></tr><tr><td>2013</td><td class="n">39.3%</td></tr><tr><td>2014</td><td class="n">39.2%</td></tr><tr><td>2015</td><td class="n">39.3%</td></tr><tr><td>2016</td><td class="n">38.6%</td></tr><tr><td>2017</td><td class="n">38.6%</td></tr><tr><td>2018</td><td class="n">38.5%</td></tr><tr><td>2019</td><td class="n">38.5%</td></tr><tr><td>2020</td><td class="n">38.4%</td></tr><tr><td>2021</td><td class="n">38.5%</td></tr><tr><td>2022</td><td class="n">38.7%</td></tr><tr><td>2023</td><td class="n">38.4%</td></tr><tr><td>2024</td><td class="n">38.7%</td></tr><tr><td>2025</td><td class="n">38.7%</td></tr><tr><td>2026</td><td class="n">38.5%</td></tr></tbody>
+  <details><summary>Ver os números em tabela</summary><table>
+    <thead><tr><th>Ano</th><th class="n">Arrecadação paga em prêmios</th></tr></thead>
+    <tbody><tr><td>2009</td><td class="n">39,1%</td></tr><tr><td>2010</td><td class="n">39,2%</td></tr><tr><td>2011</td><td class="n">39,0%</td></tr><tr><td>2012</td><td class="n">38,6%</td></tr><tr><td>2013</td><td class="n">39,3%</td></tr><tr><td>2014</td><td class="n">39,2%</td></tr><tr><td>2015</td><td class="n">39,3%</td></tr><tr><td>2016</td><td class="n">38,6%</td></tr><tr><td>2017</td><td class="n">38,6%</td></tr><tr><td>2018</td><td class="n">38,5%</td></tr><tr><td>2019</td><td class="n">38,5%</td></tr><tr><td>2020</td><td class="n">38,4%</td></tr><tr><td>2021</td><td class="n">38,5%</td></tr><tr><td>2022</td><td class="n">38,7%</td></tr><tr><td>2023</td><td class="n">38,4%</td></tr><tr><td>2024</td><td class="n">38,7%</td></tr><tr><td>2025</td><td class="n">38,7%</td></tr><tr><td>2026</td><td class="n">38,5%</td></tr></tbody>
   </table></details>
-  <h3>How much a bet returns</h3>
-  <p>At the current price of a simple bet, R$ 3.50 (from contest 3439 on,
-414 contests), each bet returned on average <strong>R$ 1.37</strong>
-in prizes: 39.2% of what it cost. On average, someone who bets R$ 3.50 loses
-R$ 2.13. The table shows where that value comes from: the odds of each tier, the average prize
-paid to each winner, and how much the tier returns per bet.</p>
-<p>The value per bet divides the money paid in the tier by the number of simple bets. It already
-counts rolled-over prizes: a 15-hit prize nobody wins in one contest goes into a later one.</p>
+  <h3>Quanto volta de uma aposta</h3>
+  <p>Com o preço atual da aposta simples, R$ 3,50 (do concurso 3439 em diante,
+414 concursos), cada aposta devolveu em média <strong>R$ 1,37</strong>
+em prêmios: 39,2% do que custou. Em média, quem aposta R$ 3,50 perde
+R$ 2,13. A tabela mostra de onde vem esse valor: a chance de cada faixa, o prêmio médio pago a
+cada ganhador e quanto a faixa devolve por aposta.</p>
+<p>O valor por aposta divide o dinheiro pago na faixa pelo número de apostas simples. Ele já conta
+os prêmios acumulados: o prêmio de 15 acertos que não sai num concurso entra no de um concurso
+seguinte.</p>
 
   <div class="scroll"><table>
-    <thead><tr><th>Hits</th><th class="n">Odds</th><th class="n">Average prize per winner</th><th class="n">Returned per bet</th></tr></thead>
-    <tbody><tr><td>15</td><td class="n">1 in 3,268,760</td><td class="n">R$ 1,610,212.29</td><td class="n">R$ 0.4287</td></tr><tr><td>14</td><td class="n">1 in 21,791.73</td><td class="n">R$ 1,708.90</td><td class="n">R$ 0.0760</td></tr><tr><td>13</td><td class="n">1 in 691.80</td><td class="n">R$ 34.02</td><td class="n">R$ 0.0486</td></tr><tr><td>12</td><td class="n">1 in 59.87</td><td class="n">R$ 13.60</td><td class="n">R$ 0.2256</td></tr><tr><td>11</td><td class="n">1 in 11.40</td><td class="n">R$ 6.79</td><td class="n">R$ 0.5929</td></tr></tbody>
-    <tfoot><tr><td>Total</td><td></td><td></td><td class="n">R$ 1.3718</td></tr></tfoot>
+    <thead><tr><th>Acertos</th><th class="n">Chance</th><th class="n">Prêmio médio por ganhador</th><th class="n">Devolvido por aposta</th></tr></thead>
+    <tbody><tr><td>15</td><td class="n">1 em 3.268.760</td><td class="n">R$ 1.610.212,29</td><td class="n">R$ 0,4287</td></tr><tr><td>14</td><td class="n">1 em 21.791,73</td><td class="n">R$ 1.708,90</td><td class="n">R$ 0,0760</td></tr><tr><td>13</td><td class="n">1 em 691,80</td><td class="n">R$ 34,02</td><td class="n">R$ 0,0486</td></tr><tr><td>12</td><td class="n">1 em 59,87</td><td class="n">R$ 13,60</td><td class="n">R$ 0,2256</td></tr><tr><td>11</td><td class="n">1 em 11,40</td><td class="n">R$ 6,79</td><td class="n">R$ 0,5929</td></tr></tbody>
+    <tfoot><tr><td>Total</td><td></td><td></td><td class="n">R$ 1,3718</td></tr></tfoot>
   </table></div>
-  <p class="data-line">The price of a bet does not come from the Caixa API: it is in the <code>bet_prices</code> seed,
-with the source of each change (see the <a href="https://github.com/nielsencampos/lotofacil/blob/main/docs/DATA_DICTIONARY.md">data dictionary</a>).
+  <p class="data-line">O preço da aposta não vem da API da Caixa: ele está no seed <code>bet_prices</code>, com a fonte de
+cada reajuste (veja o <a href="https://github.com/nielsencampos/lotofacil/blob/main/docs/DATA_DICTIONARY.pt-BR.md">dicionário de dados</a>).
 </p>
 </section>
 
 <section id="similarity">
-  <h2>Similar contests</h2>
-  <p>Any two contests share 9 balls on average. Sharing 13, 14 or even all 15 is rare for one pair,
-but there are 7,417,026 pairs of contests, so a few very similar pairs are expected. The chance
-that two draws share k balls is the same as a bet's chance of k hits, which gives the expected
-number of pairs.</p>
-<p>So far no two contests have repeated all 15 balls, but a fair draw would produce about
-2.3 such pairs. Having none is common: it happens 10% of the time.
-There is no p-value here either, because pairs share contests and are not independent.</p>
+  <h2>Concursos parecidos</h2>
+  <p>Dois concursos quaisquer têm, em média, 9 dezenas em comum. Ter 13, 14 ou até as 15 iguais é
+raro para um par, mas há 7.417.026 pares de concursos, então alguns pares muito parecidos são
+esperados. A chance de dois sorteios terem k dezenas em comum é a mesma de uma aposta acertar k
+dezenas, o que dá o número esperado de pares.</p>
+<p>Até agora nenhum par de concursos repetiu as 15 dezenas, mas um sorteio justo produziria cerca de
+2,3 pares assim. Não ter nenhum é comum: acontece em 10% das vezes.
+Aqui também não há p-valor, porque os pares compartilham concursos e não são independentes.</p>
 
   <table>
-    <thead><tr><th>Balls in common</th><th class="n">Pairs observed</th><th class="n">Pairs expected</th></tr></thead>
-    <tbody><tr><td>13</td><td class="n">10,768</td><td class="n">10,721.3</td></tr><tr><td>14</td><td class="n">368</td><td class="n">340.4</td></tr><tr><td>15</td><td class="n">0</td><td class="n">2.3</td></tr></tbody>
+    <thead><tr><th>Dezenas em comum</th><th class="n">Pares observados</th><th class="n">Pares esperados</th></tr></thead>
+    <tbody><tr><td>13</td><td class="n">10.768</td><td class="n">10.721,3</td></tr><tr><td>14</td><td class="n">368</td><td class="n">340,4</td></tr><tr><td>15</td><td class="n">0</td><td class="n">2,3</td></tr></tbody>
   </table>
-  <h3>The latest pairs with 14 balls in common</h3>
+  <h3>Os pares mais recentes com 14 dezenas em comum</h3>
   <div class="scroll"><table>
-    <thead><tr><th>Contest</th><th>Date</th><th>Contest</th><th>Date</th><th>Balls in common</th></tr></thead>
-    <tbody><tr><td>2061</td><td>2020-10-20</td><td>3849</td><td>2026-12-08</td><td>01, 02, 05, 08, 10, 11, 12, 15, 16, 18, 19, 20, 21, 23</td></tr><tr><td>3496</td><td>2025-09-25</td><td>3847</td><td>2026-12-06</td><td>01, 05, 08, 09, 11, 13, 14, 15, 16, 17, 18, 20, 23, 24</td></tr><tr><td>2896</td><td>2023-08-22</td><td>3847</td><td>2026-12-06</td><td>01, 02, 05, 08, 09, 11, 13, 15, 16, 17, 18, 20, 23, 24</td></tr><tr><td>1434</td><td>2016-11-11</td><td>3844</td><td>2026-12-02</td><td>03, 04, 05, 06, 07, 09, 10, 12, 13, 15, 18, 22, 23, 24</td></tr><tr><td>1307</td><td>2016-01-06</td><td>3842</td><td>2026-11-30</td><td>03, 04, 06, 08, 09, 10, 12, 13, 14, 15, 18, 20, 21, 23</td></tr><tr><td>2554</td><td>2022-06-23</td><td>3833</td><td>2026-11-18</td><td>02, 03, 04, 08, 11, 13, 15, 16, 17, 18, 19, 20, 22, 24</td></tr><tr><td>2550</td><td>2022-06-18</td><td>3822</td><td>2026-11-05</td><td>01, 02, 06, 07, 09, 10, 12, 13, 17, 18, 20, 21, 24, 25</td></tr><tr><td>835</td><td>2012-11-28</td><td>3804</td><td>2026-10-14</td><td>01, 02, 06, 08, 12, 14, 15, 16, 17, 18, 19, 21, 24, 25</td></tr><tr><td>721</td><td>2012-03-02</td><td>3800</td><td>2026-10-08</td><td>01, 02, 03, 04, 05, 07, 08, 09, 10, 12, 14, 15, 19, 21</td></tr><tr><td>2189</td><td>2021-03-24</td><td>3795</td><td>2026-10-02</td><td>01, 03, 04, 05, 06, 08, 10, 11, 13, 14, 18, 19, 22, 24</td></tr></tbody>
+    <thead><tr><th>Concurso</th><th>Data</th><th>Concurso</th><th>Data</th><th>Dezenas em comum</th></tr></thead>
+    <tbody><tr><td>2061</td><td>20/10/2020</td><td>3849</td><td>08/12/2026</td><td>01, 02, 05, 08, 10, 11, 12, 15, 16, 18, 19, 20, 21, 23</td></tr><tr><td>3496</td><td>25/09/2025</td><td>3847</td><td>06/12/2026</td><td>01, 05, 08, 09, 11, 13, 14, 15, 16, 17, 18, 20, 23, 24</td></tr><tr><td>2896</td><td>22/08/2023</td><td>3847</td><td>06/12/2026</td><td>01, 02, 05, 08, 09, 11, 13, 15, 16, 17, 18, 20, 23, 24</td></tr><tr><td>1434</td><td>11/11/2016</td><td>3844</td><td>02/12/2026</td><td>03, 04, 05, 06, 07, 09, 10, 12, 13, 15, 18, 22, 23, 24</td></tr><tr><td>1307</td><td>06/01/2016</td><td>3842</td><td>30/11/2026</td><td>03, 04, 06, 08, 09, 10, 12, 13, 14, 15, 18, 20, 21, 23</td></tr><tr><td>2554</td><td>23/06/2022</td><td>3833</td><td>18/11/2026</td><td>02, 03, 04, 08, 11, 13, 15, 16, 17, 18, 19, 20, 22, 24</td></tr><tr><td>2550</td><td>18/06/2022</td><td>3822</td><td>05/11/2026</td><td>01, 02, 06, 07, 09, 10, 12, 13, 17, 18, 20, 21, 24, 25</td></tr><tr><td>835</td><td>28/11/2012</td><td>3804</td><td>14/10/2026</td><td>01, 02, 06, 08, 12, 14, 15, 16, 17, 18, 19, 21, 24, 25</td></tr><tr><td>721</td><td>02/03/2012</td><td>3800</td><td>08/10/2026</td><td>01, 02, 03, 04, 05, 07, 08, 09, 10, 12, 14, 15, 19, 21</td></tr><tr><td>2189</td><td>24/03/2021</td><td>3795</td><td>02/10/2026</td><td>01, 03, 04, 05, 06, 08, 10, 11, 13, 14, 18, 19, 22, 24</td></tr></tbody>
   </table></div>
 </section>
 
 <section id="method">
-  <h2>How this report is made</h2>
-  <p>The report reads only the gold-layer tables of the
-<a href="https://github.com/nielsencampos/lotofacil">lotofacil project</a>, built from the
-results Caixa publishes, and is rebuilt with one command, with no network access:
-<code>uv run lotofacil report</code>. The calculations are in <code>src/lotofacil/report/</code>,
-with tests.</p>
-<p>4 hypothesis tests were run, all listed in the section on the draw, with the Holm
-correction. The comparisons of winners and of similar contests are descriptive, with no p-value.
-Known limits: money figures only exist from contest 429 on, and the dates of the
-2009, 2014 and 2015 price changes come only from the date the source gives.</p>
+  <h2>Como este relatório é feito</h2>
+  <p>O relatório lê só as tabelas da camada gold do
+<a href="https://github.com/nielsencampos/lotofacil">projeto lotofacil</a>, montadas a partir
+dos resultados publicados pela Caixa, e é gerado de novo com um comando, sem acesso à rede:
+<code>uv run lotofacil report</code>. As contas estão em <code>src/lotofacil/report/</code>, com
+testes.</p>
+<p>Foram feitos 4 testes de hipótese, todos listados na seção sobre o sorteio, com
+correção de Holm. As comparações de ganhadores e de concursos parecidos são descritivas, sem
+p-valor. Limitações conhecidas: os valores em dinheiro só existem do concurso 429
+em diante, e as datas dos reajustes de 2009, 2014 e 2015 vêm só da data informada pela fonte.</p>
 
 </section>
 
-<footer>Built from the data up to contest 3852. Open source, MIT license.</footer>
+<footer>Gerado a partir dos dados até o concurso 3852. Código aberto, licença MIT.</footer>
 </main>
 </body>
 </html>

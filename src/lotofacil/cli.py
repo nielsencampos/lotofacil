@@ -88,7 +88,7 @@ def report(
     output: Path = typer.Option(Path("docs/report"), help="Folder to write the report to."),
     check: bool = typer.Option(False, help="Write nothing; fail if the report is out of date."),
 ) -> None:
-    """Build the statistics report (pt-BR and English) from the gold tables. No network."""
+    """Build the statistics report (English and pt-BR) from the gold tables. No network."""
     from lotofacil.report.build import build
 
     changed = build(output, check=check)

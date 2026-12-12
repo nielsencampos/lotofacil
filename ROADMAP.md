@@ -21,7 +21,7 @@ the only thing left is *using* what's already there.
 ## Done in version 1.1.0: the statistics report
 
 The first three ideas of the previous roadmap are now the
-[statistics report](https://nielsencampos.github.io/lotofacil/en/)
+[statistics report](https://nielsencampos.github.io/lotofacil/)
 (`uv run lotofacil report`, see the [README](README.md#statistics-report)):
 
 1. **Do the draws look fair?** Ball frequency (with the variance of draws without

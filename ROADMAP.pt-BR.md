@@ -22,7 +22,7 @@ planejadas; o que falta é *usar* o que já existe.
 ## Feito na versão 1.1.0: o relatório de estatísticas
 
 As três primeiras ideias do roadmap anterior agora são o
-[relatório de estatísticas](https://nielsencampos.github.io/lotofacil/)
+[relatório de estatísticas](https://nielsencampos.github.io/lotofacil/pt-br/)
 (`uv run lotofacil report`; veja o [README](README.pt-BR.md#relatório-de-estatísticas)):
 
 1. **Os sorteios parecem justos?** Frequência das dezenas (com a variância de sorteios sem

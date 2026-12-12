@@ -46,8 +46,8 @@ das dezenas, atraso das dezenas e quinas de dezenas). Veja o
 
 ## Relatório de estatísticas
 
-O [relatório de estatísticas](https://nielsencampos.github.io/lotofacil/)
-([in English](https://nielsencampos.github.io/lotofacil/en/)) foi escrito
+O [relatório de estatísticas](https://nielsencampos.github.io/lotofacil/pt-br/)
+([in English](https://nielsencampos.github.io/lotofacil/)) foi escrito
 para quem não programa. Ele confere se os sorteios parecem justos (frequência
 das dezenas, pares e ímpares, soma das dezenas e sequências, com correção de
 Holm), compara as chances com os ganhadores informados em cada faixa, mostra
@@ -57,7 +57,7 @@ compara os concursos parecidos com o que o acaso prevê.
 Ele lê só as tabelas da gold e não precisa de rede:
 
 ```bash
-uv run lotofacil report           # gera docs/report/index.html (pt-BR) e docs/report/en/
+uv run lotofacil report           # gera docs/report/pt-br/index.html (pt-BR) e docs/report/index.html (inglês)
 uv run lotofacil report --check   # o que o CI roda: falha se o relatório commitado estiver desatualizado
 ```
 

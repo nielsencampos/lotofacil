@@ -44,8 +44,8 @@ similarity, ball frequency, ball gap and ball quintets). See
 
 ## Statistics report
 
-The [statistics report](https://nielsencampos.github.io/lotofacil/en/)
-([em português](https://nielsencampos.github.io/lotofacil/)) is written for
+The [statistics report](https://nielsencampos.github.io/lotofacil/)
+([em português](https://nielsencampos.github.io/lotofacil/pt-br/)) is written for
 readers who don't code. It checks whether the draws look fair (ball
 frequency, odd and even, the sum of the balls, runs, with Holm's correction),
 compares the odds with the winners reported per tier, shows how much of the
@@ -55,7 +55,7 @@ similar contests with what chance predicts.
 It reads only the gold tables and needs no network:
 
 ```bash
-uv run lotofacil report           # writes docs/report/index.html (pt-BR) and docs/report/en/
+uv run lotofacil report           # writes docs/report/index.html (English) and docs/report/pt-br/
 uv run lotofacil report --check   # what CI runs: fails if the committed report is out of date
 ```
 
