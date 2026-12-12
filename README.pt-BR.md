@@ -1,0 +1,467 @@
+<p align="center">
+  <img src="docs/assets/logo-wordmark.svg" alt="Logo do lotofacil: uma grade 5x5 de 25 bolas com 15 acesas, ao lado do nome, do subtítulo Data pipeline and statistics, Lotofácil, e de Python, dbt, PostgreSQL" width="480">
+</p>
+
+# lotofacil
+
+[English](README.md) · **Português (Brasil)**
+
+[![CI](https://github.com/nielsencampos/lotofacil/actions/workflows/ci.yml/badge.svg)](https://github.com/nielsencampos/lotofacil/actions/workflows/ci.yml)
+![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)
+![dbt](https://img.shields.io/badge/dbt-1.12+-FF694B.svg?logo=dbt&logoColor=white)
+![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-4169E1.svg?logo=postgresql&logoColor=white)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
+![Claude](https://img.shields.io/badge/Claude-claude--code-D97757?logo=anthropic&logoColor=white)
+
+Pipeline de dados da Lotofácil, com análises.
+
+> [!IMPORTANT]
+> **Um projeto de estudo, não um jeito de ganhar.** Este é um projeto de engenharia de
+> dados e estatística descritiva, para pesquisa e aprendizado. Ele não prevê resultados
+> e não aumenta a chance de ninguém: cada sorteio é independente dos anteriores.
+>
+> Uma aposta simples escolhe 15 dos 25 números, e existem C(25,15) = 3.268.760 sorteios
+> possíveis, então a chance de acertar os 15 é de 1 em 3.268.760. As chances de cada
+> faixa de prêmio:
+>
+> | Acertos | Chance por aposta simples |
+> |--------:|--------------------------:|
+> | 15      | 1 em 3.268.760            |
+> | 14      | 1 em ~21.792              |
+> | 13      | 1 em ~692                 |
+> | 12      | 1 em ~60                  |
+> | 11      | 1 em ~11,4                |
+>
+> Jogue com responsabilidade: loteria é só para maiores de 18 anos, aposte apenas o que
+> pode perder e procure ajuda se o jogo deixar de ser diversão.
+
+O projeto busca os resultados na API pública da Caixa, guarda as respostas
+brutas em JSON, carrega tudo no PostgreSQL e modela os dados com dbt: uma
+camada `bronze` tipada, uma camada `silver` em esquema estrela (dimensões e
+fatos) e uma camada `gold` com cinco tabelas pensadas para quem vai ler os
+dados (um cubo largo por concurso, similaridade entre concursos, frequência
+das dezenas, atraso das dezenas e quinas de dezenas). Veja o
+[ROADMAP.md](ROADMAP.md) para os próximos passos.
+
+## Arquitetura
+
+```
+Caixa API  -->  data/raw/*.json  -->  transient.raw (Postgres)  -->  bronze  -->  silver  -->  gold
+   (update.sh)                          (load.sh)                       (dbt)      (dbt)     (dbt)
+```
+
+- **Fonte**: `https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil/{contest_number}`
+  (sem o número do concurso, devolve o sorteio mais recente; um número que
+  ainda não existe devolve um erro HTTP).
+- **`data/raw/`**: um arquivo JSON por concurso (por exemplo `data/raw/1.json`,
+  `data/raw/2.json`, ...), guardado como a fonte da verdade, bruta e
+  versionada. A API não tem um endpoint que liste todos os concursos, então o
+  atualizador percorre os números a partir do 1 e para assim que a API dá
+  erro num número que ainda não existe.
+- **PostgreSQL**: roda no Docker. `transient.raw` guarda o JSON de cada
+  concurso, sem alteração, numa coluna `JSONB`, com o número do concurso como
+  chave.
+- **dbt (camada bronze)**: uma tabela por atributo do JSON que tem dado de
+  verdade, com tipos e nomes em inglês, mas sem regra de negócio, joins ou
+  colunas derivadas:
+  - `draws`: todos os atributos escalares do JSON (datas, valores, flags
+    etc.). Os campos que não carregam informação (sempre nulos, sempre com o
+    mesmo valor ou redundantes com `contest_number`) ficam de fora; os
+    motivos estão no cabeçalho de `dbt/models/bronze/draws.sql`.
+  - `ball_draws`, `prize_tiers`, `winning_municipalities`: cada uma desaninha
+    um dos atributos de lista ou objeto do JSON. `listaDezenas` (redundante
+    com `dezenasSorteadasOrdemSorteio`) e as listas que vêm sempre vazias ou
+    nulas (`listaDezenasSegundoSorteio`, `listaResultadoEquipeEsportiva`) são
+    ignoradas.
+  - `ball_names`, `ball_orders` (seeds do dbt): dicionários estáticos, sem
+    relação com um concurso específico. Ligam o número da dezena (1 a 25) ao
+    nome dela, e a posição no sorteio (1 a 15) ao nome dela. `ball_draws` faz
+    join com os dois.
+  - `holidays` (seed do dbt): feriados nacionais do Brasil de 2003 até o ano
+    que vem, que alimentam a `dim_date`. O arquivo é gerado a partir da
+    BrasilAPI (`uv run lotofacil holidays`) e fica commitado, então o build
+    não precisa de rede; rode de novo mais ou menos uma vez por ano para
+    estender o calendário.
+
+  Toda tabela e todo seed da bronze tem chave primária garantida no
+  PostgreSQL (um post-hook `alter table` depois de cada build; veja
+  `dbt/dbt_project.yml` e o `config(post_hook=...)` de cada modelo). As
+  chaves compostas são verificadas por um pequeno teste genérico customizado
+  (`unique_combination_of_columns`, em `dbt/macros/`), porque o teste
+  `unique` nativo do dbt só cobre uma coluna.
+  A bronze não tem chaves estrangeiras; a silver tem (veja abaixo).
+  Toda tabela e coluna tem descrição em inglês nos arquivos yml do dbt, e o
+  `persist_docs` grava essas descrições no PostgreSQL como `COMMENT ON
+  TABLE`/`COMMENT ON COLUMN` de verdade (visíveis com `\d+` no psql).
+  `transient.raw` não é gerenciada pelo dbt, então os comentários dela ficam
+  direto em `sql/schema.sql`.
+
+- **dbt (camada silver)**: um esquema estrela construído a partir da bronze,
+  limpo e renomeado segundo o glossário abaixo.
+
+  ```mermaid
+  erDiagram
+      dim_contest }o--|| dim_location : dim_location_id
+      dim_contest }o--|| dim_date : "draw_dim_date_id"
+      dim_contest }o--|| dim_date : "next_draw_dim_date_id"
+      fact_contest_summary ||--|| dim_contest : dim_contest_id
+      fact_ball_draws }o--|| dim_contest : dim_contest_id
+      fact_ball_draws }o--|| dim_draw_position : dim_draw_position_id
+      fact_ball_draws }o--|| dim_ball : dim_ball_id
+      fact_prize_tiers }o--|| dim_contest : dim_contest_id
+      fact_prize_tiers }o--|| dim_prize_tier : dim_prize_tier_id
+      fact_winning_municipalities }o--|| dim_contest : dim_contest_id
+      fact_winning_municipalities }o--|| dim_location : dim_location_id
+  ```
+
+  - **Chaves**: toda dimensão tem uma chave primária `dim_*_id` e todo fato
+    uma `fact_*_id`; os fatos só apontam para as dimensões via `dim_*_id`
+    (nada de datas soltas ou nomes repetidos). A chave natural de cada
+    tabela continua garantida como `UNIQUE`. Os ids são o próprio número
+    natural quando ele existe (`dim_contest_id` = número do concurso,
+    `dim_ball_id` = número da dezena), `yyyymmdd` para `dim_date_id`, e um
+    md5 numérico e determinístico da chave natural para `dim_location_id` e
+    os `fact_*_id` (`dbt/macros/numeric_md5.sql`). Ao contrário do
+    `row_number()`, eles não mudam entre um rebuild e outro, e ficam abaixo
+    de 2^53, então JavaScript, Excel e ferramentas de BI não arredondam.
+    Cada `fact_*_id` usa só o grão no hash (por exemplo, concurso + posição
+    no sorteio, não a dezena), então um resultado corrigido não muda o id da
+    linha.
+  - **CTEs de importação**: todo modelo traz cada tabela que lê numa CTE
+    própria no início do `with` (com o nome da origem e só as colunas
+    usadas), e faz os joins e agregações em cima dessas CTEs, nunca em cima
+    de um `{{ ref(...) }}` solto dentro de um `from`/`join`. Assim cada
+    modelo documenta exatamente de quais colunas depende.
+  - **`dim_location`** é compartilhada pelos sorteios (local + cidade +
+    estado) e pelas apostas ganhadoras (só cidade + estado, com local
+    `---NAO SE APLICA---`).
+    **`dim_date`** tem uma linha por dia do calendário, do primeiro concurso
+    até o `next_draw_date` mais recente, com ano, semestre, trimestre,
+    bimestre, mês e semana ISO, nomes de dias e meses em português, e flags,
+    inclusive de feriados nacionais (do seed `holidays`).
+    A `dim_contest` aponta para ela duas vezes (`draw_dim_date_id`,
+    `next_draw_dim_date_id`), uma dimensão com papéis diferentes.
+  - **Normalização de texto** (`dbt/macros/normalize_texts.sql`): maiúsculas
+    + trim + unaccent (o `unaccent` do Postgres, criado por um hook
+    `on-run-start`), campos vazios preenchidos com `---NAO INFORMADO---`,
+    vendas online (`--`/`XX`, "canal eletrônico") padronizadas como `XX`,
+    siglas truncadas `C`/`G` corrigidas para `CE`/`GO`, e erros de digitação
+    e variantes conhecidas dos locais de sorteio mapeados para 5 nomes
+    canônicos (um local em branco vira `---NAO INFORMADO---`; as apostas
+    ganhadoras, que não têm local, recebem `---NAO SE APLICA---`). Um teste
+    `accepted_values` em `dim_location.location_nm` falha quando aparece um
+    local novo, ainda não mapeado, para que ele seja tratado de forma
+    consciente. Os mesmos macros são usados por todos os modelos que mexem
+    nessas colunas; senão os joins entre eles deixariam de bater sem nenhum
+    aviso.
+  - **Glossário** (sufixos de coluna): `_id` chave, `_nbr` número, `_nm`
+    nome, `_cd` código, `_dt` data, `_flg` flag booleana, `_desc` descrição,
+    `_amt` valor decimal, `_qtty` quantidade inteira, `_pct` percentual
+    (0 a 100), `_avg` média decimal.
+  - **Tags** permitem selecionar grupos de modelos sem depender da pasta:
+    `bronze`, `silver`, `gold`, `dim`, `fact`, `cube`, `similarity`,
+    `frequency`, `gap`, `quintet`, `dictionary` (os seeds); por exemplo,
+    `dbt run --select tag:dim` ou `dbt build --select tag:silver,tag:fact`.
+  - Chaves primárias, chaves únicas e chaves estrangeiras são todas
+    garantidas no PostgreSQL por post-hooks. As constraints que criam índice
+    ficam sem nome de propósito: o dbt reconstrói a tabela ao lado da antiga
+    e o hook roda antes de a antiga ser apagada, então um índice com nome
+    fixo colide (nomes de índice são únicos por schema).
+
+- **dbt (camada gold)**: tabelas construídas só a partir da silver e
+  pensadas para quem vai ler os dados, não para a modelagem, cada uma
+  independente das outras (veja o modelo de dados abaixo). `cube_contest` é
+  uma linha larga por concurso, consultada sem joins; `similar_contests` é
+  uma ponte de pares de concursos que sortearam quase as mesmas 15 dezenas;
+  `ball_frequency` tem uma linha por dezena, com a participação dela nas
+  dezenas sorteadas, em percentual, em várias janelas; `ball_gap` tem uma
+  linha por dezena, com quantos concursos se passaram desde a última vez que
+  ela saiu e como isso se compara com o próprio histórico dela;
+  `ball_quintets` tem uma linha por combinação possível de 5 dezenas, com
+  quantos concursos sortearam as 5 juntas.
+
+Buscar e carregar são dois serviços independentes: o `update.sh` só fala com
+a API da Caixa e grava em `data/raw/` (sem precisar de Docker ou
+PostgreSQL); o `load.sh` só lê `data/raw/` e grava no PostgreSQL. Só o
+PostgreSQL roda no Docker. O pipeline em Python e o dbt rodam localmente
+via [uv](https://docs.astral.sh/uv/) e se conectam ao banco pela porta que
+o Docker publica em `localhost`.
+
+Como `data/raw/` é a fonte da verdade e nada no Postgres é incremental (toda
+tabela e todo seed da bronze é reconstruído do zero a cada execução), dá
+para derrubar o PostgreSQL sempre que ele não estiver em uso
+(`docker compose down -v` apaga tudo, inclusive o volume) e trazê-lo de
+volta com `./rebuild.sh`, sem perder nada.
+
+## Estrutura do projeto
+
+```
+data/raw/               JSON brutos baixados da API (1.json, 2.json, ...)
+src/lotofacil/          Pacote Python: cliente da API, busca/carga, CLI
+sql/schema.sql          DDL da tabela transient.raw
+dbt/                    Projeto dbt Core (modelos bronze + silver + gold, seeds, macros)
+docker-compose.yml      Serviço do PostgreSQL
+update.sh               Busca concursos novos para data/raw/ (sem Docker)
+load.sh                 Carrega data/raw/ na transient.raw do PostgreSQL
+rebuild.sh              load.sh + dbt seed/run/test: rebuild completo num passo só
+workspace/              Notebooks Jupyter para exploração (fora do lint)
+docs/assets/            Identidade visual (logo)
+.github/workflows/      CI (lint + dbt build/test)
+.actrc                  Fixa a imagem do runner para rodar o CI localmente com act
+.env                    Credenciais e host locais (no .gitignore)
+```
+
+## Requisitos
+
+- Docker e Docker Compose (para o PostgreSQL)
+- [uv](https://docs.astral.sh/uv/) (roda o pipeline em Python e o dbt)
+
+## Primeiros passos
+
+1. Copie o arquivo de ambiente e ajuste se precisar:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   O `.env` guarda as credenciais e o host do banco e está no `.gitignore`;
+   nunca faça commit dele.
+
+2. Busque os concursos novos:
+
+   ```bash
+   ./update.sh
+   ```
+
+   Baixa todos os concursos que ainda não estão em `data/raw/` (a partir do
+   1, na primeira vez) e para assim que a API não tiver mais dados. Rode de
+   novo quando quiser para pegar os concursos sorteados depois. Não precisa
+   do PostgreSQL.
+
+3. Carregue tudo no PostgreSQL e construa os modelos:
+
+   ```bash
+   ./rebuild.sh
+   ```
+
+   Sobe o container `db` (se ainda não estiver rodando), cria o schema e a
+   tabela `transient.raw`, (re)carrega todos os JSON de `data/raw/` e depois
+   roda `dbt seed`, `dbt run` e `dbt test`. Pode rodar de novo quando
+   quiser, inclusive logo depois de apagar o PostgreSQL por completo (veja
+   abaixo).
+
+## Referência da CLI
+
+O `update.sh`, o `load.sh` e o `rebuild.sh` cobrem os casos comuns, mas cada
+passo também pode ser chamado direto com `uv run lotofacil <comando>`:
+
+```bash
+uv run lotofacil init-db                        # cria o schema/tabela transient.raw
+uv run lotofacil update                         # busca concursos novos + carrega
+uv run lotofacil update --skip-load             # só busca concursos novos (o que o update.sh roda)
+
+uv run lotofacil fetch --contest 3783           # busca um concurso específico
+uv run lotofacil fetch --start 3700 --end 3783  # busca um intervalo
+uv run lotofacil fetch --latest                 # busca só o concurso mais recente
+
+uv run lotofacil load                           # (re)carrega todos os JSON de data/raw/ (o que o load.sh roda)
+
+uv run lotofacil holidays                       # refaz dbt/seeds/holidays.csv a partir da BrasilAPI
+```
+
+## Modelo de dados
+
+| Camada  | Modelo                      | Grão                                         | Chave primária                        |
+|---------|-----------------------------|----------------------------------------------|---------------------------------------|
+| raw     | `transient.raw`             | uma linha por concurso (JSONB)               | `contest_number`                      |
+| bronze  | `draws`                     | uma linha por concurso, só atributos escalares, tipados | `contest_number`           |
+| bronze  | `ball_draws`                | uma linha por concurso x posição no sorteio (1-15), tipada | `(contest_number, draw_order)` |
+| bronze  | `prize_tiers`               | uma linha por concurso x faixa de prêmio, tipada | `(contest_number, prize_tier_number)` |
+| bronze  | `winning_municipalities`    | uma linha por concurso x município ganhador, tipada | `(contest_number, winner_index)` |
+| bronze  | `ball_names` (seed)         | estática: uma linha por dezena (1-25)        | `number`                              |
+| bronze  | `ball_orders` (seed)        | estática: uma linha por posição no sorteio (1-15) | `draw_order`                     |
+| bronze  | `holidays` (seed)           | estática: uma linha por feriado nacional     | `holiday_date`                        |
+| silver  | `dim_contest`               | uma linha por concurso                       | `dim_contest_id` (= número do concurso) |
+| silver  | `dim_location`              | uma linha por (local, cidade, estado)        | `dim_location_id` (md5 numérico)      |
+| silver  | `dim_date`                  | uma linha por dia do calendário              | `dim_date_id` (`yyyymmdd`)            |
+| silver  | `dim_ball`                  | uma linha por dezena (1-25)                  | `dim_ball_id`                         |
+| silver  | `dim_draw_position`         | uma linha por posição no sorteio (1-15)      | `dim_draw_position_id`                |
+| silver  | `dim_prize_tier`            | uma linha por faixa de prêmio (5)            | `dim_prize_tier_id` (= acertos, 11-15) |
+| silver  | `fact_contest_summary`      | uma linha por concurso (medidas de dinheiro) | `fact_contest_summary_id`             |
+| silver  | `fact_ball_draws`           | uma linha por concurso x posição no sorteio  | `fact_ball_draw_id`                   |
+| silver  | `fact_prize_tiers`          | uma linha por concurso x faixa de prêmio     | `fact_prize_tier_id`                  |
+| silver  | `fact_winning_municipalities` | uma linha por concurso x município ganhador | `fact_winning_municipality_id`       |
+
+A gold é a camada de consumo: tabelas pensadas para leitura, construídas só
+a partir da silver, sem nenhuma chave além da natural.
+
+| Camada  | Modelo                      | Grão                                         | Chave primária                        |
+|---------|-----------------------------|----------------------------------------------|---------------------------------------|
+| gold    | `cube_contest`              | uma linha por concurso, tudo num lugar só    | `contest_nbr`                         |
+| gold    | `similar_contests`          | uma linha por par de concursos com 13+ dezenas em comum | `(contest_a_nbr, contest_b_nbr)` |
+| gold    | `ball_frequency`            | uma linha por dezena (1-25)                  | `ball_nbr`                            |
+| gold    | `ball_gap`                  | uma linha por dezena (1-25)                  | `ball_nbr`                            |
+| gold    | `ball_quintets`             | uma linha por combinação possível de 5 dezenas | `(ball_1_nbr .. ball_5_nbr)`        |
+
+`cube_contest` traz a data e o local do sorteio, as dezenas sorteadas em dois
+arrays de inteiros (`balls_draw_order`, na ordem em que saíram, e
+`balls_sorted`, em ordem numérica), os ganhadores e o prêmio de cada faixa
+(`tier_15_*` ... `tier_11_*`), os municípios ganhadores da faixa de 15
+acertos (`tier_15_winning_locations`, um array JSON; a fonte não diz a
+faixa, mas a lista só existe nos concursos com ganhador de 15 acertos, e as
+faixas de 11 a 14 não têm dado de local) e as medidas de dinheiro. Como a
+soma dos ganhadores desses municípios nem sempre bate com o
+`tier_15_winner_qtty` na fonte (79 concursos divergem), os dois aparecem
+como vieram, sem reconciliação.
+
+`similar_contests` encontra concursos cujas 15 dezenas sorteadas batem
+quase ou totalmente com as de outro concurso, com `contest_a_nbr` sempre o
+mais antigo. O corte é de 13+ dezenas em comum, e não a faixa mais baixa de
+prêmio (11): dois concursos quaisquer já têm cerca de 9 dezenas em comum por
+acaso, então 11+ já são cerca de 11% dos ~7,2 milhões de pares possíveis
+(760 mil deles), o que não é parecido de verdade, enquanto 13+ é uma cauda
+de ~10,7 mil linhas que vale a pena olhar (354 pares têm 14 em comum; nenhum
+tem as 15, por enquanto). A data do sorteio, o local
+(`location_nm`/`city_nm`/`state_cd`) e as informações de ganhadores de 15
+acertos (`tier_15_winner_qtty`, `tier_15_winning_municipality_qtty`,
+`tier_15_winning_locations`) aparecem por concurso
+(`contest_a_*`/`contest_b_*`), do mesmo jeito que no `cube_contest`, então o
+par se lê sem precisar de join com ele.
+
+`ball_frequency` traz, por dezena, a participação dela nas dezenas sorteadas
+(não nos concursos) em janelas cumulativas pela ordem dos sorteios: o
+último concurso (`last_contest_pct`, que só pode ser 0 ou 100/15 = 6,6667,
+já que um sorteio escolhe 15 das 25 dezenas), e os últimos 2, 3, 5, 10, 15 e
+25 concursos tomados juntos (`last_2_contests_pct` são os 2 últimos
+concursos somados, não só o penúltimo; o mesmo vale até
+`last_25_contests_pct`). Além disso, o último 1, 2, 3, 5 e 10 anos de
+calendário contados a partir do sorteio mais recente (`last_1_year_pct` ...
+`last_10_years_pct`) e o histórico completo (`total_pct`). Os 25 percentuais
+de cada janela sempre somam 100.
+
+`ball_gap` traz, por dezena, o `current_gap_qtty` (concursos desde a última
+aparição; 0 se ela saiu no concurso mais recente) ao lado do `max_gap_qtty`
+e do `avg_gap_avg` (o maior atraso e o atraso médio que ela já teve entre
+duas aparições seguidas), para dar para ver se o atraso atual é incomum
+para aquela dezena. `max_gap_qtty`/`avg_gap_avg` só contam atrasos já
+encerrados, então uma dezena pode estar batendo o próprio recorde
+(`current_gap_qtty` maior que o próprio `max_gap_qtty`) até esse atraso
+terminar.
+
+`ball_quintets` tem uma linha para cada combinação possível de 5 das 25
+dezenas (C(25,5) = 53.130), com `together_qtty`/`together_pct`: quantos
+concursos (e que parcela deles) sortearam as 5 juntas. São 5, e não 2,
+porque dois sorteios de 15 entre 25 sempre têm pelo menos 15 + 15 - 25 = 5
+dezenas em comum (um piso matemático, não coincidência). Isso torna os
+~5,65% de chance por concurso de uma quina específica uma unidade mais
+interessante do que os ~35% de um par (quase uniforme entre os 300 pares,
+praticamente ruído). Todas as combinações estão lá, até as que nunca
+aconteceram (`together_qtty = 0`), não só as observadas.
+
+## Notebooks
+
+A exploração livre acontece no Jupyter, na pasta `workspace/`:
+
+```bash
+uv sync --group notebook
+uv run jupyter lab --notebook-dir=workspace
+```
+
+`workspace/` fica fora do lint (veja abaixo), porque notebooks não seguem o
+mesmo padrão do código do pacote. `pandas` e `itables` (tabelas paginadas e
+pesquisáveis) fazem parte do grupo `notebook`.
+
+Duas armadilhas ao explorar o banco a partir de um notebook:
+
+- O `psycopg` abre uma transação na primeira consulta, e uma transação
+  aberta mantém um lock nas tabelas que leu. Isso trava o `dbt run`, que
+  precisa de um lock exclusivo para trocar uma tabela. Use
+  `psycopg.connect(..., autocommit=True)` ou chame `conn.commit()` depois das
+  consultas.
+- O `load.sh` e o `update.sh` sincronizam com `uv sync --inexact`, então não
+  removem o grupo `notebook`; um `uv sync` puro remove.
+
+## Lint
+
+```bash
+uv run ruff check src/
+```
+
+O Ruff exige linhas de até 100 caracteres. `data/` (JSON brutos) e
+`workspace/` (notebooks) ficam de fora.
+
+## CI
+
+O `.github/workflows/ci.yml` roda em todo pull request e em todo push na
+`main`. Os dois jobs instalam com `uv sync --locked`, então uma mudança no
+`pyproject.toml` sem o `uv.lock` correspondente falha logo de cara.
+
+- **lint**: `uv run ruff check src/`.
+- **dbt**: sobe um service container `postgres:18-alpine` e roda
+  `lotofacil init-db` + `lotofacil load` (carregando os JSON já commitados em
+  `data/raw/`, sem chamar a API da Caixa), seguidos de `dbt seed`,
+  `dbt run` e `dbt test`.
+
+### Rodando localmente com o `act`
+
+O [`act`](https://github.com/nektos/act) roda workflows do GitHub Actions
+localmente no Docker, para validar mudanças no CI antes do push:
+
+```bash
+act -l              # lista os jobs que o act encontra
+act -j lint
+act -j dbt
+```
+
+O `.actrc` fixa a imagem do runner (`catthehacker/ubuntu:act-latest`) para o
+`act` não perguntar qual usar. As imagens do `act` trazem Node.js porque a
+maioria das GitHub Actions (como a `actions/checkout`) é escrita em JS; isso
+é esperado, não sinal de configuração errada.
+
+O Postgres do job `dbt` usa a porta 5432 do host, a mesma do nosso
+container `db`. Pare o container antes (`docker compose stop db`), ou o
+`act` falha com "port is already allocated". Depois, suba de novo com
+`docker compose up -d db`.
+
+## Dependabot
+
+O `.github/dependabot.yml` mantém três ecossistemas atualizados toda semana:
+`uv` (`pyproject.toml` e `uv.lock` juntos), `github-actions`
+(`.github/workflows/`) e `docker-compose` (a imagem do Postgres). Ele roda
+na infraestrutura do próprio GitHub, não no CI.
+
+Também dá para simular uma rodada localmente com a
+[Dependabot CLI](https://github.com/dependabot/cli) (também baseada em
+Docker, como o `act`), que foi como se descobriu que as versões de
+`actions/checkout`/`astral-sh/setup-uv` no `ci.yml` estavam desatualizadas:
+
+```bash
+export LOCAL_GITHUB_ACCESS_TOKEN=$(gh auth token)
+dependabot update github_actions <owner>/<repo> --local .
+```
+
+O `--local .` aponta para o diretório de trabalho em vez de clonar o repo,
+então considera mudanças ainda não commitadas. Ele mostra o PR que *abriria*,
+sem abrir de verdade.
+
+## Como contribuir
+
+Issues e pull requests são bem-vindos. Veja o [CONTRIBUTING.md](CONTRIBUTING.md)
+para o fluxo de trabalho, o [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) para o
+comportamento esperado e o [SECURITY.md](SECURITY.md) para relatar uma
+vulnerabilidade de forma privada.
+
+## Apoie
+
+O projeto é livre e de código aberto. Se ele foi útil para você, dá para
+apoiar pelo GitHub:
+[♥ Patrocinar no GitHub](https://github.com/sponsors/nielsencampos)
+
+## Licença
+
+MIT; veja o [LICENSE](LICENSE).
+
+---
+
+Feito com o [Claude Code](https://claude.ai/code), da [Anthropic](https://anthropic.com).
