@@ -810,11 +810,11 @@ wheels = [
 
 [[package]]
 name = "itables"
-version = "2.9.1"
+version = "2.9.2"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/ae/2d/aa4700aeda35684c3a75f56e63e5499c4a86e5e9be2c0e350c2934198208/itables-2.9.1.tar.gz", hash = "sha256:b547f0882b56e5e37ed6a88450b3e34492aa03f5aaa4cf0fe00b54933b9eb7e9", size = 1543197, upload-time = "2026-07-22T21:08:31.523Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/54/55/246f94d8d6d3d7acf44d416a02fbd911c556715c42ea0a3e17885f3b3dd7/itables-2.9.2.tar.gz", hash = "sha256:17c0c0e36bbea04cf3927e7930b20dfc882072d6372e96df5fa20b6e0f95bba3", size = 1543367, upload-time = "2026-11-29T23:03:02.561Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f5/3b/3a8bce7568cf568ab108fdfa41017169efc5650a4091bb6de2ae2441e5ec/itables-2.9.1-py3-none-any.whl", hash = "sha256:8342ceaa10a074d4623916875fd7390dccd703bf2cb29386ab20034e188e50cb", size = 1568923, upload-time = "2026-07-22T21:08:29.642Z" },
+    { url = "https://files.pythonhosted.org/packages/e8/17/eb3915d85a648acb32cb8ca3795922edc2a1031a9b76120c17ed98fd4423/itables-2.9.2-py3-none-any.whl", hash = "sha256:8685552ed9f7b5a3bc1210c698ed4d8174786b6c9fa6e788156267e64d658fb9", size = 1569095, upload-time = "2026-11-29T23:03:00.98Z" },
 ]
 
 [[package]]
@@ -1122,7 +1122,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [{ name = "ruff", specifier = ">=0.17.7" }]
 notebook = [
-    { name = "itables", specifier = ">=2.9.1" },
+    { name = "itables", specifier = ">=2.9.2" },
     { name = "jupyterlab", specifier = ">=4.6.4" },
     { name = "pandas", specifier = ">=3.0.6" },
 ]
