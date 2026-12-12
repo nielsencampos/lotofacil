@@ -46,6 +46,9 @@ assistente segue. Para revisões, as skills `ponytail-review` e `ponytail-audit`
 - Se mudar um arquivo `*.pt-BR.md`, confira com o LanguageTool (precisa de Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.
   O CI também roda essa checagem.
+- Se mexer no relatório (`src/lotofacil/report/`), rode `uv run pytest`. Depois de qualquer
+  mudança nos dados, nos modelos ou no relatório, gere-o de novo com `uv run lotofacil report`
+  e faça commit do `docs/report/`; o CI falha quando ele está desatualizado.
 - Se mexer num modelo dbt, rode o `./rebuild.sh` duas vezes (uma depois de
   `docker compose down -v` e outra com o banco já populado), para que o build e os testes do
   `dbt test` passem nos dois cenários. Uma mudança que não deveria alterar os dados, como

@@ -22,7 +22,7 @@ words = [
     # Tools and technologies.
     "dbt", "uv", "Ruff", "ruff", "codespell", "sqlfluff", "Postgres", "PostgreSQL", "psql",
     "JSONB", "DuckDB", "PySpark", "JVM", "Jinja", "jinja", "unaccent", "trim", "Compose",
-    "Actions", "Code", "act", "templater", "runner",
+    "Actions", "Pages", "Code", "act", "templater", "runner",
     # The dbt layers and objects.
     "bronze", "silver", "gold", "raw", "seed", "seeds", "macros", "schema", "CTE", "CTEs",
     "constraints", "lock", "aliases", "join", "joins", "array", "arrays", "hash", "hashes", "ids", "yml", "lint",

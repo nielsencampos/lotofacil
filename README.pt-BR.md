@@ -44,6 +44,28 @@ dados (um cubo largo por concurso, similaridade entre concursos, frequência
 das dezenas, atraso das dezenas e quinas de dezenas). Veja o
 [ROADMAP.pt-BR.md](ROADMAP.pt-BR.md) para os próximos passos.
 
+## Relatório de estatísticas
+
+O [relatório de estatísticas](https://nielsencampos.github.io/lotofacil/)
+([in English](https://nielsencampos.github.io/lotofacil/en/)) foi escrito
+para quem não programa. Ele confere se os sorteios parecem justos (frequência
+das dezenas, pares e ímpares, soma das dezenas e sequências, com correção de
+Holm), compara as chances com os ganhadores informados em cada faixa, mostra
+quanto do dinheiro arrecadado volta em prêmios e quanto uma aposta devolve, e
+compara os concursos parecidos com o que o acaso prevê.
+
+Ele lê só as tabelas da gold e não precisa de rede:
+
+```bash
+uv run lotofacil report           # gera docs/report/index.html (pt-BR) e docs/report/en/
+uv run lotofacil report --check   # o que o CI roda: falha se o relatório commitado estiver desatualizado
+```
+
+O relatório fica commitado, então toda atualização de dados aparece nele, e
+um workflow do GitHub Pages (`.github/workflows/pages.yml`) publica o
+`docs/report/`. Os textos ficam em `src/lotofacil/report/texts/` (um TOML por
+língua) e as contas, com testes em `tests/`, em `src/lotofacil/report/`.
+
 ## Arquitetura
 
 ```
@@ -83,6 +105,10 @@ Caixa API  -->  data/raw/*.json  -->  transient.raw (Postgres)  -->  bronze  -->
     BrasilAPI (`uv run lotofacil holidays`) e fica commitado, então o build
     não precisa de rede; rode de novo mais ou menos uma vez por ano para
     estender o calendário.
+  - `bet_prices` (seed do dbt): o preço da aposta mínima ao longo do tempo,
+    identificado pelo primeiro concurso vendido a esse preço, com a fonte de
+    cada reajuste. A API não manda o preço; o relatório precisa dele para o
+    valor de uma aposta.
 
   Toda tabela e todo seed da camada bronze tem chave primária garantida no
   PostgreSQL (um post-hook `alter table` depois de cada build; veja
@@ -206,9 +232,11 @@ update.sh               Busca concursos novos para data/raw/ (sem Docker)
 load.sh                 Carrega data/raw/ na transient.raw do PostgreSQL
 rebuild.sh              load.sh + dbt seed/run/test: rebuild completo num passo só
 scripts/                Gerador do dicionário de dados e checagem dos documentos em pt-BR com o LanguageTool
+tests/                  Testes unitários (pytest) das estatísticas e da formatação do relatório
 workspace/              Notebooks Jupyter para exploração (fora do lint)
 docs/assets/            Identidade visual (logo)
 docs/DATA_DICTIONARY.md Todas as tabelas e colunas, gerado a partir dos yml do dbt
+docs/report/            O relatório de estatísticas (gerado pelo lotofacil report, publicado pelo Pages)
 docs/SESSION_PROMPT.md  Prompt para colar no começo de uma sessão com um assistente de IA
 CLAUDE.md               Regras do projeto para assistentes de IA
 .claude/skills/         Skills de revisão para assistentes de IA (ponytail-review, ponytail-audit)
@@ -274,6 +302,8 @@ uv run lotofacil fetch --latest                 # busca só o concurso mais rece
 uv run lotofacil load                           # (re)carrega todos os JSON de data/raw/ (o que o load.sh roda)
 
 uv run lotofacil holidays                       # refaz dbt/seeds/holidays.csv a partir da BrasilAPI
+
+uv run lotofacil report                         # gera o relatório de estatísticas a partir da gold
 ```
 
 ## Modelo de dados
@@ -288,6 +318,7 @@ uv run lotofacil holidays                       # refaz dbt/seeds/holidays.csv a
 | bronze  | `ball_names` (seed)         | estática: uma linha por dezena (1-25)        | `number`                              |
 | bronze  | `ball_orders` (seed)        | estática: uma linha por posição no sorteio (1-15) | `draw_order`                     |
 | bronze  | `holidays` (seed)           | estática: uma linha por feriado nacional     | `holiday_date`                        |
+| bronze  | `bet_prices` (seed)         | estática: uma linha por preço da aposta mínima | `first_contest_number`              |
 | silver  | `dim_contest`               | uma linha por concurso                       | `dim_contest_id` (= número do concurso) |
 | silver  | `dim_location`              | uma linha por (local, cidade, estado)        | `dim_location_id` (md5 numérico)      |
 | silver  | `dim_date`                  | uma linha por dia do calendário              | `dim_date_id` (`yyyymmdd`)            |
@@ -320,7 +351,8 @@ arrays de inteiros (`balls_draw_order`, na ordem em que saíram, e
 (de `tier_15_*` a `tier_11_*`), os municípios ganhadores da faixa de 15
 acertos (`tier_15_winning_locations`, um array JSON; a fonte não diz a
 faixa, mas a lista só existe nos concursos com ganhador de 15 acertos, e as
-faixas de 11 a 14 não têm dado de local) e as medidas de dinheiro. Como a
+faixas de 11 a 14 não têm dado de local) e as medidas de dinheiro, entre
+elas o preço da aposta quando o concurso foi vendido (`bet_price_amt`). Como a
 soma dos ganhadores desses municípios nem sempre bate com o
 `tier_15_winner_qtty` na fonte (79 concursos divergem), os dois aparecem
 como vieram, sem reconciliação.
@@ -329,10 +361,13 @@ como vieram, sem reconciliação.
 quase ou totalmente com as de outro concurso, com `contest_a_nbr` sempre o
 mais antigo. O corte é de 13+ dezenas em comum, e não a faixa mais baixa de
 prêmio (11): dois concursos quaisquer já têm cerca de 9 dezenas em comum por
-acaso, então 11+ já são cerca de 11% dos ~7,2 milhões de pares possíveis
-(760 mil deles), o que não é parecido de verdade, enquanto 13+ é uma cauda
-de ~10,7 mil linhas que vale a pena olhar (354 pares têm 14 em comum; nenhum
-tem as 15, por enquanto). A data do sorteio, o local
+acaso, então 11+ já são cerca de 11% dos ~7,4 milhões de pares possíveis
+(cerca de 786 mil deles), o que não é parecido de verdade, enquanto 13+ é uma
+cauda de cerca de 11 mil pares que vale a pena olhar (até o concurso 3852,
+10.768 têm 13 em comum e 368 têm 14; nenhum tem as 15 por enquanto, contra
+cerca de 2,3 esperados por acaso, e o relatório compara os dois). O teste
+singular `similar_contests_no_identical_draws` avisa, sem quebrar o build,
+quando um par tiver as 15 iguais. A data do sorteio, o local
 (`location_nm`/`city_nm`/`state_cd`) e as informações de ganhadores de 15
 acertos (`tier_15_winner_qtty`, `tier_15_winning_municipality_qtty`,
 `tier_15_winning_locations`) aparecem por concurso
@@ -433,16 +468,21 @@ porta 8081 estiver ocupada, defina `LANGUAGETOOL_PORT` para o servidor e
 ## CI
 
 O `.github/workflows/ci.yml` roda em todo pull request e em todo push na
-`main`. Os dois jobs instalam com `uv sync --locked`, então uma mudança no
+`main`. Todos os jobs instalam com `uv sync --locked`, então uma mudança no
 `pyproject.toml` sem o `uv.lock` correspondente falha logo de cara.
 
-- **`lint`**: `uv run pre-commit run --all-files` (codespell, Ruff, sqlfluff).
+- **`lint`**: `uv run pre-commit run --all-files` (codespell, Ruff, sqlfluff e
+  a checagem do dicionário de dados), depois `uv run pytest`.
 - **`text`**: sobe o LanguageTool (guardado em cache entre as execuções) e
   confere os documentos em português com o `scripts/check_text.py`.
 - **`dbt`**: sobe um contêiner de serviço `postgres:18-alpine` e roda
   `lotofacil init-db` + `lotofacil load` (carregando os JSON já commitados em
   `data/raw/`, sem chamar a API da Caixa), seguidos de `dbt seed`,
-  `dbt run` e `dbt test`.
+  `dbt run` e `dbt test` e, por fim, `lotofacil report --check`, para que o
+  relatório commitado sempre bata com os dados.
+
+Quando o `docs/report/` muda na `main`, ele é publicado no GitHub Pages pelo
+`.github/workflows/pages.yml`.
 
 ### Rodando localmente com o `act`
 

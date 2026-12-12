@@ -45,6 +45,9 @@ this pipeline.
 - If you change a `*.pt-BR.md` file, check it with LanguageTool (needs Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.
   CI runs it too.
+- If you touch the report (`src/lotofacil/report/`), run `uv run pytest`. After any change
+  to the data, the models or the report, rebuild it with `uv run lotofacil report` and commit
+  `docs/report/`; CI fails when it is out of date.
 - If you touch a dbt model, run `./rebuild.sh` twice (once after `docker compose down -v`,
   once over an already-populated database) so both the build and the `dbt test` suite pass
   in both scenarios. A change that should not alter the data, such as formatting, must leave
