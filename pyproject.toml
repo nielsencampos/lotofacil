@@ -11,7 +11,7 @@ dependencies = [
     "pydantic>=2.13.5",
     "pydantic-settings>=2.15.0",
     "typer>=0.29.3",
-    "dbt-core>=1.12.5",
+    "dbt-core>=1.12.8",
     "dbt-postgres>=1.11.0",
 ]
 
