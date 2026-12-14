@@ -9,7 +9,7 @@
 [![CI](https://github.com/nielsencampos/lotofacil/actions/workflows/ci.yml/badge.svg)](https://github.com/nielsencampos/lotofacil/actions/workflows/ci.yml)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)
 ![dbt](https://img.shields.io/badge/dbt-1.12+-FF694B.svg?logo=dbt&logoColor=white)
-![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-4169E1.svg?logo=postgresql&logoColor=white)
+![PostgreSQL 19](https://img.shields.io/badge/PostgreSQL-19-4169E1.svg?logo=postgresql&logoColor=white)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 ![Claude](https://img.shields.io/badge/Claude-claude--code-D97757?logo=anthropic&logoColor=white)
@@ -478,7 +478,7 @@ O `.github/workflows/ci.yml` roda em todo pull request e em todo push na
   a checagem do dicionário de dados), depois `uv run pytest`.
 - **`text`**: sobe o LanguageTool (guardado em cache entre as execuções) e
   confere os documentos em português com o `scripts/check_text.py`.
-- **`dbt`**: sobe um contêiner de serviço `postgres:18-alpine` e roda
+- **`dbt`**: sobe um contêiner de serviço `postgres:19-alpine` e roda
   `lotofacil init-db` + `lotofacil load` (carregando os JSON já commitados em
   `data/raw/`, sem chamar a API da Caixa), seguidos de `dbt seed`,
   `dbt run` e `dbt test` e, por fim, `lotofacil report --check`, para que o
