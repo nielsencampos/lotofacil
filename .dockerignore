@@ -1,0 +1,13 @@
+# Only what the image needs to build the database and run the MCP server (Dockerfile).
+.git
+.github
+.claude
+.cache
+.venv
+.env
+**/__pycache__
+dbt/target
+dbt/logs
+dbt/dbt_packages
+docs
+notebooks

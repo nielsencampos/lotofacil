@@ -30,3 +30,12 @@ updates:
     groups:
       docker:
         patterns: ["*"]
+
+  # The Postgres and uv images pinned in the Dockerfile
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      docker-image:
+        patterns: ["*"]
