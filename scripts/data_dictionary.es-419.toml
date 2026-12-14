@@ -1,0 +1,56 @@
+# El texto en español de Latinoamérica de docs/DATA_DICTIONARY.es-419.md alrededor de las
+# descripciones de tablas y columnas, que vienen de los yml de dbt. Lo lee
+# scripts/data_dictionary.py; la versión en inglés es scripts/data_dictionary.en.toml. Los
+# párrafos se separan con una línea en blanco.
+
+title = "Diccionario de datos"
+languages = "[English](DATA_DICTIONARY.md) · [Português (Brasil)](DATA_DICTIONARY.pt-BR.md) · **Español (Latinoamérica)**"
+intro = """
+Todas las tablas y columnas de la base de datos PostgreSQL, por schema. Las capas se explican en
+el [README](../README.es-419.md#arquitectura).
+
+Este archivo se genera a partir de los yml de dbt con `scripts/data_dictionary.py`: no lo edites
+a mano. Cambia la `description` (inglés) o la `config.meta.description_es_419` (español) del
+modelo y ejecuta `uv run python scripts/data_dictionary.py`. El texto en inglés también queda en
+PostgreSQL como comentarios: `\\d+ gold.cube_contest` en psql los muestra, con los tipos de las
+columnas.
+"""
+contents = "Contenido"
+seed = "Seed (un CSV en `dbt/seeds/`)."
+column_head = "| Columna | Descripción |"
+
+[suffixes]
+title = "Sufijos de las columnas"
+intro = """
+Los nombres de las columnas de las capas silver y gold terminan en un sufijo que dice qué
+guardan. La capa bronze mantiene nombres más cercanos a la fuente.
+"""
+head = "| Sufijo | Significado |"
+
+[suffixes.meaning]
+_id = "clave (primaria o foránea)"
+_nbr = "número"
+_nm = "nombre"
+_cd = "código"
+_dt = "fecha"
+_flg = "indicador booleano"
+_desc = "descripción"
+_amt = "monto decimal, en reales cuando es dinero"
+_qtty = "cantidad entera"
+_pct = "porcentaje, de 0 a 100"
+_avg = "promedio decimal"
+
+[schema]
+transient = "Cada respuesta de la API de Caixa, intacta, cargada por Python."
+bronze = """
+Una tabla por cada atributo del JSON que trae datos, tipada y renombrada al inglés, más los seeds.
+El texto queda exactamente como lo envió la fuente.
+"""
+silver = """
+Un esquema de estrella construido a partir de la capa bronze: las dimensiones (`dim_*`) describen
+y los hechos (`fact_*`) miden. El texto se normaliza.
+"""
+gold = """
+Tablas construidas a partir de la capa silver y pensadas para quien las lee, cada una
+independiente de las demás.
+"""

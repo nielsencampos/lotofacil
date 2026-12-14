@@ -13,6 +13,9 @@ sources:
             description_pt_br: >
               Uma linha por concurso da Lotofácil, com o JSON intacto que veio da API pública da
               Caixa.
+            description_es_419: >
+              Una fila por concurso de Lotofácil, con el JSON intacto que devolvió la API pública de
+              Caixa.
         columns:
           - name: contest_number
             description: Lotofacil contest number (primary key).
@@ -20,6 +23,8 @@ sources:
               meta:
                 description_pt_br: >
                   Número do concurso da Lotofácil (chave primária).
+                description_es_419: >
+                  Número del concurso de Lotofácil (clave primaria).
             tests:
               - unique
               - not_null
@@ -29,9 +34,13 @@ sources:
               meta:
                 description_pt_br: >
                   Resposta JSON da API, sem alteração.
+                description_es_419: >
+                  Respuesta JSON de la API, sin modificaciones.
           - name: fetched_at
             description: Timestamp when the row was loaded into PostgreSQL.
             config:
               meta:
                 description_pt_br: >
                   Momento em que a linha foi carregada no PostgreSQL.
+                description_es_419: >
+                  Momento en que la fila se cargó en PostgreSQL.

@@ -16,6 +16,12 @@ models:
           faixa, municípios ganhadores e os valores em dinheiro), para ser lido sem joins.
           Construído só a partir da silver. Chave primária: contest_nbr, garantida no PostgreSQL por
           um post-hook.
+        description_es_419: >
+          Cubo de la gold: una fila por concurso con todo lo que se sabe de él en un solo lugar
+          (fecha y lugar del sorteo, los números en el orden del sorteo y en orden ascendente,
+          ganadores y premio por categoría, municipios ganadores y los montos en dinero), para
+          leerlo sin joins. Construido solo a partir de la silver. Clave primaria: contest_nbr,
+          garantizada en PostgreSQL por un post-hook.
     columns:
       - name: contest_nbr
         description: Lotofacil contest number (primary key).
@@ -23,6 +29,8 @@ models:
           meta:
             description_pt_br: >
               Número do concurso da Lotofácil (chave primária).
+            description_es_419: >
+              Número del concurso de la Lotofácil (clave primaria).
         tests:
           - unique
           - not_null
@@ -37,6 +45,8 @@ models:
           meta:
             description_pt_br: >
               Dia em que o concurso foi sorteado.
+            description_es_419: >
+              Día en que se sorteó el concurso.
         tests:
           - not_null
       - name: draw_day_of_week_nm
@@ -45,24 +55,32 @@ models:
           meta:
             description_pt_br: >
               Dia da semana do sorteio, por exemplo, "SEGUNDA-FEIRA".
+            description_es_419: >
+              Día de la semana del sorteo, por ejemplo, "SEGUNDA-FEIRA".
       - name: draw_year_nbr
         description: Year of the draw.
         config:
           meta:
             description_pt_br: >
               Ano do sorteio.
+            description_es_419: >
+              Año del sorteo.
       - name: draw_month_nbr
         description: Month of the draw, 1-12.
         config:
           meta:
             description_pt_br: >
               Mês do sorteio, de 1 a 12.
+            description_es_419: >
+              Mes del sorteo, de 1 a 12.
       - name: draw_holiday_flg
         description: Whether the draw day is a Brazilian national holiday.
         config:
           meta:
             description_pt_br: >
               Se o dia do sorteio é feriado nacional.
+            description_es_419: >
+              Si el día del sorteo es feriado nacional en Brasil.
       - name: draw_holiday_nm
         description: >
           Holiday name when the draw day is a holiday, else ---NAO SE APLICA---.
@@ -70,12 +88,16 @@ models:
           meta:
             description_pt_br: >
               Nome do feriado quando o sorteio cai num feriado; senão, ---NAO SE APLICA---.
+            description_es_419: >
+              Nombre del feriado cuando el sorteo cae en un feriado; si no, ---NAO SE APLICA---.
       - name: next_draw_dt
         description: Day of the next scheduled contest.
         config:
           meta:
             description_pt_br: >
               Dia previsto para o próximo concurso.
+            description_es_419: >
+              Día programado para el próximo concurso.
 
       - name: location_nm
         description: Venue where the draw took place, e.g. "ESPACO DA SORTE".
@@ -83,18 +105,24 @@ models:
           meta:
             description_pt_br: >
               Local onde o sorteio aconteceu, por exemplo, "ESPACO DA SORTE".
+            description_es_419: >
+              Lugar donde se realizó el sorteo, por ejemplo, "ESPACO DA SORTE".
       - name: city_nm
         description: City where the draw took place.
         config:
           meta:
             description_pt_br: >
               Cidade onde o sorteio aconteceu.
+            description_es_419: >
+              Ciudad donde se realizó el sorteo.
       - name: state_cd
         description: Two-letter state code of the draw city.
         config:
           meta:
             description_pt_br: >
               Sigla da UF da cidade do sorteio.
+            description_es_419: >
+              Código de dos letras del estado de la ciudad del sorteo.
 
       - name: is_accumulated_flg
         description: Whether nobody won the top prize and it accumulated.
@@ -102,42 +130,56 @@ models:
           meta:
             description_pt_br: >
               Se ninguém ganhou o prêmio principal e ele acumulou.
+            description_es_419: >
+              Si nadie ganó el premio principal y este se acumuló.
       - name: show_city_detail_flg
         description: Whether the source lists the winning municipalities.
         config:
           meta:
             description_pt_br: >
               Se a fonte lista os municípios ganhadores.
+            description_es_419: >
+              Si la fuente lista los municipios ganadores.
       - name: independence_day_flg
         description: Whether this was a Lotofacil da Independencia draw.
         config:
           meta:
             description_pt_br: >
               Se foi um sorteio da Lotofácil da Independência.
+            description_es_419: >
+              Si fue un sorteo de la Lotofácil da Independência.
       - name: remarks_desc
         description: Free-text remarks about the contest, upper case.
         config:
           meta:
             description_pt_br: >
               Observações em texto livre sobre o concurso, em maiúsculas.
+            description_es_419: >
+              Observaciones en texto libre sobre el concurso, en mayúsculas.
       - name: previous_contest_nbr
         description: Number of the previous contest.
         config:
           meta:
             description_pt_br: >
               Número do concurso anterior.
+            description_es_419: >
+              Número del concurso anterior.
       - name: final_contest_nbr
         description: Number of the contest that closes the current 0-5 cycle.
         config:
           meta:
             description_pt_br: >
               Número do concurso que fecha o ciclo 0-5 atual.
+            description_es_419: >
+              Número del concurso que cierra el ciclo 0-5 actual.
       - name: next_contest_nbr
         description: Number of the next contest.
         config:
           meta:
             description_pt_br: >
               Número do próximo concurso.
+            description_es_419: >
+              Número del próximo concurso.
 
       - name: balls_draw_order
         description: >
@@ -148,6 +190,9 @@ models:
             description_pt_br: >
               As 15 dezenas sorteadas na ordem em que saíram (a posição 1 primeiro), como array de
               inteiros.
+            description_es_419: >
+              Los 15 números sorteados en el orden en que salieron (la posición 1 primero), como
+              array de enteros.
         tests:
           - not_null
       - name: balls_sorted
@@ -156,6 +201,8 @@ models:
           meta:
             description_pt_br: >
               As mesmas 15 dezenas em ordem crescente, como array de inteiros.
+            description_es_419: >
+              Los mismos 15 números en orden ascendente, como array de enteros.
         tests:
           - not_null
 
@@ -165,66 +212,88 @@ models:
           meta:
             description_pt_br: >
               Ganhadores com 15 acertos (o prêmio principal).
+            description_es_419: >
+              Ganadores con 15 aciertos (el premio principal).
       - name: tier_15_prize_amt
         description: Prize paid to each winner with 15 hits, in BRL.
         config:
           meta:
             description_pt_br: >
               Prêmio pago a cada ganhador com 15 acertos, em reais.
+            description_es_419: >
+              Premio pagado a cada ganador con 15 aciertos, en reales.
       - name: tier_14_winner_qtty
         description: Winners with 14 hits.
         config:
           meta:
             description_pt_br: >
               Ganhadores com 14 acertos.
+            description_es_419: >
+              Ganadores con 14 aciertos.
       - name: tier_14_prize_amt
         description: Prize paid to each winner with 14 hits, in BRL.
         config:
           meta:
             description_pt_br: >
               Prêmio pago a cada ganhador com 14 acertos, em reais.
+            description_es_419: >
+              Premio pagado a cada ganador con 14 aciertos, en reales.
       - name: tier_13_winner_qtty
         description: Winners with 13 hits.
         config:
           meta:
             description_pt_br: >
               Ganhadores com 13 acertos.
+            description_es_419: >
+              Ganadores con 13 aciertos.
       - name: tier_13_prize_amt
         description: Prize paid to each winner with 13 hits, in BRL.
         config:
           meta:
             description_pt_br: >
               Prêmio pago a cada ganhador com 13 acertos, em reais.
+            description_es_419: >
+              Premio pagado a cada ganador con 13 aciertos, en reales.
       - name: tier_12_winner_qtty
         description: Winners with 12 hits.
         config:
           meta:
             description_pt_br: >
               Ganhadores com 12 acertos.
+            description_es_419: >
+              Ganadores con 12 aciertos.
       - name: tier_12_prize_amt
         description: Prize paid to each winner with 12 hits, in BRL.
         config:
           meta:
             description_pt_br: >
               Prêmio pago a cada ganhador com 12 acertos, em reais.
+            description_es_419: >
+              Premio pagado a cada ganador con 12 aciertos, en reales.
       - name: tier_11_winner_qtty
         description: Winners with 11 hits.
         config:
           meta:
             description_pt_br: >
               Ganhadores com 11 acertos.
+            description_es_419: >
+              Ganadores con 11 aciertos.
       - name: tier_11_prize_amt
         description: Prize paid to each winner with 11 hits, in BRL.
         config:
           meta:
             description_pt_br: >
               Prêmio pago a cada ganhador com 11 acertos, em reais.
+            description_es_419: >
+              Premio pagado a cada ganador con 11 aciertos, en reales.
       - name: winner_total_qtty
         description: Winners across all prize tiers (11 to 15 hits).
         config:
           meta:
             description_pt_br: >
               Ganhadores somando todas as faixas (de 11 a 15 acertos).
+            description_es_419: >
+              Total de ganadores de todas las categorías de premio (de 11 a 15 aciertos).
         tests:
           - not_null
 
@@ -240,6 +309,10 @@ models:
               Quantidade de itens na lista de municípios ganhadores (0 quando a fonte não lista
               nenhum). A fonte não diz a faixa, mas a lista só existe em concursos com ganhador de
               15 acertos. Não é conciliada com tier_15_winner_qtty.
+            description_es_419: >
+              Cantidad de elementos en la lista de municipios ganadores (0 cuando la fuente no lista
+              ninguno). La fuente no indica la categoría, pero la lista solo existe en concursos con
+              un ganador de 15 aciertos. No se concilia con tier_15_winner_qtty.
         tests:
           - not_null
       - name: tier_15_winning_locations
@@ -254,6 +327,11 @@ models:
               Array JSON com um objeto por item da lista de municípios ganhadores da faixa de 15
               acertos, na ordem da fonte, cada um com city_nm, state_cd e winner_qtty. Array vazio
               quando não há nenhum. As faixas de 11 a 14 acertos não têm dados de local na fonte.
+            description_es_419: >
+              Array JSON con un objeto por cada elemento de la lista de municipios ganadores de la
+              categoría de 15 aciertos, en el orden de la fuente, cada uno con city_nm, state_cd y
+              winner_qtty. Array vacío cuando no hay ninguno. Las categorías de 11 a 14 aciertos no
+              tienen datos de ubicación en la fuente.
         tests:
           - not_null
 
@@ -263,48 +341,64 @@ models:
           meta:
             description_pt_br: >
               Total arrecadado com as apostas, em reais.
+            description_es_419: >
+              Recaudación total de las apuestas, en reales.
       - name: accumulated_amt
         description: Amount accumulated for the 0-5 cycle, in BRL.
         config:
           meta:
             description_pt_br: >
               Valor acumulado no ciclo 0-5, em reais.
+            description_es_419: >
+              Monto acumulado para el ciclo 0-5, en reales.
       - name: special_accumulated_amt
         description: Amount accumulated for the special draw, in BRL.
         config:
           meta:
             description_pt_br: >
               Valor acumulado para o concurso especial, em reais.
+            description_es_419: >
+              Monto acumulado para el concurso especial, en reales.
       - name: next_accumulated_amt
         description: Amount that accumulates into the next contest, in BRL.
         config:
           meta:
             description_pt_br: >
               Valor que acumula para o próximo concurso, em reais.
+            description_es_419: >
+              Monto que se acumula para el próximo concurso, en reales.
       - name: next_estimated_prize_amt
         description: Estimated top prize of the next contest, in BRL.
         config:
           meta:
             description_pt_br: >
               Prêmio principal estimado do próximo concurso, em reais.
+            description_es_419: >
+              Premio principal estimado del próximo concurso, en reales.
       - name: guarantee_fund_balance_amt
         description: Balance of the guarantee fund, in BRL.
         config:
           meta:
             description_pt_br: >
               Saldo da reserva garantidora, em reais.
+            description_es_419: >
+              Saldo del fondo de garantía, en reales.
       - name: total_prize_tier_one_amt
         description: Total prize amount of the top tier, in BRL.
         config:
           meta:
             description_pt_br: >
               Valor total do prêmio da faixa principal, em reais.
+            description_es_419: >
+              Monto total del premio de la categoría principal, en reales.
       - name: bet_price_amt
         description: Price of the minimum bet (15 numbers) when this contest was sold, in BRL.
         config:
           meta:
             description_pt_br: >
               Preço da aposta mínima (15 dezenas) quando este concurso foi vendido, em reais.
+            description_es_419: >
+              Precio de la apuesta mínima (15 números) cuando se vendió este concurso, en reales.
 
   - name: similar_contests
     description: >
@@ -324,6 +418,14 @@ models:
           de prêmio (11). 15 dezenas em comum significa uma repetição idêntica. Construída direto da
           silver, sem depender do cube_contest. Chave primária: (contest_a_nbr, contest_b_nbr),
           garantida no PostgreSQL por um post-hook.
+        description_es_419: >
+          Puente de la gold: una fila por cada par de concursos que sortearon al menos 13 de los
+          mismos 15 números, con contest_a_nbr siempre como el concurso más antiguo. Dos concursos
+          cualesquiera ya comparten unos 9 números por azar, por eso el corte empieza en 13 y no en
+          la categoría de premio más baja (11). 15 números en común significa una repetición
+          idéntica. Construido directamente a partir de la silver, sin depender de cube_contest.
+          Clave primaria: (contest_a_nbr, contest_b_nbr), garantizada en PostgreSQL por un
+          post-hook.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -337,6 +439,8 @@ models:
           meta:
             description_pt_br: >
               Número do concurso mais antigo do par.
+            description_es_419: >
+              Número del concurso más antiguo del par.
         tests:
           - not_null
           - relationships:
@@ -349,6 +453,8 @@ models:
           meta:
             description_pt_br: >
               Dia em que o concurso mais antigo foi sorteado.
+            description_es_419: >
+              Día en que se sorteó el concurso más antiguo.
         tests:
           - not_null
       - name: contest_a_location_nm
@@ -357,6 +463,8 @@ models:
           meta:
             description_pt_br: >
               Local onde o concurso mais antigo foi sorteado.
+            description_es_419: >
+              Lugar donde se sorteó el concurso más antiguo.
         tests:
           - not_null
       - name: contest_a_city_nm
@@ -365,6 +473,8 @@ models:
           meta:
             description_pt_br: >
               Cidade onde o concurso mais antigo foi sorteado.
+            description_es_419: >
+              Ciudad donde se sorteó el concurso más antiguo.
         tests:
           - not_null
       - name: contest_a_state_cd
@@ -373,6 +483,8 @@ models:
           meta:
             description_pt_br: >
               Sigla da UF da cidade do sorteio do concurso mais antigo.
+            description_es_419: >
+              Código de dos letras del estado de la ciudad del sorteo del concurso más antiguo.
         tests:
           - not_null
       - name: contest_a_tier_15_winner_qtty
@@ -381,6 +493,8 @@ models:
           meta:
             description_pt_br: >
               Ganhadores com os 15 acertos (o prêmio principal) no concurso mais antigo.
+            description_es_419: >
+              Ganadores con los 15 aciertos (el premio principal) en el concurso más antiguo.
         tests:
           - not_null
       - name: contest_a_tier_15_winning_municipality_qtty
@@ -394,6 +508,10 @@ models:
               Quantidade de itens na lista de municípios ganhadores do concurso mais antigo (0
               quando a fonte não lista nenhum). Não é conciliada com contest_a_tier_15_winner_qtty,
               como no cube_contest.
+            description_es_419: >
+              Cantidad de elementos en la lista de municipios ganadores del concurso más antiguo (0
+              cuando la fuente no lista ninguno). No se concilia con contest_a_tier_15_winner_qtty,
+              igual que en cube_contest.
         tests:
           - not_null
       - name: contest_a_tier_15_winning_locations
@@ -407,6 +525,10 @@ models:
               Array JSON com um objeto por item da lista de municípios ganhadores de 15 acertos do
               concurso mais antigo, na ordem da fonte, cada um com city_nm, state_cd e winner_qtty.
               Array vazio quando não há nenhum.
+            description_es_419: >
+              Array JSON con un objeto por cada elemento de la lista de municipios ganadores de 15
+              aciertos del concurso más antiguo, en el orden de la fuente, cada uno con city_nm,
+              state_cd y winner_qtty. Array vacío cuando no hay ninguno.
         tests:
           - not_null
       - name: contest_b_nbr
@@ -415,6 +537,8 @@ models:
           meta:
             description_pt_br: >
               Número do concurso mais recente do par.
+            description_es_419: >
+              Número del concurso más reciente del par.
         tests:
           - not_null
           - relationships:
@@ -427,6 +551,8 @@ models:
           meta:
             description_pt_br: >
               Dia em que o concurso mais recente foi sorteado.
+            description_es_419: >
+              Día en que se sorteó el concurso más reciente.
         tests:
           - not_null
       - name: contest_b_location_nm
@@ -435,6 +561,8 @@ models:
           meta:
             description_pt_br: >
               Local onde o concurso mais recente foi sorteado.
+            description_es_419: >
+              Lugar donde se sorteó el concurso más reciente.
         tests:
           - not_null
       - name: contest_b_city_nm
@@ -443,6 +571,8 @@ models:
           meta:
             description_pt_br: >
               Cidade onde o concurso mais recente foi sorteado.
+            description_es_419: >
+              Ciudad donde se sorteó el concurso más reciente.
         tests:
           - not_null
       - name: contest_b_state_cd
@@ -451,6 +581,8 @@ models:
           meta:
             description_pt_br: >
               Sigla da UF da cidade do sorteio do concurso mais recente.
+            description_es_419: >
+              Código de dos letras del estado de la ciudad del sorteo del concurso más reciente.
         tests:
           - not_null
       - name: contest_b_tier_15_winner_qtty
@@ -459,6 +591,8 @@ models:
           meta:
             description_pt_br: >
               Ganhadores com os 15 acertos (o prêmio principal) no concurso mais recente.
+            description_es_419: >
+              Ganadores con los 15 aciertos (el premio principal) en el concurso más reciente.
         tests:
           - not_null
       - name: contest_b_tier_15_winning_municipality_qtty
@@ -472,6 +606,10 @@ models:
               Quantidade de itens na lista de municípios ganhadores do concurso mais recente (0
               quando a fonte não lista nenhum). Não é conciliada com contest_b_tier_15_winner_qtty,
               como no cube_contest.
+            description_es_419: >
+              Cantidad de elementos en la lista de municipios ganadores del concurso más reciente (0
+              cuando la fuente no lista ninguno). No se concilia con contest_b_tier_15_winner_qtty,
+              igual que en cube_contest.
         tests:
           - not_null
       - name: contest_b_tier_15_winning_locations
@@ -485,6 +623,10 @@ models:
               Array JSON com um objeto por item da lista de municípios ganhadores de 15 acertos do
               concurso mais recente, na ordem da fonte, cada um com city_nm, state_cd e winner_qtty.
               Array vazio quando não há nenhum.
+            description_es_419: >
+              Array JSON con un objeto por cada elemento de la lista de municipios ganadores de 15
+              aciertos del concurso más reciente, en el orden de la fuente, cada uno con city_nm,
+              state_cd y winner_qtty. Array vacío cuando no hay ninguno.
         tests:
           - not_null
       - name: shared_ball_qtty
@@ -493,6 +635,8 @@ models:
           meta:
             description_pt_br: >
               Quantas das 15 dezenas os dois concursos têm em comum, de 13 a 15.
+            description_es_419: >
+              Cuántos de los 15 números tienen en común los dos concursos, de 13 a 15.
         tests:
           - not_null
           - accepted_values:
@@ -504,6 +648,8 @@ models:
           meta:
             description_pt_br: >
               As dezenas que os dois concursos têm em comum, em ordem crescente.
+            description_es_419: >
+              Los números que los dos concursos tienen en común, en orden ascendente.
         tests:
           - not_null
 
@@ -530,6 +676,16 @@ models:
           cada janela somam 100, conferido por tests/ball_frequency_pct_columns_sum_to_100.sql.
           Construído direto da silver, sem depender das outras tabelas da gold. Chave primária:
           ball_nbr, garantida no PostgreSQL por um post-hook.
+        description_es_419: >
+          Cubo de la gold: una fila por número (1-25), con la proporción que representa de los
+          números sorteados (no de los concursos; ver abajo) en varias ventanas contadas desde el
+          concurso más reciente: los últimos 1, 2, 3, 5, 10, 15 y 25 concursos según el orden del
+          sorteo, acumulados (last_2_contests_pct junta los 2 últimos concursos, no solo el
+          penúltimo), los últimos 1, 2, 3, 5 y 10 años calendario y el historial completo. Los 25
+          porcentajes de cada ventana suman 100, lo que se verifica con
+          tests/ball_frequency_pct_columns_sum_to_100.sql. Construido directamente a partir de la
+          silver, sin depender de las demás tablas de la gold. Clave primaria: ball_nbr, garantizada
+          en PostgreSQL por un post-hook.
     columns:
       - name: ball_nbr
         description: Ball number, 1 to 25 (primary key).
@@ -537,6 +693,8 @@ models:
           meta:
             description_pt_br: >
               Número da dezena, de 1 a 25 (chave primária).
+            description_es_419: >
+              Número de la bola, de 1 a 25 (clave primaria).
         tests:
           - unique
           - not_null
@@ -554,6 +712,10 @@ models:
             description_pt_br: >
               Parcela das 15 dezenas do concurso mais recente que foi esta dezena: 0 para as 10 que
               não saíram e 100/15 = 6,6667 para as 15 que saíram.
+            description_es_419: >
+              Proporción de los 15 números sorteados en el concurso más reciente que corresponde a
+              este número: 0 para los 10 números que no salieron y 100/15 = 6.6667 para los 15 que
+              sí salieron.
         tests:
           - not_null
       - name: last_2_contests_pct
@@ -565,6 +727,9 @@ models:
             description_pt_br: >
               Parcela das dezenas sorteadas nos 2 últimos concursos (pela ordem do sorteio, somados)
               que foi esta dezena.
+            description_es_419: >
+              Proporción de los números sorteados en los 2 últimos concursos (según el orden del
+              sorteo, tomados en conjunto) que corresponde a este número.
         tests:
           - not_null
       - name: last_3_contests_pct
@@ -576,6 +741,9 @@ models:
             description_pt_br: >
               Parcela das dezenas sorteadas nos 3 últimos concursos (pela ordem do sorteio, somados)
               que foi esta dezena.
+            description_es_419: >
+              Proporción de los números sorteados en los 3 últimos concursos (según el orden del
+              sorteo, tomados en conjunto) que corresponde a este número.
         tests:
           - not_null
       - name: last_5_contests_pct
@@ -585,6 +753,9 @@ models:
             description_pt_br: >
               Parcela das dezenas sorteadas nos 5 últimos concursos (pela ordem do sorteio) que foi
               esta dezena.
+            description_es_419: >
+              Proporción de los números sorteados en los 5 últimos concursos (según el orden del
+              sorteo) que corresponde a este número.
         tests:
           - not_null
       - name: last_10_contests_pct
@@ -594,6 +765,9 @@ models:
             description_pt_br: >
               Parcela das dezenas sorteadas nos 10 últimos concursos (pela ordem do sorteio) que foi
               esta dezena.
+            description_es_419: >
+              Proporción de los números sorteados en los 10 últimos concursos (según el orden del
+              sorteo) que corresponde a este número.
         tests:
           - not_null
       - name: last_15_contests_pct
@@ -603,6 +777,9 @@ models:
             description_pt_br: >
               Parcela das dezenas sorteadas nos 15 últimos concursos (pela ordem do sorteio) que foi
               esta dezena.
+            description_es_419: >
+              Proporción de los números sorteados en los 15 últimos concursos (según el orden del
+              sorteo) que corresponde a este número.
         tests:
           - not_null
       - name: last_25_contests_pct
@@ -612,6 +789,9 @@ models:
             description_pt_br: >
               Parcela das dezenas sorteadas nos 25 últimos concursos (pela ordem do sorteio) que foi
               esta dezena.
+            description_es_419: >
+              Proporción de los números sorteados en los 25 últimos concursos (según el orden del
+              sorteo) que corresponde a este número.
         tests:
           - not_null
       - name: last_1_year_pct
@@ -623,6 +803,9 @@ models:
             description_pt_br: >
               Parcela das dezenas sorteadas nos concursos do último ano de calendário, até o sorteio
               mais recente, que foi esta dezena.
+            description_es_419: >
+              Proporción de los números sorteados en los concursos del último año calendario, hasta
+              el sorteo más reciente, que corresponde a este número.
         tests:
           - not_null
       - name: last_2_years_pct
@@ -631,6 +814,9 @@ models:
           meta:
             description_pt_br: >
               Parcela das dezenas sorteadas nos 2 últimos anos de calendário que foi esta dezena.
+            description_es_419: >
+              Proporción de los números sorteados en los 2 últimos años calendario que corresponde a
+              este número.
         tests:
           - not_null
       - name: last_3_years_pct
@@ -639,6 +825,9 @@ models:
           meta:
             description_pt_br: >
               Parcela das dezenas sorteadas nos 3 últimos anos de calendário que foi esta dezena.
+            description_es_419: >
+              Proporción de los números sorteados en los 3 últimos años calendario que corresponde a
+              este número.
         tests:
           - not_null
       - name: last_5_years_pct
@@ -647,6 +836,9 @@ models:
           meta:
             description_pt_br: >
               Parcela das dezenas sorteadas nos 5 últimos anos de calendário que foi esta dezena.
+            description_es_419: >
+              Proporción de los números sorteados en los 5 últimos años calendario que corresponde a
+              este número.
         tests:
           - not_null
       - name: last_10_years_pct
@@ -655,6 +847,9 @@ models:
           meta:
             description_pt_br: >
               Parcela das dezenas sorteadas nos 10 últimos anos de calendário que foi esta dezena.
+            description_es_419: >
+              Proporción de los números sorteados en los 10 últimos años calendario que corresponde
+              a este número.
         tests:
           - not_null
       - name: total_pct
@@ -663,6 +858,8 @@ models:
           meta:
             description_pt_br: >
               Parcela de todas as dezenas já sorteadas que foi esta dezena.
+            description_es_419: >
+              Proporción de todos los números sorteados hasta ahora que corresponde a este número.
         tests:
           - not_null
 
@@ -683,6 +880,13 @@ models:
           maior intervalo e do intervalo médio entre duas aparições seguidas, para o leitor ver se a
           ausência atual é incomum. Construído direto da silver, sem depender das outras tabelas da
           gold. Chave primária: ball_nbr, garantida no PostgreSQL por um post-hook.
+        description_es_419: >
+          Cubo de la gold: una fila por número (1-25), con cuántos concursos pasaron desde la última
+          vez que salió (current_gap_qtty, 0 si salió en el concurso más reciente), junto con el
+          intervalo máximo y el intervalo promedio entre dos apariciones consecutivas, para que el
+          lector vea si la ausencia actual es inusual. Construido directamente a partir de la
+          silver, sin depender de las demás tablas de la gold. Clave primaria: ball_nbr, garantizada
+          en PostgreSQL por un post-hook.
     columns:
       - name: ball_nbr
         description: Ball number, 1 to 25 (primary key).
@@ -690,6 +894,8 @@ models:
           meta:
             description_pt_br: >
               Número da dezena, de 1 a 25 (chave primária).
+            description_es_419: >
+              Número de la bola, de 1 a 25 (clave primaria).
         tests:
           - unique
           - not_null
@@ -703,6 +909,8 @@ models:
           meta:
             description_pt_br: >
               Número do concurso mais recente em que esta dezena saiu.
+            description_es_419: >
+              Número del concurso más reciente en el que salió este número.
         tests:
           - not_null
           - relationships:
@@ -715,6 +923,8 @@ models:
           meta:
             description_pt_br: >
               Dia do concurso last_contest_nbr.
+            description_es_419: >
+              Día del concurso last_contest_nbr.
         tests:
           - not_null
       - name: current_gap_qtty
@@ -728,6 +938,10 @@ models:
               Concursos desde a última aparição desta dezena, contados até o concurso mais recente:
               0 se saiu no último concurso, 1 se a última aparição foi no concurso anterior a ele, e
               assim por diante.
+            description_es_419: >
+              Concursos desde la última aparición de este número, contados hasta el concurso más
+              reciente: 0 si salió en el último concurso, 1 si su última aparición fue en el
+              concurso anterior a ese, y así sucesivamente.
         tests:
           - not_null
       - name: max_gap_qtty
@@ -741,6 +955,10 @@ models:
               Maior intervalo que esta dezena já teve entre duas aparições seguidas. Pode ser menor
               que current_gap_qtty quando a dezena está no meio de um recorde: só é atualizado
               quando o intervalo em aberto se fecha.
+            description_es_419: >
+              Intervalo más largo que este número ha tenido entre dos apariciones consecutivas.
+              Puede ser menor que current_gap_qtty cuando el número está en medio de un récord: solo
+              se actualiza cuando se cierra el intervalo abierto.
         tests:
           - not_null
       - name: avg_gap_avg
@@ -750,6 +968,9 @@ models:
             description_pt_br: >
               Média, entre todos os pares de aparições seguidas, de quantos concursos esta dezena
               ficou sem sair.
+            description_es_419: >
+              Promedio, entre todos los pares de apariciones consecutivas, de cuántos concursos este
+              número pasó sin salir.
         tests:
           - not_null
 
@@ -773,6 +994,15 @@ models:
           cerca de 214 por combinação, então o caso interessante é um valor longe disso. Construído
           direto da silver, sem depender das outras tabelas da gold. Chave primária: (ball_1_nbr a
           ball_5_nbr), garantida no PostgreSQL por um post-hook.
+        description_es_419: >
+          Cubo de la gold: una fila por cada combinación posible de 5 números (C(25,5) = 53,130),
+          con cuántos concursos sortearon los 5 juntos. 5 es el mínimo matemático que dos sorteos de
+          15 entre 25 siempre tienen en común (15 + 15 - 25), por eso el grano son combinaciones de
+          5 números y no pares. Incluye todas las combinaciones, no solo las observadas: el conteo
+          esperado es de unos 214 por combinación, así que el caso interesante es un valor lejos de
+          eso. Construido directamente a partir de la silver, sin depender de las demás tablas de la
+          gold. Clave primaria: (ball_1_nbr a ball_5_nbr), garantizada en PostgreSQL por un
+          post-hook.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -789,6 +1019,8 @@ models:
           meta:
             description_pt_br: >
               Menor dezena da combinação.
+            description_es_419: >
+              Número más bajo de la combinación.
         tests:
           - not_null
       - name: ball_2_nbr
@@ -797,6 +1029,8 @@ models:
           meta:
             description_pt_br: >
               Segunda menor dezena da combinação.
+            description_es_419: >
+              Segundo número más bajo de la combinación.
         tests:
           - not_null
       - name: ball_3_nbr
@@ -805,6 +1039,8 @@ models:
           meta:
             description_pt_br: >
               Terceira menor dezena da combinação.
+            description_es_419: >
+              Tercer número más bajo de la combinación.
         tests:
           - not_null
       - name: ball_4_nbr
@@ -813,6 +1049,8 @@ models:
           meta:
             description_pt_br: >
               Segunda maior dezena da combinação.
+            description_es_419: >
+              Segundo número más alto de la combinación.
         tests:
           - not_null
       - name: ball_5_nbr
@@ -821,6 +1059,8 @@ models:
           meta:
             description_pt_br: >
               Maior dezena da combinação.
+            description_es_419: >
+              Número más alto de la combinación.
         tests:
           - not_null
       - name: together_qtty
@@ -829,6 +1069,8 @@ models:
           meta:
             description_pt_br: >
               Quantidade de concursos em que estas 5 dezenas saíram juntas.
+            description_es_419: >
+              Cantidad de concursos en los que estos 5 números salieron juntos.
         tests:
           - not_null
       - name: together_pct
@@ -837,5 +1079,7 @@ models:
           meta:
             description_pt_br: >
               Parcela de todos os concursos em que estas 5 dezenas saíram juntas.
+            description_es_419: >
+              Proporción de todos los concursos en los que estos 5 números salieron juntos.
         tests:
           - not_null
