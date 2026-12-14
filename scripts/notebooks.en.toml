@@ -1,0 +1,264 @@
+# The English markdown cells of notebooks/report.en.ipynb (the main version). Read by
+# scripts/notebooks.py, which puts each text before the code cells of its section; the Brazilian
+# Portuguese and Latin American Spanish versions are scripts/notebooks.pt-BR.toml and
+# .es-419.toml, with the same keys. Plain Markdown; no fenced code blocks.
+
+intro = """
+# Lotofácil in numbers, step by step
+
+**English** · [Português (Brasil)](report.pt-BR.ipynb) · [Español (Latinoamérica)](report.es-419.ipynb)
+
+This notebook rebuilds the [statistics report](https://nielsencampos.github.io/lotofacil/) one
+step at a time: for each section, the query to the database, the table it returns, and the
+numbers, tables and charts the report shows. The math is not written again here: every number
+comes from the same functions as `uv run lotofacil report` (in `src/lotofacil/report/`), and a
+cell after the report's sections checks that they match. Then comes one query for each silver and
+gold table.
+
+## The data
+
+Lotofácil is a Brazilian lottery run by Caixa: each contest draws 15 balls out of 25. The project
+keeps every result Caixa publishes, one JSON file per contest in `data/raw/`, exactly as the API
+sent it, and builds a PostgreSQL database from those files in layers:
+
+- **raw** (`transient.raw`): each payload untouched.
+- **bronze**: the same data typed and renamed to English, one table per JSON attribute.
+- **silver**: a star schema (`dim_*` tables describe, `fact_*` tables measure), with normalized
+  text and keys.
+- **gold**: tables shaped for a reader. The report reads only two of them: `gold.cube_contest`
+  (one row per contest) and `gold.similar_contests` (pairs of contests with 13 or more balls in
+  common).
+
+Every table and column is described in the [data dictionary](../docs/DATA_DICTIONARY.md).
+
+## Ground rules
+
+- Every draw is independent of the others. Nothing here says which ball comes next: no ball is
+  "due" or "hot", and no statistic helps pick numbers. The notebook only describes the past and
+  checks whether it looks like a fair draw.
+- With 25 balls and thousands of draws, some pattern always looks significant by chance. That is
+  why the report runs a small, fixed set of tests, says how many, and corrects the p-values for
+  it.
+- Betting is entertainment, not an investment: on average, more than half of the money bet does
+  not come back.
+
+## How to run it
+
+Build the database (`./rebuild.sh`), install the notebook group (`uv sync --group notebook`) and
+start Jupyter from the project root (`uv run jupyter lab`). The connection settings come from
+`.env`, as for the rest of the project. This notebook is generated, with its outputs, by
+`uv run python scripts/notebooks.py` from `scripts/notebooks.en.toml`: change those to change it
+for good, and explore freely in `workspace/`.
+"""
+
+setup = """
+## Setup
+
+The same setup as the other notebooks in the project: `pandas` reads each query and `itables`
+shows the result as a searchable, paginated table. `maxBytes` limits how much of a large result
+goes into the notebook (its first and last rows); the calculations still use every row. Raise it
+to `"8MB"` to browse all of them. `LANG` picks the language of the report's texts and number
+formats. The interactive tables need Jupyter and internet access, to load the itables library; a
+static viewer, such as GitHub's, shows only the report's own tables and charts.
+"""
+
+connection = """
+## Connecting to the database
+
+The settings come from `.env` at the project root, the same ones the `lotofacil` command and dbt
+use, so nothing is hard-coded here. `autocommit=True` keeps the connection from holding a
+transaction open: an open transaction keeps a lock that blocks the next `dbt run`.
+"""
+
+contests = """
+## The data the report reads
+
+The report reads two gold tables and nothing else. The first query takes, for each contest, the
+draw date, the 15 balls in ascending order, the winners and the prize of each tier, the amount
+collected and the price of a simple bet.
+"""
+
+similar = """
+The second takes every pair of contests with 13 or more balls in common. Gold computes them by
+comparing every contest with every other one.
+"""
+
+analyze = """
+### From rows to the report
+
+Each row becomes a `Contest` through the same function the report uses (`contest_from_row`), and
+`analysis.analyze()` computes every number at once. `context()` formats them for `LANG` and fills
+in the report's texts: the sections below take that result apart and show each piece.
+"""
+
+odds = """
+## The odds of a simple bet
+
+A simple bet picks 15 of the 25 numbers. The chance of exactly k hits is hypergeometric
+(`stats.hits_probability`): k of the 15 balls drawn and 15 − k of the 10 not drawn, out of all
+3,268,760 combinations. These odds are the same in every contest.
+"""
+
+reading = """
+## How to read the tests
+
+For each question, the report compares what happened with what a fair draw would produce, using
+exact distributions instead of simulation. The p-value says how often a fair draw would give a
+difference at least as large as the one observed. The report runs four tests, so the p-values go
+through the Holm correction (`stats.holm`).
+"""
+
+fairness = """
+## Does the draw look fair?
+
+The four tests are chi-square goodness-of-fit tests. The first table has their raw numbers: the
+statistic, the degrees of freedom, the p-value and the p-value after the Holm correction over the
+four. The second is the table the report shows.
+"""
+
+frequency = """
+### Ball frequency
+
+How many times each ball came out, counted in SQL straight from `gold.cube_contest`, has to match
+the counts the report makes in Python. In a fair draw each ball comes out in 15 of every 25
+contests. The test (`stats.ball_frequency_test`) uses the variance of counts drawn without
+replacement.
+"""
+
+odd = """
+### Odd and even
+
+The number of odd balls in each draw against its exact distribution (`stats.odd_count_pmf`).
+Rare values at the tails are pooled until every group expects at least 5 contests
+(`stats.pool_bins`), as the chi-square test requires. The first table shows the groups the test
+used.
+"""
+
+sum = """
+### Sum of the balls
+
+The sum of the 15 balls against its exact distribution (`stats.sum_pmf`, counted over every
+combination). The sums span about 150 values, so the test groups them into ranges of equal
+probability (`stats.quantile_bins`), shown in the first table; the chart groups them in fives.
+"""
+
+runs = """
+### Runs
+
+The number of blocks of consecutive numbers in each sorted draw (`stats.count_runs`) against its
+exact distribution (`stats.runs_pmf`), with the tails pooled as for odd and even.
+"""
+
+winners = """
+## Odds and winners
+
+The expected winners of a tier are the number of bets times the tier's odds. Caixa does not
+publish the number of bets, so it is the amount collected divided by the price of a simple bet,
+from the first contest with money figures on. There is no p-value here: bets are not independent
+of each other.
+"""
+
+money = """
+## Where the money goes
+
+The share of the money collected that went back as prizes, year by year. The query below computes
+it again in SQL (winners times prize over every tier, divided by the amount collected), and it
+has to match the report.
+"""
+
+value = """
+### How much a bet returns
+
+At the current price of a simple bet, each tier returns the money it paid divided by the simple
+bets sold, and the sum over the tiers is what a bet returned on average.
+"""
+
+similarity = """
+## Similar contests
+
+Any two draws share k balls with the same chance a bet has of k hits, so the expected number of
+pairs of contests sharing 13, 14 or 15 balls follows from the number of contests
+(`stats.expected_similar_pairs`). There is no p-value here either: pairs share contests and are
+not independent.
+"""
+
+check = """
+## The same numbers as the report
+
+Last, the analysis made here is compared with the one `uv run lotofacil report` makes when it
+reads the gold tables on its own: they have to be equal. The second value says whether the report
+committed in `docs/report/` was built from the same data, which is the case after
+`uv run lotofacil report`.
+"""
+
+tables = """
+## Every silver and gold table
+
+The report reads only two gold tables. This part visits every table in silver (the star schema)
+and gold (the tables for readers), one query each, so the rest of the model has an example too.
+The description of each table and its columns comes from the dbt yml files, the same text as the
+[data dictionary](../docs/DATA_DICTIONARY.md). Text in the data (names of balls, days, places)
+stays in Portuguese, as the source sends it.
+"""
+
+[table]
+dim_ball = "The query lists the whole table: the 25 balls."
+dim_draw_position = "The query lists the whole table: the 15 positions, in the order the balls come out."
+dim_prize_tier = "The query lists the whole table: the five prize tiers, from 15 hits down to 11."
+dim_date = """
+Joined with `silver.dim_contest`, it gives the number of contests drawn on each day of the week
+and how many fell on a national holiday. The number of draws a week changed over the years, so the
+days are uneven.
+"""
+dim_location = """
+The query counts the contests drawn at each venue and lists the ten with the most draws. The
+names went through the text normalization of silver, so variants of a venue count as one.
+"""
+dim_contest = "The query lists the ten latest contests, with the draw date from `silver.dim_date`."
+fact_ball_draws = """
+The query puts the latest contest's balls in the order they came out, with the names from
+`silver.dim_draw_position` and `silver.dim_ball`.
+"""
+fact_prize_tiers = """
+The query adds up the winners of each tier and the average prize per winner, from the first
+contest with money figures on (the same cut as the report). Amounts are in reais of each date,
+not adjusted for inflation.
+"""
+fact_contest_summary = """
+The query lists the ten contests that collected the most money, with the simple-bet equivalents
+(amount collected divided by the price of a simple bet). The special Independence Day contests
+(`independence_day_flg`) stand out. Amounts are in reais of each date, not adjusted for
+inflation.
+"""
+fact_winning_municipalities = """
+The query adds up the 15-hit winners by state and lists the ten states with the most. `XX` is
+online sales. States with more people and more bets have more winners. The source lists
+municipalities only for the 15-hit tier, and in some contests their winners do not add up to
+`tier_15_winner_qtty`: both are kept as the source sent them.
+"""
+cube_contest = """
+The query lists the ten latest contests, with place, balls and the 15-hit tier, all read from
+one row with no join.
+"""
+similar_contests = """
+The query counts the pairs that share 13 and 14 balls and how many contests apart they are. On
+average they are about as far apart as two contests picked at random, about a third of the number
+of contests (the last column): similar draws do not cluster in time.
+"""
+ball_frequency = """
+The query shows each ball's share of the balls drawn over the whole history and three windows,
+in ball order. In a fair draw every ball gets 4% in the long run; the shorter the window, the
+more the shares swing by chance alone. A share says nothing about the next draw.
+"""
+ball_gap = """
+The query lists the whole table. In every contest each ball has the same chance of coming out,
+15 in 25, however long it has been away: a long gap is history, and no ball is "due". With that
+chance a ball misses on average (1 − 0.6) / 0.6 ≈ 0.67 contests between two appearances, close
+to `avg_gap_avg`.
+"""
+ball_quintets = """
+The query sums up the 53,130 quintets. A contest holds 3,003 of them (the combinations of 5 of its
+15 balls), so on average a quintet comes out in 5.652% of contests (the last column). With so many
+quintets, the most and the least frequent fall far from that average by chance alone, which is
+why the query shows the spread instead of a ranking.
+"""

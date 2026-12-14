@@ -1,0 +1,269 @@
+# As células de markdown de notebooks/report.pt-BR.ipynb. Lidas por scripts/notebooks.py, que
+# põe cada texto antes das células de código da sua seção. A versão em inglês (a principal) é
+# scripts/notebooks.en.toml, e a em espanhol, notebooks.es-419.toml, com as mesmas chaves.
+# Markdown simples, sem blocos de código.
+
+intro = """
+# Lotofácil em números, passo a passo
+
+[English](report.en.ipynb) · **Português (Brasil)** · [Español (Latinoamérica)](report.es-419.ipynb)
+
+Este notebook refaz o [relatório de estatísticas](https://nielsencampos.github.io/lotofacil/pt-br/)
+um passo de cada vez: para cada seção, a consulta ao banco, a tabela que ela devolve e os
+números, tabelas e gráficos que o relatório mostra. As contas não são escritas de novo aqui: cada
+número vem das mesmas funções do `uv run lotofacil report` (em `src/lotofacil/report/`), e uma
+célula depois das seções do relatório confere que eles batem. Em seguida vem uma consulta para
+cada tabela silver e gold.
+
+## Os dados
+
+A Lotofácil é uma loteria da Caixa: cada concurso sorteia 15 dezenas entre 25. O projeto guarda
+todos os resultados que a Caixa publica, um arquivo JSON por concurso em `data/raw/`, do jeito que
+a API mandou, e monta com eles um banco PostgreSQL em camadas:
+
+- A camada **raw** (`transient.raw`) guarda cada resposta da API, intacta.
+- A camada **bronze** tem os mesmos dados com tipos e nomes em inglês, uma tabela por atributo do JSON.
+- A **silver** é um esquema estrela (as tabelas `dim_*` descrevem, as `fact_*` medem), com textos
+  normalizados e chaves.
+- A **gold** tem tabelas feitas para quem lê. O relatório lê só duas delas: `gold.cube_contest` (uma
+  linha por concurso) e `gold.similar_contests` (pares de concursos com 13 dezenas ou mais em
+  comum).
+
+Cada tabela e coluna está descrita no [dicionário de dados](../docs/DATA_DICTIONARY.pt-BR.md).
+
+## Regras básicas
+
+- Cada sorteio é independente dos outros. Nada aqui diz qual dezena sai no próximo: nenhuma
+  dezena está "atrasada" ou "quente", e nenhuma estatística ajuda a escolher números. O notebook
+  só descreve o passado e confere se ele parece com um sorteio justo.
+- Com 25 dezenas e milhares de sorteios, algum padrão sempre parece significativo por acaso. Por
+  isso o relatório faz um conjunto pequeno e fixo de testes, diz quantos são e corrige os
+  p-valores por isso.
+- Aposta é entretenimento, não investimento: em média, mais da metade do dinheiro apostado não
+  volta.
+
+## Como rodar
+
+Monte o banco (`./rebuild.sh`), instale o grupo de notebooks (`uv sync --group notebook`) e abra o
+Jupyter na raiz do projeto (`uv run jupyter lab`). As configurações de conexão vêm do `.env`, como
+no resto do projeto. Este notebook é gerado, com as saídas, pelo
+`uv run python scripts/notebooks.py` a partir do `scripts/notebooks.pt-BR.toml`: para mudá-lo de
+vez, mude esses arquivos; para explorar à vontade, use a pasta `workspace/`.
+"""
+
+setup = """
+## Preparação
+
+A mesma preparação dos outros notebooks do projeto: o `pandas` lê cada consulta e o `itables`
+mostra o resultado como uma tabela paginada e com busca. O `maxBytes` limita quanto de um
+resultado grande entra no notebook (as primeiras e as últimas linhas); as contas continuam usando
+todas as linhas. Aumente para `"8MB"` para ver todas. O `LANG` escolhe a língua dos textos do
+relatório e o formato dos números. As tabelas interativas precisam do Jupyter e de acesso à
+internet, para carregar a biblioteca do itables; um visualizador estático, como o do GitHub,
+mostra só as tabelas e os gráficos do próprio relatório.
+"""
+
+connection = """
+## Conexão com o banco
+
+As configurações vêm do `.env` na raiz do projeto, as mesmas que o comando `lotofacil` e o dbt
+usam, então nada fica fixo no código. O `autocommit=True` evita que a conexão deixe uma transação
+aberta: uma transação aberta segura um lock que trava o próximo `dbt run`.
+"""
+
+contests = """
+## Os dados que o relatório lê
+
+O relatório lê duas tabelas gold e nada mais. A primeira consulta traz, para cada concurso, a
+data do sorteio, as 15 dezenas em ordem crescente, os ganhadores e o prêmio de cada faixa, a
+arrecadação e o preço de uma aposta simples.
+"""
+
+similar = """
+A segunda traz todos os pares de concursos com 13 dezenas ou mais em comum. A camada gold os
+calcula comparando cada concurso com todos os outros.
+"""
+
+analyze = """
+### Das linhas ao relatório
+
+Cada linha vira um `Contest` pela mesma função que o relatório usa (`contest_from_row`), e o
+`analysis.analyze()` calcula todos os números de uma vez. O `context()` formata esses números
+para o `LANG` e preenche os textos do relatório: as seções abaixo desmontam esse resultado e
+mostram cada parte.
+"""
+
+odds = """
+## As chances de uma aposta simples
+
+Uma aposta simples marca 15 dos 25 números. A chance de exatamente k acertos é hipergeométrica
+(`stats.hits_probability`): k das 15 dezenas sorteadas e 15 − k das 10 não sorteadas, entre todas
+as 3.268.760 combinações. Essas chances são as mesmas em todo concurso.
+"""
+
+reading = """
+## Como ler os testes
+
+Para cada pergunta, o relatório compara o que aconteceu com o que um sorteio justo produziria,
+com distribuições exatas em vez de simulação. O p-valor diz com que frequência um sorteio justo
+daria uma diferença pelo menos tão grande quanto a observada. O relatório faz quatro testes,
+então os p-valores passam pela correção de Holm (`stats.holm`).
+"""
+
+fairness = """
+## O sorteio parece justo?
+
+Os quatro testes são testes qui-quadrado de aderência. A primeira tabela traz os números brutos:
+a estatística, os graus de liberdade, o p-valor e o p-valor depois da correção de Holm sobre os
+quatro. A segunda é a tabela que o relatório mostra.
+"""
+
+frequency = """
+### Frequência das dezenas
+
+Quantas vezes cada dezena saiu, contado em SQL direto na `gold.cube_contest`, tem que bater com a
+contagem que o relatório faz em Python. Num sorteio justo, cada dezena sai em 15 de cada 25
+concursos. O teste (`stats.ball_frequency_test`) usa a variância de contagens tiradas sem
+reposição.
+"""
+
+odd = """
+### Pares e ímpares
+
+O número de dezenas ímpares de cada sorteio contra a sua distribuição exata
+(`stats.odd_count_pmf`). Os valores raros das pontas são agrupados até cada grupo esperar pelo
+menos 5 concursos (`stats.pool_bins`), como o teste qui-quadrado exige. A primeira tabela mostra
+os grupos que o teste usou.
+"""
+
+sum = """
+### Soma das dezenas
+
+A soma das 15 dezenas contra a sua distribuição exata (`stats.sum_pmf`, contada sobre todas as
+combinações). As somas cobrem cerca de 150 valores, então o teste as agrupa em faixas de mesma
+probabilidade (`stats.quantile_bins`), mostradas na primeira tabela; o gráfico as agrupa em faixas
+de cinco.
+"""
+
+runs = """
+### Sequências
+
+O número de blocos de números seguidos em cada sorteio em ordem (`stats.count_runs`) contra a sua
+distribuição exata (`stats.runs_pmf`), com as pontas agrupadas como em pares e ímpares.
+"""
+
+winners = """
+## Chances e ganhadores
+
+Os ganhadores esperados de uma faixa são o número de apostas vezes a chance da faixa. A Caixa não
+publica o número de apostas, então ele é a arrecadação dividida pelo preço de uma aposta simples,
+a partir do primeiro concurso com valores em dinheiro. Aqui não há p-valor: as apostas não são
+independentes umas das outras.
+"""
+
+money = """
+## Para onde vai o dinheiro
+
+A parte da arrecadação que voltou como prêmio, ano a ano. A consulta abaixo calcula isso de novo
+em SQL (ganhadores vezes prêmio em todas as faixas, dividido pela arrecadação), e o resultado tem
+que bater com o do relatório.
+"""
+
+value = """
+### Quanto uma aposta devolve
+
+Ao preço atual da aposta simples, cada faixa devolve o dinheiro que pagou dividido pelas apostas
+simples vendidas, e a soma das faixas é o que uma aposta devolveu em média.
+"""
+
+similarity = """
+## Concursos parecidos
+
+Dois sorteios quaisquer têm k dezenas em comum com a mesma chance que uma aposta tem de fazer k
+acertos, então o número esperado de pares de concursos com 13, 14 ou 15 dezenas em comum sai do
+número de concursos (`stats.expected_similar_pairs`). Aqui também não há p-valor: os pares
+compartilham concursos e não são independentes.
+"""
+
+check = """
+## Os mesmos números do relatório
+
+Por fim, a análise feita aqui é comparada com a que o `uv run lotofacil report` faz quando lê as
+tabelas gold por conta própria: as duas têm que ser iguais. O segundo valor diz se o relatório
+commitado em `docs/report/` foi gerado com os mesmos dados, o que acontece depois de um
+`uv run lotofacil report`.
+"""
+
+tables = """
+## Todas as tabelas silver e gold
+
+O relatório lê só duas tabelas gold. Esta parte passa por todas as tabelas da silver (o esquema
+estrela) e da gold (as tabelas para quem lê), com uma consulta cada, para que o resto do modelo
+também tenha um exemplo. A descrição de cada tabela e das suas colunas vem dos arquivos yml do
+dbt, o mesmo texto do [dicionário de dados](../docs/DATA_DICTIONARY.pt-BR.md). Os textos dos dados
+(nomes das dezenas, dos dias, dos lugares) vêm em português, como a fonte manda.
+"""
+
+[table]
+dim_ball = "A consulta lista a tabela inteira: as 25 dezenas."
+dim_draw_position = "A consulta lista a tabela inteira: as 15 posições, na ordem em que as dezenas saem."
+dim_prize_tier = "A consulta lista a tabela inteira: as cinco faixas de prêmio, de 15 acertos até 11."
+dim_date = """
+Unida à `silver.dim_contest`, ela dá o número de concursos sorteados em cada dia da semana e
+quantos caíram em feriado nacional. O número de sorteios por semana mudou ao longo dos anos, por
+isso os dias são desiguais.
+"""
+dim_location = """
+A consulta conta os concursos sorteados em cada local e lista os dez com mais sorteios. Os nomes
+passaram pela normalização de textos da silver, então as variações de um mesmo local contam como
+um só.
+"""
+dim_contest = "A consulta lista os dez concursos mais recentes, com a data do sorteio vinda da `silver.dim_date`."
+fact_ball_draws = """
+A consulta põe as dezenas do concurso mais recente na ordem em que saíram, com os nomes da
+`silver.dim_draw_position` e da `silver.dim_ball`.
+"""
+fact_prize_tiers = """
+A consulta soma os ganhadores de cada faixa e o prêmio médio por ganhador, a partir do primeiro
+concurso com valores em dinheiro (o mesmo corte do relatório). Os valores estão em reais de cada
+data, sem correção pela inflação.
+"""
+fact_contest_summary = """
+A consulta lista os dez concursos que mais arrecadaram, com o equivalente em apostas simples
+(arrecadação dividida pelo preço de uma aposta simples). Os concursos especiais da Independência
+(`independence_day_flg`) se destacam. Os valores estão em reais de cada data, sem correção pela
+inflação.
+"""
+fact_winning_municipalities = """
+A consulta soma os ganhadores de 15 acertos por estado e lista os dez estados com mais
+ganhadores. `XX` são as vendas pela internet. Estados com mais gente e mais apostas têm mais
+ganhadores. A fonte só lista municípios para a faixa de 15 acertos, e em alguns concursos os
+ganhadores deles não somam o `tier_15_winner_qtty`: os dois ficam como a fonte mandou.
+"""
+cube_contest = """
+A consulta lista os dez concursos mais recentes, com local, dezenas e a faixa de 15 acertos, tudo
+lido de uma linha só, sem join.
+"""
+similar_contests = """
+A consulta conta os pares com 13 e 14 dezenas em comum e a distância entre eles, em concursos. Em
+média, eles ficam tão longe um do outro quanto dois concursos escolhidos ao acaso, cerca de um
+terço do número de concursos (a última coluna): sorteios parecidos não se concentram no tempo.
+"""
+ball_frequency = """
+A consulta mostra a participação de cada dezena nas dezenas sorteadas em todo o histórico e em
+três janelas, na ordem das dezenas. Num sorteio justo, cada dezena fica com 4% no longo prazo;
+quanto menor a janela, mais as participações oscilam só por acaso. Uma participação não diz nada
+sobre o próximo sorteio.
+"""
+ball_gap = """
+A consulta lista a tabela inteira. Em todo concurso, cada dezena tem a mesma chance de sair, 15
+em 25, não importa há quanto tempo ela não sai: um intervalo longo é história, e nenhuma dezena
+está "atrasada". Com essa chance, uma dezena fica de fora em média (1 − 0,6) / 0,6 ≈ 0,67
+concurso entre duas aparições, perto do `avg_gap_avg`.
+"""
+ball_quintets = """
+A consulta resume as 53.130 quinas. Um concurso contém 3.003 delas (as combinações de 5 das suas
+15 dezenas), então em média uma quina sai em 5,652% dos concursos (a última coluna). Com tantas
+quinas, a mais frequente e a menos frequente ficam longe dessa média só por acaso, e por isso a
+consulta mostra a dispersão em vez de um ranking.
+"""
