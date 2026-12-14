@@ -610,7 +610,7 @@ request; o Pages publica o relatório quando o pull request entrar na `main`.
 
 O workflow continua no repositório caso isso mude. Ativado e disparado pela
 aba Actions, ele busca os concursos novos, monta e testa tudo do mesmo jeito
-que o job `dbt`, gera o relatório de novo e abre um pull request
+que o job `dbt`, gera o relatório de novo, roda de novo os notebooks e abre um pull request
 `data/contest-<número>` com merge automático. Ele para se ainda houver um pull
 request `data/*` aberto e nunca faz push na `main`. Ele abre o pull request
 com o token de um aplicativo do GitHub (um GitHub App), porque eventos feitos

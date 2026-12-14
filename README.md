@@ -582,7 +582,7 @@ request; Pages publishes the report once it is merged.
 
 The workflow is kept in case that changes. When enabled and run from the
 Actions tab, it fetches the new contests, builds and tests them the way the
-`dbt` job does, rebuilds the report and opens a `data/contest-<number>` pull
+`dbt` job does, rebuilds the report, reruns the notebooks and opens a `data/contest-<number>` pull
 request with auto-merge. It stops if a `data/*` pull request is still open
 and never pushes to `main`. It opens the pull request with a GitHub App token
 (events made with `GITHUB_TOKEN` start no other workflows, so CI would not run

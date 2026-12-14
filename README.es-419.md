@@ -596,7 +596,7 @@ pull request; Pages publica el informe una vez que se hace el merge.
 
 El workflow se conserva por si eso cambia. Si se habilita y se ejecuta desde la pestaña
 Actions, obtiene los concursos nuevos, los procesa y corre las mismas pruebas que el job
-`dbt`, vuelve a generar el informe y abre un pull request `data/contest-<number>` con
+`dbt`, vuelve a generar el informe, vuelve a ejecutar los notebooks y abre un pull request `data/contest-<number>` con
 merge automático. Se detiene si todavía hay un pull request `data/*` abierto y nunca
 hace push a `main`. Abre el pull request con un token de una GitHub App (los eventos
 creados con `GITHUB_TOKEN` no disparan otros workflows, así que CI no se ejecutaría en
