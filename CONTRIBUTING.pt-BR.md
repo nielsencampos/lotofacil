@@ -12,9 +12,10 @@ Obrigado pelo interesse em contribuir com o projeto!
    git clone https://github.com/<seu-usuario>/lotofacil.git
    cd lotofacil
    ```
-3. Instale o [uv](https://docs.astral.sh/uv/) e sincronize as dependências:
+3. Instale o [uv](https://docs.astral.sh/uv/) e sincronize as dependências, com o extra `mcp` e
+   o grupo `notebook`, para que os testes do servidor MCP e os notebooks também rodem:
    ```bash
-   uv sync
+   uv sync --extra mcp --group notebook
    ```
 4. Instale os hooks do pre-commit, uma vez só:
    ```bash
@@ -41,14 +42,17 @@ assistente segue. Para revisões, as skills `ponytail-review` e `ponytail-audit`
 - Crie uma branch a partir da `main` para a sua mudança; mantenha cada commit focado em uma
   única mudança lógica.
 - Os hooks do pre-commit rodam a cada commit: codespell (ortografia em inglês), Ruff (lint e
-  formatação) e sqlfluff (modelos e testes do dbt). Para rodar em tudo, use
+  formatação), sqlfluff (modelos e testes do dbt) e duas checagens de que o dicionário de dados
+  e os notebooks batem com os geradores deles. Para rodar em tudo, use
   `uv run pre-commit run --all-files`. O CI roda os mesmos hooks.
 - Se mudar um arquivo `*.pt-BR.md` ou `*.es-419.md`, confira com o LanguageTool (precisa de Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.
   O CI também roda essa checagem.
-- Se mexer no relatório (`src/lotofacil/report/`), rode `uv run pytest`. Depois de qualquer
+- Se mexer no relatório (`src/lotofacil/report/`) ou no servidor MCP, rode `uv run pytest` e,
+  com o banco construído, `uv run pytest -m database`. Depois de qualquer
   mudança nos dados, nos modelos ou no relatório, gere-o de novo com `uv run lotofacil report`
-  e faça commit do `docs/report/`; o CI falha quando ele está desatualizado. Depois, rode de
+  e faça commit do `docs/report/`; o CI falha quando ele está desatualizado
+  (`uv run lotofacil report --check`). Depois, rode de
   novo os notebooks do relatório com `uv run python scripts/notebooks.py` e faça commit de
   `notebooks/`; para mudar um notebook, edite o `scripts/notebooks.py` ou os
   `scripts/notebooks.*.toml`, nunca o `.ipynb`.
@@ -63,7 +67,9 @@ assistente segue. Para revisões, as skills `ponytail-review` e `ponytail-audit`
   hook do pre-commit falha se você esquecer.
 - A documentação existe em três línguas: `README.md` (inglês, a principal), `README.pt-BR.md`
   e `README.es-419.md`, e o mesmo vale para ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, o
-  prompt de sessão e os textos do relatório. Altere as três versões no mesmo pull request.
+  prompt de sessão, os textos do relatório e os dos notebooks (`scripts/notebooks.*.toml`); o
+  dicionário de dados e as descrições do MCP saem das descrições dos yml citadas acima. Altere
+  as três versões no mesmo pull request.
 - Se quiser, valide o CI localmente com o [`act`](https://github.com/nektos/act) (veja a
   seção "Rodando localmente com o act" do README). Pare o contêiner `db` antes
   (`docker compose stop db`) para que o Postgres do próprio `act` consiga usar a porta 5432,

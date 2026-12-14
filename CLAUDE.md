@@ -43,7 +43,7 @@ is manual-only and disabled. `main` requires a PR with the `lint`, `text` and `d
 ## Test
 
 ```bash
-uv run pre-commit run --all-files   # codespell, ruff check, ruff format, sqlfluff (same as CI)
+uv run pre-commit run --all-files   # codespell, ruff, sqlfluff, data dictionary, notebooks (as CI)
 scripts/languagetool.sh --background && uv run python scripts/check_text.py   # pt-BR, es-419 docs, Java 17+
 uv run pytest                       # the report's statistics and formatting, the MCP server
 uv run pytest -m database           # the MCP server against the built database

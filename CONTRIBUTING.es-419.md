@@ -12,9 +12,10 @@
    git clone https://github.com/<your-username>/lotofacil.git
    cd lotofacil
    ```
-3. Instala [uv](https://docs.astral.sh/uv/) y sincroniza las dependencias:
+3. Instala [uv](https://docs.astral.sh/uv/) y sincroniza las dependencias, con el extra `mcp` y
+   el grupo `notebook`, para que también se ejecuten los tests del servidor MCP y los notebooks:
    ```bash
-   uv sync
+   uv sync --extra mcp --group notebook
    ```
 4. Instala los hooks de pre-commit, una sola vez:
    ```bash
@@ -41,16 +42,18 @@ sigue el asistente. Para revisiones, las skills `ponytail-review` y `ponytail-au
 - Crea una branch a partir de `main` para tu cambio; mantén cada commit enfocado en un solo
   cambio lógico.
 - Los hooks de pre-commit se ejecutan en cada commit: codespell (ortografía en inglés), Ruff
-  (lint y formato) y sqlfluff (modelos y tests de dbt). Para ejecutarlos sobre todo, usa
+  (lint y formato), sqlfluff (modelos y tests de dbt) y dos revisiones de que el diccionario
+  de datos y los notebooks coinciden con sus generadores. Para ejecutarlos sobre todo, usa
   `uv run pre-commit run --all-files`. El CI ejecuta los mismos hooks.
 - Si cambias un archivo `*.pt-BR.md` o `*.es-419.md`, revísalo con LanguageTool (requiere
   Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.
   El CI también lo ejecuta.
-- Si tocas el informe (`src/lotofacil/report/`), ejecuta `uv run pytest`. Después de
+- Si tocas el informe (`src/lotofacil/report/`) o el servidor MCP, ejecuta `uv run pytest` y,
+  con la base de datos construida, `uv run pytest -m database`. Después de
   cualquier cambio en los datos, los modelos o el informe, vuelve a generarlo con
   `uv run lotofacil report` y haz commit de `docs/report/`; el CI falla cuando está
-  desactualizado. Luego vuelve a ejecutar los notebooks del informe con
+  desactualizado (`uv run lotofacil report --check`). Luego vuelve a ejecutar los notebooks del informe con
   `uv run python scripts/notebooks.py` y haz commit de `notebooks/`; para cambiar un
   notebook, edita `scripts/notebooks.py` o los `scripts/notebooks.*.toml`, nunca el `.ipynb`.
 - Si tocas un modelo dbt, ejecuta `./rebuild.sh` dos veces (una después de
@@ -65,7 +68,9 @@ sigue el asistente. Para revisiones, las skills `ponytail-review` y `ponytail-au
 - La documentación existe en tres idiomas: el inglés es el principal (`README.md`) y al
   lado están el portugués de Brasil (`README.pt-BR.md`) y el español latinoamericano
   (`README.es-419.md`); lo mismo vale para ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY
-  y el prompt de sesión. Cada cambio en la documentación actualiza las tres versiones en el
+  y el prompt de sesión, además de los textos del informe y de los notebooks
+  (`scripts/notebooks.*.toml`); el diccionario de datos y las descripciones del MCP salen de
+  las descripciones de los yml mencionadas arriba. Cada cambio en la documentación actualiza las tres versiones en el
   mismo pull request. Los textos en español (`*.es-419.md`, `texts/es-419.toml` y
   `config.meta.description_es_419`) pasan por `scripts/check_text.py` con LanguageTool,
   igual que los de portugués.
