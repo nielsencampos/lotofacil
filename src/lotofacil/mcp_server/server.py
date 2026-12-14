@@ -199,15 +199,23 @@ def build_server(language: str | None = None) -> MCPServer:
                     limit=limit,
                 )
             )
-        rows = []
+        rows, truncated = [], False
         for side in ("contest_a_nbr", "contest_b_nbr"):
             side_filter = [*filters, Filter(column=side, value=contest_nbr)]
-            rows += run(
+            found = run(
                 lambda f=side_filter: queries.read_table(
                     "gold.similar_contests", filters=f, limit=limit
                 )
-            )["rows"]
-        return {"rows": rows[:limit], "row_count": min(len(rows), limit)}
+            )
+            rows += found["rows"]
+            truncated = truncated or found["truncated"]
+        # Latest first, as without contest_nbr.
+        rows.sort(key=lambda r: (r["contest_b_nbr"], r["contest_a_nbr"]), reverse=True)
+        return {
+            "rows": rows[:limit],
+            "row_count": min(len(rows), limit),
+            "truncated": truncated or len(rows) > limit,
+        }
 
     @mcp.tool(title="Count a quintet", annotations=READ_ONLY)
     def quintet_count(balls: list[int]) -> dict[str, Any]:
