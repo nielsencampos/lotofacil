@@ -53,7 +53,12 @@ descriptions of every table and column in English, Portuguese or Spanish, and th
 rules sent along with them. Still to do:
 
 1. **Free queries.** A `query_sql` tool for `select` queries over gold and silver, kept
-   safe by the read-only role and the timeout, not by checking the SQL text.
+   safe by the read-only role and the timeout, not by checking the SQL text. The role's
+   read-only and timeout defaults are not enough on their own: PostgreSQL lets a session
+   change them (`set transaction read write` as its first statement, `set statement_timeout`,
+   even `alter role` on itself). So the tool must run exactly one statement, wrapped by the
+   server (for example `select * from (...) as q limit n`), after the server's own
+   `set local statement_timeout`, in a read-only transaction.
 2. **Prompts.** Two or three templates: describe a contest, explain a section of the
    report, look at sales against the accumulated prize.
 

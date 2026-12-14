@@ -3,6 +3,7 @@
 from pathlib import Path
 from typing import Literal
 
+from psycopg.conninfo import make_conninfo
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 MCP_ROLE = "lotofacil_reader"
@@ -37,10 +38,15 @@ class Settings(BaseSettings):
         )
 
     @property
-    def mcp_database_url(self) -> str:
-        return (
-            f"postgresql://{MCP_ROLE}:{self.mcp_postgres_password}"
-            f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
+    def mcp_conninfo(self) -> str:
+        # Built by psycopg, which quotes every value: a password with spaces, quotes or `@`
+        # neither breaks the connection nor ends up in a parse error message.
+        return make_conninfo(
+            host=self.postgres_host,
+            port=self.postgres_port,
+            dbname=self.postgres_db,
+            user=MCP_ROLE,
+            password=self.mcp_postgres_password,
         )
 
 

@@ -46,12 +46,14 @@ class QueryError(Exception):
 def reader() -> Iterator[psycopg.Connection]:
     """A connection as the read-only role, every transaction read-only and rolled back."""
     try:
-        conn = psycopg.connect(settings.mcp_database_url, autocommit=False)
-    except psycopg.OperationalError as error:
+        conn = psycopg.connect(settings.mcp_conninfo, autocommit=False)
+    except psycopg.Error:
+        # No details and no cause: the driver's message names the host and the role, and a
+        # malformed setting could echo part of the password into the host's log.
         raise QueryError(
             "Cannot connect to PostgreSQL as the read-only role. Is the database up "
             "(./rebuild.sh) and was `lotofacil init-db` run with this MCP_POSTGRES_PASSWORD?"
-        ) from error
+        ) from None
     conn.read_only = True
     try:
         yield conn
@@ -88,7 +90,8 @@ def fetch(query: sql.Composable, params: Mapping[str, Any], limit: int) -> dict[
             cursor = conn.execute(query, {**params, "limit": limit + 1})
         except psycopg.errors.QueryCanceled as error:
             raise QueryError(f"The query took longer than {TIMEOUT}; narrow it down") from error
-        except psycopg.errors.DataError as error:
+        except (psycopg.errors.DataError, psycopg.errors.UndefinedFunction) as error:
+            # A value of the wrong type for its column (text against a number, and so on).
             raise QueryError(f"Bad value: {error.diag.message_primary}") from error
         columns = [d.name for d in cursor.description or []]
         rows = cursor.fetchall()
