@@ -36,7 +36,7 @@ representa al proyecto en público.
 ## Cómo reportar
 
 Si sufres o presencias un comportamiento inaceptable, repórtalo contactando al mantenedor
-del proyecto.
+del proyecto, [nielsencampos](https://github.com/nielsencampos) en GitHub.
 
 ## Aplicación
 
