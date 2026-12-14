@@ -46,8 +46,10 @@ RULES = f"""\
 - With 25 balls and thousands of draws, some pattern always looks significant by chance.
   Report p-values with a multiple-testing correction (Holm) and say how many things were
   compared. report_tests gives the statistics report's tests already corrected.
-- Real effects exist in the money (collected_amt against the accumulated prize, the weekday,
-  holidays), not in the balls.
+- The clearest real effects are in the money (collected_amt against the accumulated prize,
+  the weekday, holidays). In the balls, the report's frequency test currently rejects a fair
+  draw (see report_tests) while its other tests do not; that describes the past and makes no
+  ball more or less likely in the next draw.
 - The source data is kept as the Caixa sent it; the quirks below are documented, not fixed.
 
 ## Known data limits
@@ -58,8 +60,9 @@ RULES = f"""\
 - The price of a bet (bet_price_amt) is not in the API: it comes from a seed built from
   official acts. Bets are estimated as collected_amt / bet_price_amt, in simple-bet
   equivalents.
-- Money figures start at contest 429: before it, collected_amt and the other money columns
-  are 0 in the source.
+- Money collected starts at contest 429: before it, collected_amt (and the special-draw and
+  reserve columns) are 0 in the source, while the prize per tier is there. The report's money
+  sections start at 429.
 - Holidays come from BrasilAPI, which lists them all as national.
 - Silver text is upper-cased without accents; gold keeps it the same way.
 """
@@ -155,9 +158,10 @@ def build_server(language: str | None = None) -> MCPServer:
 
     @mcp.tool(title="Ball statistics", annotations=READ_ONLY)
     def ball_stats(ball_nbr: int | None = None) -> dict[str, Any]:
-        """For each ball (or one ball, 1-25): the share of contests it came out in over several
-        windows (gold.ball_frequency) and the contests since it last came out, against its
-        longest and average gap (gold.ball_gap). Descriptive only."""
+        """For each ball (or one ball, 1-25): its share of the balls drawn over several windows
+        (gold.ball_frequency; each window's 25 shares sum to 100, so a fair draw gives about 4
+        each, while a ball comes out in about 60% of contests), and the contests since it last
+        came out, against its longest and average gap (gold.ball_gap). Descriptive only."""
         if ball_nbr is not None and not 1 <= ball_nbr <= 25:
             raise ToolError("ball_nbr must be between 1 and 25")
         filters = [] if ball_nbr is None else [Filter(column="ball_nbr", value=ball_nbr)]
@@ -208,8 +212,8 @@ def build_server(language: str | None = None) -> MCPServer:
     @mcp.tool(title="Count a quintet", annotations=READ_ONLY)
     def quintet_count(balls: list[int]) -> dict[str, Any]:
         """How many contests drew all 5 given balls together, and the share of contests that
-        is (one row of gold.ball_quintets). Any two draws share at least 5 balls, so every
-        quintet comes out often by construction."""
+        is (one row of gold.ball_quintets). In a fair draw any given quintet is in about 5.65%
+        of contests."""
         chosen = sorted(set(balls))
         if len(chosen) != 5 or not all(1 <= b <= 25 for b in chosen):
             raise ToolError("Give exactly 5 different balls between 1 and 25")
