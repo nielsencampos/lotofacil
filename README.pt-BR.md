@@ -287,7 +287,6 @@ rebuild.sh              load.sh + dbt seed/run/test: rebuild completo num passo 
 scripts/                Geradores do dicionário de dados e dos notebooks, checagem dos documentos em pt-BR e es-419 com o LanguageTool
 tests/                  Testes (pytest) das estatísticas e da formatação do relatório e do servidor MCP
 notebooks/              O relatório de estatísticas passo a passo, um notebook Jupyter por língua (gerados)
-workspace/              Notebooks Jupyter para exploração (fora do lint)
 docs/assets/            Identidade visual (logo)
 docs/DATA_DICTIONARY.md Todas as tabelas e colunas, gerado a partir dos yml do dbt
 docs/report/            O relatório de estatísticas (gerado pelo lotofacil report, publicado pelo Pages)
@@ -492,14 +491,6 @@ uv run python scripts/notebooks.py           # precisa do banco (./rebuild.sh)
 uv run python scripts/notebooks.py --check   # o que o pre-commit roda: não precisa de banco
 ```
 
-A exploração livre acontece na pasta `workspace/`, que fica fora do lint (veja
-abaixo), porque os notebooks dela não seguem o mesmo padrão do código do
-pacote:
-
-```bash
-uv run jupyter lab --notebook-dir=workspace
-```
-
 `pandas` e `itables` (tabelas paginadas e pesquisáveis) fazem parte do grupo
 `notebook`.
 
@@ -528,7 +519,7 @@ atualizadas:
   `*.es-419.*`) ficam de fora, porque o dicionário dele só tem inglês.
 - **Ruff** faz o lint e a formatação do Python, com linhas de até 100
   caracteres, inclusive das células de código de `notebooks/`. `data/` (JSON
-  brutos) e `workspace/` (notebooks de exploração) ficam de fora.
+  brutos) fica de fora.
 - **sqlfluff** faz o lint dos modelos e testes do dbt (dialeto PostgreSQL,
   templater jinja com as funções nativas do dbt, então não precisa de banco):
   palavras-chave em minúsculas, `as` explícito nos aliases, 100 colunas.

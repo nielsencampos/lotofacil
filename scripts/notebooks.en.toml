@@ -48,7 +48,7 @@ Build the database (`./rebuild.sh`), install the notebook group (`uv sync --grou
 start Jupyter from the project root (`uv run jupyter lab`). The connection settings come from
 `.env`, as for the rest of the project. This notebook is generated, with its outputs, by
 `uv run python scripts/notebooks.py` from `scripts/notebooks.en.toml`: change those to change it
-for good, and explore freely in `workspace/`.
+for good: edits made here are overwritten the next time it is generated.
 """
 
 setup = """

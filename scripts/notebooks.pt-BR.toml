@@ -48,7 +48,7 @@ Monte o banco (`./rebuild.sh`), instale o grupo de notebooks (`uv sync --group n
 Jupyter na raiz do projeto (`uv run jupyter lab`). As configurações de conexão vêm do `.env`, como
 no resto do projeto. Este notebook é gerado, com as saídas, pelo
 `uv run python scripts/notebooks.py` a partir do `scripts/notebooks.pt-BR.toml`: para mudá-lo de
-vez, mude esses arquivos; para explorar à vontade, use a pasta `workspace/`.
+vez, mude esses arquivos: o que for editado aqui some na próxima vez que ele for gerado.
 """
 
 setup = """

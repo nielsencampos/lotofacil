@@ -101,8 +101,7 @@ Everything is rebuilt from scratch on every run. Nothing is incremental.
   (`dbt/macros/`). Business rules get singular tests in `dbt/tests/`.
 - SQL style is checked by sqlfluff (lower-case keywords, explicit `as`, 100 columns). Jinja loops
   that sqlfluff cannot lay out are fenced with `-- noqa: disable=...` / `enable=...`.
-- Python style is Ruff (lint and format, 100 columns). `notebooks/` code cells are linted too;
-  `workspace/` notebooks are not.
+- Python style is Ruff (lint and format, 100 columns). `notebooks/` code cells are linted too.
 - New dependencies go through `uv add` (`--dev` or `--group notebook` when they are not runtime).
 
 ## Ground rules (from the ROADMAP)
