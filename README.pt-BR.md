@@ -150,13 +150,13 @@ Como servidor MCP, por stdio. O `-i` é obrigatório: sem ele o contêiner fica 
 stdin e o servidor não ouve o host.
 
 ```bash
-docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.0.0-c3853 mcp
+docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.0-c3853 mcp
 ```
 
 No Claude Code:
 
 ```bash
-claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.0.0-c3853 mcp
+claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.0-c3853 mcp
 ```
 
 No Claude Desktop (`claude_desktop_config.json`):
@@ -166,7 +166,7 @@ No Claude Desktop (`claude_desktop_config.json`):
   "mcpServers": {
     "lotofacil": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.0.0-c3853", "mcp"]
+      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.1.0-c3853", "mcp"]
     }
   }
 }
@@ -182,15 +182,15 @@ padrões públicos do `.env.example` (`lotofacil` para o dono e `lotofacil_reade
 para o papel só de leitura).
 
 ```bash
-docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.0.0-c3853
+docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.1.0-c3853
 ```
 
 Tags:
 
 | Tag | O que é |
 |---|---|
-| `2.0.0-c3853` | A versão 2.0.0 com os dados até o concurso 3853. Nunca muda: use esta. |
-| `2.0.0` | A versão 2.0.0 com os dados mais recentes publicados para ela. |
+| `2.1.0-c3853` | A versão 2.1.0 com os dados até o concurso 3853. Nunca muda: use esta. |
+| `2.1.0` | A versão 2.1.0 com os dados mais recentes publicados para ela. |
 | `latest` | A versão e os dados mais recentes. |
 
 O `Dockerfile` fixa todas as versões que usa (`postgres:19.0-trixie`, `uv`

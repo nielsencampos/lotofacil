@@ -147,13 +147,13 @@ As an MCP server, over stdio. The `-i` is required: without it the container
 gets no stdin and the server cannot hear the host.
 
 ```bash
-docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.0.0-c3853 mcp
+docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.0-c3853 mcp
 ```
 
 In Claude Code:
 
 ```bash
-claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.0.0-c3853 mcp
+claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.0-c3853 mcp
 ```
 
 In Claude Desktop (`claude_desktop_config.json`):
@@ -163,7 +163,7 @@ In Claude Desktop (`claude_desktop_config.json`):
   "mcpServers": {
     "lotofacil": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.0.0-c3853", "mcp"]
+      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.1.0-c3853", "mcp"]
     }
   }
 }
@@ -179,15 +179,15 @@ on the loopback interface only: the passwords are the public defaults of
 role).
 
 ```bash
-docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.0.0-c3853
+docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.1.0-c3853
 ```
 
 Tags:
 
 | Tag | What it is |
 |---|---|
-| `2.0.0-c3853` | Version 2.0.0 with the data up to contest 3853. Never changes: use this one. |
-| `2.0.0` | Version 2.0.0 with the latest data published for it. |
+| `2.1.0-c3853` | Version 2.1.0 with the data up to contest 3853. Never changes: use this one. |
+| `2.1.0` | Version 2.1.0 with the latest data published for it. |
 | `latest` | The latest version and data. |
 
 The `Dockerfile` pins every version it uses (`postgres:19.0-trixie`, `uv` 0.13.15,
