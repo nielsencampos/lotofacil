@@ -15,6 +15,10 @@ of a session with an AI assistant.
 - Python 3.12+ managed by uv (`src/lotofacil/`: API client, fetch, load, CLI via typer).
 - PostgreSQL 19 in Docker (`docker-compose.yml`), the only service in a container. Python and
   dbt run on the host and connect through `localhost:5432`.
+- A Docker image (`Dockerfile`, `docker/`, published to `ghcr.io` by `.github/workflows/docker.yml`)
+  bundles PostgreSQL with the database built in and the MCP server (`docker run -i --rm IMAGE mcp`).
+  Every version in it is pinned, never `latest`; CI's `docker` job builds it and runs
+  `docker/smoke_test.sh`.
 - dbt Core with dbt-postgres (`dbt/`), profiles in `dbt/profiles.yml`, settings from `.env`.
 - An MCP server (`src/lotofacil/mcp_server/`, `lotofacil mcp`, needs `uv sync --extra mcp`) gives an
   MCP host read-only access to gold and silver as the `lotofacil_reader` role (`sql/schema.sql`,

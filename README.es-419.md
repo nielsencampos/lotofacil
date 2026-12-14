@@ -101,6 +101,10 @@ En Claude Desktop, el mismo comando va en `claude_desktop_config.json`:
 }
 ```
 
+Sin clonar el repositorio ni construir nada, la
+[imagen de Docker](#imagen-de-docker) ejecuta el mismo servidor con la base de datos
+adentro.
+
 Lo que ofrece:
 
 - **Tools**: `describe_tables`, `read_table` (una tabla, con columnas, filtros y orden,
@@ -120,6 +124,72 @@ host incluyen las reglas básicas: las frecuencias y las ausencias describen el 
 no dicen nada sobre el próximo sorteo. El código está en `src/lotofacil/mcp_server/` y
 las pruebas en `tests/test_mcp_server.py`; los próximos pasos están en el
 [ROADMAP](ROADMAP.es-419.md).
+
+## Imagen de Docker
+
+La imagen `ghcr.io/nielsencampos/lotofacil` contiene todo el proyecto: PostgreSQL 19
+con la base de datos ya construida a partir de `data/raw/` (todas las capas de dbt,
+con sus pruebas aprobadas, y el rol de solo lectura) y el servidor MCP. No hay nada
+que instalar ni construir después del pull; solo hace falta Docker.
+
+Como servidor MCP, por stdio. El `-i` es obligatorio: sin él, el contenedor no
+recibe stdin y el servidor no escucha al host.
+
+```bash
+docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.0.0-c3853 mcp
+```
+
+En Claude Code:
+
+```bash
+claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.0.0-c3853 mcp
+```
+
+En Claude Desktop (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "lotofacil": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.0.0-c3853", "mcp"]
+    }
+  }
+}
+```
+
+Un `-e MCP_LANGUAGE=es-419` (o `pt-BR`) antes del nombre de la imagen define el
+idioma de las descripciones. Dentro del contenedor, PostgreSQL solo escucha en
+localhost, y `--rm` descarta el contenedor cuando el host lo cierra.
+
+Como un PostgreSQL común, para consultar las tablas con tus propias herramientas,
+publica el puerto solo en `127.0.0.1`: las contraseñas son los valores
+públicos por defecto de `.env.example` (`lotofacil` para el dueño y
+`lotofacil_reader` para el rol de solo lectura).
+
+```bash
+docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.0.0-c3853
+```
+
+Etiquetas:
+
+| Etiqueta | Qué es |
+|---|---|
+| `2.0.0-c3853` | La versión 2.0.0 con los datos hasta el concurso 3853. Nunca cambia: usa esta. |
+| `2.0.0` | La versión 2.0.0 con los datos más recientes publicados para ella. |
+| `latest` | La versión y los datos más recientes. |
+
+El `Dockerfile` fija todas las versiones que usa (`postgres:19.0-trixie`, `uv`
+0.13.15, el `uv.lock` para Python), y Dependabot propone sus actualizaciones.
+Durante el build de la imagen, `rebuild.sh` se ejecuta contra un PostgreSQL
+iniciado dentro de ese paso del build, con las pruebas de dbt, así que un build con
+errores nunca llega a ser imagen. CI construye la imagen en cada pull request, y
+`docker/smoke_test.sh` se comunica con ella como lo haría un host MCP (el job
+`docker`). `.github/workflows/docker.yml` publica la imagen después de cada merge a
+`main` que cambie los datos, el código o la imagen, así que una actualización de
+los datos la vuelve a publicar en el mismo flujo. La imagen ocupa cerca de 1.6 GB
+descomprimida, en su mayor parte PostgreSQL y el entorno de Python (dbt construye
+la base de datos).
 
 ## Arquitectura
 
@@ -272,6 +342,7 @@ src/lotofacil/          Paquete Python: cliente de la API, descarga/carga, CLI
 sql/schema.sql          DDL de la tabla transient.raw
 dbt/                    Proyecto dbt Core (modelos bronze + silver + gold, seeds, macros)
 docker-compose.yml      Servicio de PostgreSQL
+Dockerfile              Imagen con la base de datos construida y el servidor MCP (docker/: punto de entrada, smoke test)
 update.sh               Descarga los concursos nuevos en data/raw/ (sin Docker)
 load.sh                 Carga data/raw/ en la transient.raw de PostgreSQL
 rebuild.sh              load.sh + dbt seed/run/test: rebuild completo en un solo paso
@@ -285,7 +356,7 @@ docs/SESSION_PROMPT.md  Prompt para pegar al inicio de una sesión con un asiste
 CLAUDE.md               Reglas del proyecto para asistentes de IA
 .claude/skills/         Skills de revisión para asistentes de IA (ponytail-review, ponytail-audit)
 .pre-commit-config.yaml Revisiones que corren en cada commit y en el CI
-.github/workflows/      CI (lint, text, dbt), Pages, la actualización manual de los datos
+.github/workflows/      CI (lint, text, dbt, docker), Pages, la imagen de Docker, la actualización manual de los datos
 .actrc                  Fija la imagen del runner para correr el CI localmente con act
 .env                    Credenciales y host locales (en el .gitignore)
 ```
@@ -563,6 +634,12 @@ inmediato.
   siempre coincida con los datos, y, por último, `scripts/notebooks.py`, que ejecuta
   los tres notebooks del informe de principio a fin y falla ante cualquier error
   (sus salidas no se comparan).
+- **`docker`**: construye la [imagen de Docker](#imagen-de-docker) (que ejecuta
+  `rebuild.sh` y todas las pruebas de dbt adentro) y ejecuta `docker/smoke_test.sh`,
+  una conversación MCP por stdio con el contenedor. No se publica nada.
+
+`.github/workflows/docker.yml` publica la imagen en GitHub Packages después de un
+merge a `main` que cambie los datos, el código o la imagen.
 
 `.github/workflows/pages.yml` publica `docs/report/` en GitHub Pages cuando cambia en
 `main`.
@@ -632,9 +709,10 @@ nuestro contenedor `db`: detenlo antes (`docker compose stop db`) o `act` fallar
 
 ## Dependabot
 
-`.github/dependabot.yml` mantiene al día tres ecosistemas, con una frecuencia semanal:
-`uv` (`pyproject.toml` y `uv.lock` juntos), `github-actions` (`.github/workflows/`) y
-`docker-compose` (la imagen de Postgres). Se ejecuta en la infraestructura de GitHub,
+`.github/dependabot.yml` mantiene al día cuatro ecosistemas, con una frecuencia semanal:
+`uv` (`pyproject.toml` y `uv.lock` juntos), `github-actions` (`.github/workflows/`),
+`docker-compose` (la imagen de Postgres) y `docker` (las imágenes que usa de base el
+`Dockerfile`). Se ejecuta en la infraestructura de GitHub,
 no en CI.
 
 También se puede hacer una corrida de prueba local con la

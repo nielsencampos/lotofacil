@@ -97,6 +97,9 @@ In Claude Desktop, the same command goes in `claude_desktop_config.json`:
 }
 ```
 
+Without cloning the repository or building anything, the
+[Docker image](#docker-image) runs the same server with the database inside.
+
 What it offers:
 
 - **Tools**: `describe_tables`, `read_table` (one table, with columns, filters
@@ -116,6 +119,70 @@ reads carry the ground rules: frequencies and gaps describe the past and say
 nothing about the next draw. The code is in `src/lotofacil/mcp_server/`, the
 tests in `tests/test_mcp_server.py`; what comes next is in the
 [ROADMAP](ROADMAP.md).
+
+## Docker image
+
+The image `ghcr.io/nielsencampos/lotofacil` holds the whole project: PostgreSQL 19
+with the database already built from `data/raw/` (every dbt layer, its tests
+passed, the read-only role) and the MCP server. Nothing to install or build after
+a pull; it needs only Docker.
+
+As an MCP server, over stdio. The `-i` is required: without it the container
+gets no stdin and the server cannot hear the host.
+
+```bash
+docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.0.0-c3853 mcp
+```
+
+In Claude Code:
+
+```bash
+claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.0.0-c3853 mcp
+```
+
+In Claude Desktop (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "lotofacil": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.0.0-c3853", "mcp"]
+    }
+  }
+}
+```
+
+`-e MCP_LANGUAGE=pt-BR` (or `es-419`) before the image name picks the language of
+the descriptions. Inside the container PostgreSQL listens on localhost only, and
+`--rm` throws away the container when the host closes it.
+
+As a plain PostgreSQL, to query the tables from your own tools, publish the port
+on the loopback interface only: the passwords are the public defaults of
+`.env.example` (`lotofacil` for the owner, `lotofacil_reader` for the read-only
+role).
+
+```bash
+docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.0.0-c3853
+```
+
+Tags:
+
+| Tag | What it is |
+|---|---|
+| `2.0.0-c3853` | Version 2.0.0 with the data up to contest 3853. Never changes: use this one. |
+| `2.0.0` | Version 2.0.0 with the latest data published for it. |
+| `latest` | The latest version and data. |
+
+The `Dockerfile` pins every version it uses (`postgres:19.0-trixie`, `uv` 0.13.15,
+`uv.lock` for Python), and Dependabot proposes updates to them. While the image is
+built, `rebuild.sh` runs against a PostgreSQL started inside that build step,
+dbt tests included, so a broken build never makes an image. CI builds it on every
+pull request and `docker/smoke_test.sh` talks to it as an MCP host would (the
+`docker` job). `.github/workflows/docker.yml` publishes it after every merge to
+`main` that changes the data, the code or the image, so a data update republishes
+it in the same flow. The image is about 1.6 GB unpacked, most of it PostgreSQL
+and the Python environment (dbt builds the database).
 
 ## Architecture
 
@@ -266,6 +333,7 @@ src/lotofacil/          Python package: API client, fetch/load logic, CLI
 sql/schema.sql          transient.raw table DDL
 dbt/                    dbt Core project (bronze + silver + gold models, seeds, macros)
 docker-compose.yml      PostgreSQL service
+Dockerfile              Image with the built database and the MCP server (docker/: entry point, smoke test)
 update.sh               Fetches new contests into data/raw/ (no Docker needed)
 load.sh                 Loads data/raw/ into PostgreSQL's transient.raw
 rebuild.sh              load.sh + dbt seed/run/test — full rebuild in one step
@@ -279,7 +347,7 @@ docs/SESSION_PROMPT.md  Prompt to paste at the start of a session with an AI ass
 CLAUDE.md               Project rules for AI assistants
 .claude/skills/         Review skills for AI assistants (ponytail-review, ponytail-audit)
 .pre-commit-config.yaml Checks run on every commit and in CI
-.github/workflows/      CI (lint, text, dbt), Pages, the manual data update
+.github/workflows/      CI (lint, text, dbt, docker), Pages, the Docker image, the manual data update
 .actrc                  Pins the runner image for local CI runs via act
 .env                    Local credentials/host config (gitignored)
 ```
@@ -550,6 +618,12 @@ fails fast.
   the data, and finally `scripts/notebooks.py`, which runs the three report
   notebooks top to bottom and fails on any error (their outputs are not
   compared).
+- **`docker`**: builds the [Docker image](#docker-image) (which runs
+  `rebuild.sh` and every dbt test inside) and runs `docker/smoke_test.sh`, an
+  MCP conversation over stdio with the container. Nothing is pushed.
+
+`.github/workflows/docker.yml` publishes the image to GitHub Packages after a
+merge to `main` that changes the data, the code or the image.
 
 `.github/workflows/pages.yml` publishes `docs/report/` to GitHub Pages when it
 changes on `main`.
@@ -618,9 +692,10 @@ container — stop it first (`docker compose stop db`) or `act` will fail with
 
 ## Dependabot
 
-`.github/dependabot.yml` keeps three ecosystems up to date on a weekly
+`.github/dependabot.yml` keeps four ecosystems up to date on a weekly
 schedule: `uv` (`pyproject.toml` and `uv.lock` together), `github-actions`
-(`.github/workflows/`), and `docker-compose` (the Postgres image). It runs
+(`.github/workflows/`), `docker-compose` (the Postgres image) and `docker`
+(the images the `Dockerfile` builds on). It runs
 on GitHub's own infrastructure, not in CI.
 
 It can also be dry-run locally with the
