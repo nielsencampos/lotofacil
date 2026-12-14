@@ -31,9 +31,9 @@ jobs:
       # database; the tests marked `database` run in the dbt job).
       - run: uv run pytest
 
-  # Grammar and spelling of the Brazilian Portuguese docs. codespell only knows
-  # English; LanguageTool runs here and not in pre-commit because it needs Java
-  # and takes a while to start.
+  # Grammar and spelling of the Brazilian Portuguese and Latin American Spanish
+  # docs. codespell only knows English; LanguageTool runs here and not in
+  # pre-commit because it needs Java and takes a while to start.
   text:
     runs-on: ubuntu-latest
     steps:

@@ -1,6 +1,38 @@
-# What scripts/check_text.py allows in the pt-BR docs. Add here only what LanguageTool gets
-# wrong, never a real error.
+# What scripts/check_text.py allows in the pt-BR and es-419 docs. Add here only what
+# LanguageTool gets wrong, never a real error. [allow] applies to every language; each language
+# has its own section on top of it.
 
+[allow]
+# Never misspellings: tools, services, file names and the dev jargon that Brazilian and Latin
+# American developers write in English (commit, branch, merge, join...).
+words = [
+    # The project and its sources.
+    "lotofacil", "Lotofácil", "BrasilAPI", "Anthropic", "Holm", "Azion",
+    # Tools and technologies.
+    "dbt", "uv", "Ruff", "ruff", "codespell", "sqlfluff", "Postgres", "PostgreSQL", "psql",
+    "JSONB", "DuckDB", "PySpark", "JVM", "Jinja", "jinja", "unaccent", "trim", "Compose",
+    "Actions", "Pages", "Code", "act", "templater", "runner", "runners", "Airflow",
+    # The dbt layers and objects.
+    "bronze", "silver", "gold", "raw", "seed", "seeds", "macros", "schema", "CTE", "CTEs",
+    "constraints", "lock", "aliases", "join", "joins", "array", "arrays", "hash", "hashes", "ids", "yml", "lint",
+    "Lint", "format", "rebuild", "hook", "hooks", "skills", "Seed", "Array", "transient",
+    # The Model Context Protocol and the names of its parts, as developers write them.
+    "MCP", "stdio", "tool", "tools", "Tools", "Resources",
+    # Git and GitHub.
+    "commit", "Commit", "commits", "Commits", "branch", "branches",
+    "merge", "push", "fork", "main", "repo", "release", "issue", "issues", "Issues", "PRs",
+    "requests",
+    # File names in prose and the language links.
+    "README", "LICENSE", "CONTRIBUTING", "SECURITY", "English",
+    # Language codes: lang = "pt-BR" / "es-419" in the TOML texts, and in prose.
+    "pt", "es",
+    # The language links at the top of every doc name each language in its own words.
+    "Português", "Español", "Latinoamérica",
+    # Caixa, the bank that runs the lottery, the currency sign and an SQL function.
+    "Caixa", "R$", "R", "md5",
+]
+
+[pt-BR]
 # Single findings LanguageTool gets wrong: the flagged text and, optionally, its rule.
 ignore = [
     # The language link at the top of every doc names the language as a proper noun.
@@ -15,40 +47,62 @@ ignore = [
     { text = "App", rule = "PT_BARBARISMS_REPLACE_APP" },
 ]
 
-[allow]
-# Never misspellings: tools, services, file names and the dev jargon that Brazilian
-# developers write in English (commit, branch, merge, join...).
+[pt-BR.allow]
 words = [
-    # The project and its sources.
-    "lotofacil", "Lotofácil", "BrasilAPI", "Anthropic", "Holm", "Azion",
-    # Tools and technologies.
-    "dbt", "uv", "Ruff", "ruff", "codespell", "sqlfluff", "Postgres", "PostgreSQL", "psql",
-    "JSONB", "DuckDB", "PySpark", "JVM", "Jinja", "jinja", "unaccent", "trim", "Compose",
-    "Actions", "Pages", "Code", "act", "templater", "runner", "runners", "Airflow",
-    # The dbt layers and objects.
-    "bronze", "silver", "gold", "raw", "seed", "seeds", "macros", "schema", "CTE", "CTEs",
-    "constraints", "lock", "aliases", "join", "joins", "array", "arrays", "hash", "hashes", "ids", "yml", "lint",
-    "Lint", "format", "rebuild", "hook", "hooks", "skills", "Seed", "Array", "transient",
-    # The Model Context Protocol and the names of its parts, as Brazilian developers write them.
-    "MCP", "stdio", "tool", "tools", "Tools", "Resources",
-    # Git and GitHub.
-    "commit", "Commit", "commits", "Commits", "commitado", "commitados", "commitadas", "branch",
-    "branches",
-    "merge", "push", "fork", "main", "repo", "release", "issue", "issues", "Issues", "PRs",
-    "requests",
-    # File names in prose and the language link.
-    "README", "LICENSE", "CONTRIBUTING", "SECURITY", "English",
-    # The language code in lang = "pt-BR" of the TOML texts, and es-419 (Spanish) in the ROADMAP.
-    "pt", "es",
+    # "en español", the link to the Spanish report.
+    "español",
+    # Brazilian dev jargon built on English verbs.
+    "commitado", "commitados", "commitadas",
     # Adjectives the dictionary misses.
     "booleana", "booleano",
 ]
 
-[disabled]
+[pt-BR.disabled]
 # Rules that do not fit this project's docs.
 rules = [
     # Prefers "após" to "depois de"; both are correct Portuguese.
     "DEPOIS_DE_APÓS",
     # Column and file names start many sentences; LanguageTool reads them all as the same word.
     "PORTUGUESE_WORD_REPEAT_BEGINNING_RULE",
+]
+
+[es-419]
+# Single findings LanguageTool gets wrong: the flagged text and, optionally, its rule.
+ignore = [
+    # lang = "es-419", the language code, is not a sentence.
+    { text = "es", rule = "UPPERCASE_SENTENCE_START" },
+    # "número de concurso", "número de bola": the singular is right after "número de".
+    { text = "concurso", rule = "NUMERO_DE_SG_PL" },
+    { text = "bola", rule = "NUMERO_DE_SG_PL" },
+    # A conditional "si" opens the description of a flag column ("Si es sábado o domingo.").
+    { text = "Si", rule = "SI_AFIRMACION" },
+    # "e" before a word that starts with "i" ("`pandas` e `itables`"), as Spanish requires.
+    { text = "e", rule = "E_SINGLE_CHAR" },
+    # Statistical symbols: the p of "valor p", k hits, and the x of "concurso x posición".
+    { text = "p", rule = "SINGLE_CHARACTER" },
+    { text = "k", rule = "SINGLE_CHARACTER" },
+    { text = "x", rule = "SINGLE_CHARACTER" },
+]
+
+[es-419.allow]
+words = [
+    # Dev jargon that Latin American developers write in English.
+    "build", "Build", "pull", "PR", "workflow", "workflows", "job", "jobs", "checks", "tag",
+    "Tags", "ruleset", "refactor", "endpoint", "client", "proxy", "IDE", "fact", "factless",
+    # The layer names starting a sentence.
+    "Bronze", "Silver", "Gold",
+    # "tipado", typed, is the usual word for it in Spanish-speaking programming.
+    "tipada", "tipados",
+    # Statistics: the p of "valor p" and chi-square.
+    "p", "chi",
+    # Portuguese as the source sends it, or as a link text: "Sexta-feira Santa", "Pascoa",
+    # "Lotofácil da Independência", "jogo eletrônico", "em português".
+    "feira", "Pascoa", "Independência", "eletrônico", "em", "português",
+]
+
+[es-419.disabled]
+rules = [
+    # List items and table cells start with a column or job name in backticks, which
+    # LanguageTool reads as a sentence missing its full stop.
+    "MISSING_POINT",
 ]
