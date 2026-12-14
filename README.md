@@ -14,7 +14,7 @@
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 ![Claude](https://img.shields.io/badge/Claude-claude--code-D97757?logo=anthropic&logoColor=white)
 
-Data pipeline for Lotofacil (a Brazilian lottery) with insights.
+Descriptive stats for Lotofácil, a Brazilian lottery: dbt medallion on PostgreSQL, trilingual report, read-only MCP.
 
 > [!IMPORTANT]
 > **A study project, not a way to win.** This is a data engineering and descriptive

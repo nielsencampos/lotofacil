@@ -14,7 +14,7 @@
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 ![Claude](https://img.shields.io/badge/Claude-claude--code-D97757?logo=anthropic&logoColor=white)
 
-Pipeline de dados da Lotofácil, com análises.
+Estatística descritiva da Lotofácil, uma loteria brasileira: pipeline dbt medallion em PostgreSQL, relatório trilíngue e servidor MCP somente leitura.
 
 > [!IMPORTANT]
 > **Um projeto de estudo, não um jeito de ganhar.** Este é um projeto de engenharia de

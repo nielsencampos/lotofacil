@@ -1,7 +1,7 @@
 [project]
 name = "lotofacil"
 version = "1.2.1"
-description = "Data pipeline for Lotofacil (a Brazilian lottery) with insights."
+description = "Descriptive stats for Lotofácil, a Brazilian lottery: dbt medallion on PostgreSQL, trilingual report, read-only MCP."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
