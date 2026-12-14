@@ -98,5 +98,6 @@ ignore-words-list = "fpt,nd,serie"
 testpaths = ["tests"]
 # Tests marked `database` need the built database (./rebuild.sh): CI runs them in the dbt job
 # with `uv run pytest -m database`.
-addopts = "-m 'not database'"
+# `-rs` prints why each skipped test was skipped (the MCP tests without the mcp extra).
+addopts = "-m 'not database' -rs"
 markers = ["database: needs the built PostgreSQL database"]
