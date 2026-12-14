@@ -44,9 +44,7 @@ def _write(payload: dict, contest_number: int, data_dir: Path) -> Path:
     leaves a truncated JSON file behind."""
     path = _output_path(contest_number, data_dir)
     temporary = path.with_suffix(".json.tmp")
-    temporary.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     os.replace(temporary, path)
     return path
 
