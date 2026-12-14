@@ -6,6 +6,12 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Every job only reads the repository: no step comments, pushes or uploads
+# artifacts. The dependency caches use the Actions cache service, which does not
+# depend on these permissions.
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest
