@@ -30,24 +30,24 @@ class Settings(BaseSettings):
     # Language of the table and column descriptions the MCP server gives.
     mcp_language: Literal["en", "pt-BR", "es-419"] = "en"
 
-    @property
-    def database_url(self) -> str:
-        return (
-            f"postgresql://{self.postgres_user}:{self.postgres_password}"
-            f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
-        )
-
-    @property
-    def mcp_conninfo(self) -> str:
-        # Built by psycopg, which quotes every value: a password with spaces, quotes or `@`
-        # neither breaks the connection nor ends up in a parse error message.
+    def conninfo(self, user: str, password: str) -> str:
+        """A libpq connection string built by psycopg, which quotes every value: a password
+        with spaces, quotes or `@` neither breaks it nor ends up in a parse error message."""
         return make_conninfo(
             host=self.postgres_host,
             port=self.postgres_port,
             dbname=self.postgres_db,
-            user=MCP_ROLE,
-            password=self.mcp_postgres_password,
+            user=user,
+            password=password,
         )
+
+    @property
+    def database_conninfo(self) -> str:
+        return self.conninfo(self.postgres_user, self.postgres_password)
+
+    @property
+    def mcp_conninfo(self) -> str:
+        return self.conninfo(MCP_ROLE, self.mcp_postgres_password)
 
 
 settings = Settings()
