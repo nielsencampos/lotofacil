@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/logo-wordmark.svg" alt="Logo do lotofacil: uma grade 5x5 de 25 bolas com 15 acesas, ao lado do nome, do subtítulo Data pipeline and statistics, Lotofácil, e de Python, dbt, PostgreSQL" width="480">
+  <img src="docs/assets/logo-wordmark.svg" alt="Logo do lotofacil: uma grade 5x5 de 25 bolas com 15 acesas, ao lado do nome, do subtítulo Data pipeline and statistics, Lotofácil, e de Python, dbt, PostgreSQL e MCP" width="480">
 </p>
 
 # lotofacil
@@ -14,7 +14,7 @@
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 ![Claude](https://img.shields.io/badge/Claude-claude--code-D97757?logo=anthropic&logoColor=white)
 
-Pipeline de dados da Lotofácil, com análises.
+Estatística descritiva da Lotofácil, uma loteria brasileira: pipeline dbt medallion em PostgreSQL, relatório trilíngue e servidor MCP somente leitura.
 
 > [!IMPORTANT]
 > **Um projeto de estudo, não um jeito de ganhar.** Este é um projeto de engenharia de
@@ -41,7 +41,7 @@ brutas em JSON, carrega tudo no PostgreSQL e modela os dados com dbt: uma
 camada `bronze` tipada, uma camada `silver` em esquema estrela (dimensões e
 fatos) e uma camada `gold` com cinco tabelas pensadas para quem vai ler os
 dados (um cubo largo por concurso, similaridade entre concursos, frequência
-das dezenas, atraso das dezenas e quinas de dezenas). Veja o
+das dezenas, intervalo entre aparições das dezenas e quinas de dezenas). Veja o
 [ROADMAP.pt-BR.md](ROADMAP.pt-BR.md) para os próximos passos.
 
 ## Relatório de estatísticas
@@ -114,7 +114,7 @@ e que só lê a gold e a silver (o dbt refaz a permissão depois de cada execuç
 em transações só de leitura com limite de 5 segundos. A senha é a
 `MCP_POSTGRES_PASSWORD` do `.env`, e a `MCP_LANGUAGE` (`en`, `pt-BR` ou `es-419`) escolhe
 a língua das descrições de tabelas e colunas. Os textos que o modelo do host lê
-trazem as regras de base: frequências e atrasos descrevem o passado e não dizem
+trazem as regras de base: frequências e intervalos descrevem o passado e não dizem
 nada sobre o próximo sorteio. O código fica em `src/lotofacil/mcp_server/` e os
 testes em `tests/test_mcp_server.py`; os próximos passos estão no
 [ROADMAP](ROADMAP.pt-BR.md).
@@ -294,7 +294,7 @@ docs/SESSION_PROMPT.md  Prompt para colar no começo de uma sessão com um assis
 CLAUDE.md               Regras do projeto para assistentes de IA
 .claude/skills/         Skills de revisão para assistentes de IA (ponytail-review, ponytail-audit)
 .pre-commit-config.yaml Checagens que rodam a cada commit e no CI
-.github/workflows/      CI (lint + dbt build/test)
+.github/workflows/      CI (lint, text, dbt), Pages, a atualização manual dos dados
 .actrc                  Fixa a imagem do runner para rodar o CI localmente com act
 .env                    Credenciais e host locais (no .gitignore)
 ```
@@ -340,6 +340,17 @@ CLAUDE.md               Regras do projeto para assistentes de IA
    roda `dbt seed`, `dbt run` e `dbt test`. Pode rodar de novo quando
    quiser, inclusive logo depois de apagar o PostgreSQL por completo (veja
    abaixo).
+
+> [!NOTE]
+> **Atualizando para a versão 2.0.0?** O banco agora é o PostgreSQL 19, que não consegue
+> abrir a pasta de dados que uma versão anterior deixou no volume `pgdata`, então o
+> `./rebuild.sh` para na subida do contêiner. Apague o volume com `docker compose down -v` e
+> rode o `./rebuild.sh` de novo: nada se perde, porque tudo volta a partir de `data/raw/`.
+>
+> A porta agora também só é publicada em `127.0.0.1`, então o banco não pode ser acessado
+> de outra máquina. O `./rebuild.sh` (pelo `lotofacil init-db`) também cria o papel
+> `lotofacil_reader`, que o servidor MCP usa. A pasta `workspace/` e o notebook de rascunho
+> dela saíram: os notebooks do relatório, em `notebooks/`, ficam no lugar deles.
 
 ## Referência da CLI
 
@@ -445,11 +456,11 @@ de cada janela sempre somam 100.
 
 `ball_gap` traz, por dezena, o `current_gap_qtty` (concursos desde a última
 aparição; 0 se ela saiu no concurso mais recente) ao lado do `max_gap_qtty`
-e do `avg_gap_avg` (o maior atraso e o atraso médio que ela já teve entre
-duas aparições seguidas), para dar para ver se o atraso atual é incomum
-para aquela dezena. `max_gap_qtty`/`avg_gap_avg` só contam atrasos já
-encerrados, então uma dezena pode estar batendo o próprio recorde
-(`current_gap_qtty` maior que o próprio `max_gap_qtty`) até esse atraso
+e do `avg_gap_avg` (o maior intervalo e o intervalo médio que ela já teve
+entre duas aparições seguidas), para dar para ver se o intervalo atual é
+incomum para aquela dezena. `max_gap_qtty`/`avg_gap_avg` só contam
+intervalos já encerrados, então uma dezena pode estar batendo o próprio recorde
+(`current_gap_qtty` maior que o próprio `max_gap_qtty`) até esse intervalo
 terminar.
 
 `ball_quintets` tem uma linha para cada combinação possível de 5 das 25
@@ -599,7 +610,7 @@ request; o Pages publica o relatório quando o pull request entrar na `main`.
 
 O workflow continua no repositório caso isso mude. Ativado e disparado pela
 aba Actions, ele busca os concursos novos, monta e testa tudo do mesmo jeito
-que o job `dbt`, gera o relatório de novo e abre um pull request
+que o job `dbt`, gera o relatório de novo, roda de novo os notebooks e abre um pull request
 `data/contest-<número>` com merge automático. Ele para se ainda houver um pull
 request `data/*` aberto e nunca faz push na `main`. Ele abre o pull request
 com o token de um aplicativo do GitHub (um GitHub App), porque eventos feitos

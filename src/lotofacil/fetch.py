@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 from pathlib import Path
 from typing import NamedTuple
@@ -17,17 +18,34 @@ def _output_path(contest_number: int, data_dir: Path) -> Path:
     return data_dir / f"{contest_number}.json"
 
 
+class IncompleteContestError(RuntimeError):
+    """The API lists the contest but has not published it in full yet."""
+
+
 def save_contest(contest_number: int, data_dir: Path | None = None) -> Path:
-    """Fetch one contest and save it to `data_dir/<contest_number>.json`."""
+    """Fetch one contest and save it to `data_dir/<contest_number>.json`.
+
+    Raises IncompleteContestError, and saves nothing, when the API has not published the
+    contest in full yet (see is_complete).
+    """
     data_dir = data_dir or settings.lotofacil_data_dir
     data_dir.mkdir(parents=True, exist_ok=True)
 
-    return _write(fetch_contest(contest_number), contest_number, data_dir)
+    payload = fetch_contest(contest_number)
+    if not is_complete(payload):
+        raise IncompleteContestError(
+            f"Contest {contest_number} is not published in full yet; nothing was saved for it"
+        )
+    return _write(payload, contest_number, data_dir)
 
 
 def _write(payload: dict, contest_number: int, data_dir: Path) -> Path:
+    """Write the payload to a temporary file and rename it, so an interrupted write never
+    leaves a truncated JSON file behind."""
     path = _output_path(contest_number, data_dir)
-    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary = path.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(temporary, path)
     return path
 
 
@@ -59,8 +77,10 @@ def save_latest(data_dir: Path | None = None) -> Path:
 
 
 def _next_contest_number(data_dir: Path) -> int:
-    existing = [int(p.stem) for p in data_dir.glob("*.json") if p.stem.isdigit()]
-    return max(existing) + 1 if existing else 1
+    """The first contest number, from 1, with no file yet: after the last one saved, or the
+    first hole left by a manual `lotofacil fetch`, so a sync never skips a contest."""
+    existing = {int(p.stem) for p in data_dir.glob("*.json") if p.stem.isdigit()}
+    return next(n for n in range(1, len(existing) + 2) if n not in existing)
 
 
 class SyncResult(NamedTuple):
@@ -87,7 +107,7 @@ def is_complete(payload: dict) -> bool:
 
 
 def sync_new_contests(data_dir: Path | None = None, delay_seconds: float = 0.2) -> SyncResult:
-    """Fetch every contest after the highest one saved, up to the latest the API publishes.
+    """Fetch every contest from the first one missing, up to the latest the API publishes.
 
     Asks the API for its latest contest first, so an API error (down, blocked, timing out) raises
     instead of reading as "no new contests". A contest not yet published in full stops the sync
@@ -99,6 +119,8 @@ def sync_new_contests(data_dir: Path | None = None, delay_seconds: float = 0.2) 
     latest = fetch_latest_contest_number()
     fetched: list[int] = []
     for contest_number in range(_next_contest_number(data_dir), latest + 1):
+        if _output_path(contest_number, data_dir).exists():
+            continue
         payload = fetch_contest(contest_number)
         if not is_complete(payload):
             return SyncResult(fetched, contest_number)

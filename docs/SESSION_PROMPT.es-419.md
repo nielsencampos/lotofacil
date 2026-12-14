@@ -46,13 +46,16 @@ Cómo trabajamos:
 
 Pruebas:
 - Todas las revisiones estáticas, las mismas del CI: `uv run pre-commit run --all-files`
-  (codespell, ruff check, ruff format, sqlfluff)
+  (codespell, ruff check, ruff format, sqlfluff y la revisión de que el diccionario de datos y
+  los notebooks coinciden con sus generadores)
 - Documentos en portugués de Brasil o en español latinoamericano, después de cambiar un
   *.pt-BR.md o un *.es-419.md (requiere Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`
-- Las estadísticas del informe: `uv run pytest`. Después de un cambio en los datos, los modelos
-  o el informe, vuelve a generarlo con `uv run lotofacil report` (el CI falla si está
-  desactualizado) y luego vuelve a ejecutar los notebooks del informe con
+- Las estadísticas del informe y el servidor MCP: `uv run pytest` (después de
+  `uv sync --extra mcp`) y, con la base de datos construida, `uv run pytest -m database`.
+  Después de un cambio en los datos, los modelos o el informe, vuelve a generarlo con
+  `uv run lotofacil report` (el CI falla si está desactualizado, igual que
+  `uv run lotofacil report --check`) y luego vuelve a ejecutar los notebooks del informe con
   `uv run python scripts/notebooks.py`.
 - Build completo y tests de dbt: `./rebuild.sh`. Después de cambiar un modelo dbt, ejecútalo dos
   veces: una después de `docker compose down -v` y otra sobre la base de datos ya poblada.
@@ -73,7 +76,7 @@ Reglas que es fácil romper:
   (`config.meta.description_es_419`); después de cambiar una, vuelve a generar el diccionario de
   datos: `uv run python scripts/data_dictionary.py`.
 - Todo cambio en un documento trilingüe (README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT,
-  SECURITY, este prompt, el informe de estadísticas) actualiza las versiones en inglés, en
+  SECURITY, este prompt, el informe de estadísticas, los notebooks del informe) actualiza las versiones en inglés, en
   portugués de Brasil y en español latinoamericano en el mismo PR.
 
 Trabajo pendiente: ROADMAP.md y los issues abiertos en GitHub (`gh issue list`). Revísalos antes

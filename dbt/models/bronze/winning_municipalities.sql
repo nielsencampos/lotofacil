@@ -2,7 +2,7 @@
 -- listaMunicipioUFGanhadores, with proper types and English column names.
 -- Most contests have no winners at the top prize tier, so this table has
 -- far fewer rows than there are contests. Dropped because they carry no
--- information (verified across all 10,546 rows): `serie` and
+-- information (verified across all 10,652 rows as of contest 3853): `serie` and
 -- `nomeFatansiaUL` (always an empty string) and `posicao` (always 1).
 -- `winner_index` is the entry's position in the source array; it is what
 -- makes a row unique, since `posicao` can't tell rows apart.

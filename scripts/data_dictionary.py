@@ -18,20 +18,15 @@ import argparse
 import re
 import sys
 import tomllib
-from dataclasses import dataclass, field
-from pathlib import Path
 
-import yaml
+# The yml reader is shared with the notebooks and the MCP server.
+from lotofacil.dictionary import ROOT, Table, read_tables
 
-ROOT = Path(__file__).resolve().parent.parent
-DBT = ROOT / "dbt"
 OUTPUT = {
     "en": ROOT / "docs" / "DATA_DICTIONARY.md",
     "pt-BR": ROOT / "docs" / "DATA_DICTIONARY.pt-BR.md",
     "es-419": ROOT / "docs" / "DATA_DICTIONARY.es-419.md",
 }
-# The config.meta key that holds each translation.
-META_KEYS = {"pt-BR": "description_pt_br", "es-419": "description_es_419"}
 SCHEMAS = ["transient", "bronze", "silver", "gold"]
 
 TEXT = {lang: ROOT / "scripts" / f"data_dictionary.{lang}.toml" for lang in OUTPUT}
@@ -51,48 +46,6 @@ CODE = re.compile(
     r"|(?<=Primary key: )\w+|(?<=Chave primária: )\w+|(?<=Clave primaria: )\w+"
     r"|\b(?:yyyymmdd|aaaammdd)\b"
 )
-
-
-@dataclass
-class Table:
-    schema: str
-    name: str
-    seed: bool
-    text: dict[str, str]
-    columns: list[tuple[str, dict[str, str]]] = field(default_factory=list)
-
-
-def describe(node: dict, where: str, errors: list[str]) -> dict[str, str]:
-    """The descriptions of a yml node in every language, recording any that is missing."""
-    meta = (node.get("config") or {}).get("meta") or {}
-    text = {"en": (node.get("description") or "").strip()}
-    text |= {lang: (meta.get(key) or "").strip() for lang, key in META_KEYS.items()}
-    labels = {"en": "description"} | {lang: f"config.meta.{k}" for lang, k in META_KEYS.items()}
-    for lang, label in labels.items():
-        if not text[lang]:
-            errors.append(f"{where}: no {label}")
-    return text
-
-
-def read_tables(errors: list[str]) -> list[Table]:
-    """Every source, model and seed in the dbt yml files, in file order."""
-    tables = []
-    for path in sorted(DBT.glob("models/*/_*.yml")) + sorted(DBT.glob("seeds/_*.yml")):
-        doc = yaml.safe_load(path.read_text(encoding="utf-8"))
-        rel = path.relative_to(ROOT)
-        entries = []
-        for source in doc.get("sources", []):
-            entries += [(source.get("schema", source["name"]), t, False) for t in source["tables"]]
-        entries += [(path.parent.name, m, False) for m in doc.get("models", [])]
-        entries += [("bronze", s, True) for s in doc.get("seeds", [])]
-        for schema, node, seed in entries:
-            where = f"{rel}: {node['name']}"
-            table = Table(schema, node["name"], seed, describe(node, where, errors))
-            for column in node.get("columns", []):
-                text = describe(column, f"{where}.{column['name']}", errors)
-                table.columns.append((column["name"], text))
-            tables.append(table)
-    return tables
 
 
 def code(text: str) -> str:

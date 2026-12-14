@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/logo-wordmark.svg" alt="lotofacil logo: a 5x5 grid of 25 balls with 15 lit up, next to the name, the tagline Data pipeline and statistics, Lotofácil, and Python, dbt, PostgreSQL" width="480">
+  <img src="docs/assets/logo-wordmark.svg" alt="lotofacil logo: a 5x5 grid of 25 balls with 15 lit up, next to the name, the tagline Data pipeline and statistics, Lotofácil, and Python, dbt, PostgreSQL and MCP" width="480">
 </p>
 
 # lotofacil
@@ -14,7 +14,7 @@
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 ![Claude](https://img.shields.io/badge/Claude-claude--code-D97757?logo=anthropic&logoColor=white)
 
-Data pipeline for Lotofacil (a Brazilian lottery) with insights.
+Descriptive stats for Lotofácil, a Brazilian lottery: dbt medallion on PostgreSQL, trilingual report, read-only MCP.
 
 > [!IMPORTANT]
 > **A study project, not a way to win.** This is a data engineering and descriptive
@@ -279,7 +279,7 @@ docs/SESSION_PROMPT.md  Prompt to paste at the start of a session with an AI ass
 CLAUDE.md               Project rules for AI assistants
 .claude/skills/         Review skills for AI assistants (ponytail-review, ponytail-audit)
 .pre-commit-config.yaml Checks run on every commit and in CI
-.github/workflows/      CI (lint + dbt build/test)
+.github/workflows/      CI (lint, text, dbt), Pages, the manual data update
 .actrc                  Pins the runner image for local CI runs via act
 .env                    Local credentials/host config (gitignored)
 ```
@@ -313,7 +313,7 @@ CLAUDE.md               Project rules for AI assistants
    new". Run it again any time to pick up newly drawn contests (see
    [Updating the data](#updating-the-data)). Does not require PostgreSQL.
 
-3. Load them into PostgreSQL and build the bronze models:
+3. Load them into PostgreSQL and build every layer:
 
    ```bash
    ./rebuild.sh
@@ -323,6 +323,17 @@ CLAUDE.md               Project rules for AI assistants
    `transient.raw` schema/table, (re)loads every JSON file in `data/raw/`,
    then runs `dbt seed`, `dbt run`, and `dbt test`. Safe to re-run any time,
    including right after killing PostgreSQL entirely — see below.
+
+> [!NOTE]
+> **Upgrading to version 2.0.0?** The database is now PostgreSQL 19, which cannot
+> open the data folder an older version left in the `pgdata` volume, so `./rebuild.sh` stops
+> at the container start. Drop the volume with `docker compose down -v` and run
+> `./rebuild.sh` again: nothing is lost, since everything comes back from `data/raw/`.
+>
+> The port is also published on `127.0.0.1` only now, so the database cannot be reached
+> from another machine. `./rebuild.sh` (through `lotofacil init-db`) also creates the
+> `lotofacil_reader` role the MCP server uses. The `workspace/` folder and its sandbox
+> notebook are gone: the report notebooks in `notebooks/` take their place.
 
 ## CLI reference
 
@@ -571,7 +582,7 @@ request; Pages publishes the report once it is merged.
 
 The workflow is kept in case that changes. When enabled and run from the
 Actions tab, it fetches the new contests, builds and tests them the way the
-`dbt` job does, rebuilds the report and opens a `data/contest-<number>` pull
+`dbt` job does, rebuilds the report, reruns the notebooks and opens a `data/contest-<number>` pull
 request with auto-merge. It stops if a `data/*` pull request is still open
 and never pushes to `main`. It opens the pull request with a GitHub App token
 (events made with `GITHUB_TOKEN` start no other workflows, so CI would not run

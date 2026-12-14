@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/logo-wordmark.svg" alt="Logo de lotofacil: una cuadrícula de 5x5 con 25 bolas, 15 de ellas encendidas, junto al nombre, el lema Data pipeline and statistics, Lotofácil, y Python, dbt, PostgreSQL" width="480">
+  <img src="docs/assets/logo-wordmark.svg" alt="Logo de lotofacil: una cuadrícula de 5x5 con 25 bolas, 15 de ellas encendidas, junto al nombre, el lema Data pipeline and statistics, Lotofácil, y Python, dbt, PostgreSQL y MCP" width="480">
 </p>
 
 # lotofacil
@@ -14,7 +14,7 @@
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 ![Claude](https://img.shields.io/badge/Claude-claude--code-D97757?logo=anthropic&logoColor=white)
 
-Pipeline de datos de la Lotofácil (una lotería brasileña), con análisis.
+Estadística descriptiva de la Lotofácil, una lotería brasileña: pipeline dbt medallion en PostgreSQL, informe trilingüe y servidor MCP de solo lectura.
 
 > [!IMPORTANT]
 > **Un proyecto de estudio, no una forma de ganar.** Es un proyecto de ingeniería de datos
@@ -285,7 +285,7 @@ docs/SESSION_PROMPT.md  Prompt para pegar al inicio de una sesión con un asiste
 CLAUDE.md               Reglas del proyecto para asistentes de IA
 .claude/skills/         Skills de revisión para asistentes de IA (ponytail-review, ponytail-audit)
 .pre-commit-config.yaml Revisiones que corren en cada commit y en el CI
-.github/workflows/      CI (lint + dbt build/test)
+.github/workflows/      CI (lint, text, dbt), Pages, la actualización manual de los datos
 .actrc                  Fija la imagen del runner para correr el CI localmente con act
 .env                    Credenciales y host locales (en el .gitignore)
 ```
@@ -330,6 +330,19 @@ CLAUDE.md               Reglas del proyecto para asistentes de IA
    `transient.raw`, (re)carga todos los archivos JSON de `data/raw/` y luego ejecuta
    `dbt seed`, `dbt run` y `dbt test`. Se puede volver a ejecutar cuando quieras,
    incluso justo después de eliminar PostgreSQL por completo (ver más abajo).
+
+> [!NOTE]
+> **¿Vas a actualizar a la versión 2.0.0?** La base de datos ahora es PostgreSQL 19,
+> que no puede abrir la carpeta de datos que una versión anterior dejó en el volumen
+> `pgdata`, así que `./rebuild.sh` se detiene al levantar el contenedor. Hay que borrar el
+> volumen con `docker compose down -v` y volver a ejecutar `./rebuild.sh`: no se pierde nada,
+> porque todo vuelve a salir de `data/raw/`.
+>
+> Además, el puerto ahora se publica solo en `127.0.0.1`, así que no se puede acceder a la
+> base de datos desde otra máquina. `./rebuild.sh` (a través de `lotofacil init-db`) también
+> crea el rol `lotofacil_reader`, que usa el servidor MCP. La carpeta `workspace/` y su
+> notebook de pruebas ya no existen: los notebooks del informe, en `notebooks/`, los
+> reemplazan.
 
 ## Referencia de la CLI
 
@@ -456,8 +469,8 @@ mismos números, tablas y gráficos, calculados con las propias funciones del in
 una celda comprueba que coinciden con `uv run lotofacil report`. Después del informe
 viene una consulta para cada tabla silver y gold, con la descripción de la tabla y
 de sus columnas tomada de los archivos yml de dbt. Los notebooks están en el
-repositorio con sus salidas, así que se pueden leer en GitHub, donde solo no se ven
-las tablas interactivas (las de itables, que necesitan Jupyter).
+repositorio con sus salidas, así que se pueden leer en GitHub; lo único que no se ve
+ahí son las tablas interactivas (las de itables, que necesitan Jupyter).
 
 ```bash
 uv sync --group notebook
@@ -583,7 +596,7 @@ pull request; Pages publica el informe una vez que se hace el merge.
 
 El workflow se conserva por si eso cambia. Si se habilita y se ejecuta desde la pestaña
 Actions, obtiene los concursos nuevos, los procesa y corre las mismas pruebas que el job
-`dbt`, vuelve a generar el informe y abre un pull request `data/contest-<number>` con
+`dbt`, vuelve a generar el informe, vuelve a ejecutar los notebooks y abre un pull request `data/contest-<number>` con
 merge automático. Se detiene si todavía hay un pull request `data/*` abierto y nunca
 hace push a `main`. Abre el pull request con un token de una GitHub App (los eventos
 creados con `GITHUB_TOKEN` no disparan otros workflows, así que CI no se ejecutaría en

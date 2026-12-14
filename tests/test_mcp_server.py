@@ -294,6 +294,15 @@ def test_reader_role_settings_are_set_on_the_server():
 
 
 @pytest.mark.database
+def test_every_reader_connection_sets_the_server_timeout():
+    # report_tests reads gold through reader() directly, not through fetch(): the timeout
+    # must come from reader() itself.
+    with queries.reader() as conn:
+        assert conn.execute("show statement_timeout").fetchone() == (queries.TIMEOUT,)
+        assert conn.execute("show transaction_read_only").fetchone() == ("on",)
+
+
+@pytest.mark.database
 @pytest.mark.parametrize(
     "statement",
     [
@@ -410,6 +419,14 @@ async def test_tools_answer_from_the_database(client):
     for pair in pairs.structured_content["rows"]:
         assert 1 in (pair["contest_a_nbr"], pair["contest_b_nbr"])
         assert pair["shared_ball_qtty"] >= 13
+    keys = [(r["contest_b_nbr"], r["contest_a_nbr"]) for r in pairs.structured_content["rows"]]
+    assert keys == sorted(keys, reverse=True)
+    assert pairs.structured_content["truncated"] is False
+    one_pair = await client.call_tool(
+        "similar_contests", {"contest_nbr": 1, "min_shared": 13, "limit": 1}
+    )
+    assert one_pair.structured_content["row_count"] == 1
+    assert one_pair.structured_content["truncated"] is (len(keys) > 1)
 
     rows = await client.call_tool(
         "read_table",

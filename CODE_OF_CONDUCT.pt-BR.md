@@ -36,7 +36,7 @@ o projeto publicamente.
 ## Como denunciar
 
 Se você sofrer ou presenciar um comportamento inaceitável, denuncie entrando em contato com
-o mantenedor do projeto.
+o mantenedor do projeto, [nielsencampos](https://github.com/nielsencampos) no GitHub.
 
 ## Aplicação
 

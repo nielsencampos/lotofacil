@@ -78,7 +78,8 @@ jobs:
         with:
           enable-cache: true
 
-      - run: uv sync --locked
+      # The notebook group reruns the report notebooks with the new data.
+      - run: uv sync --locked --group notebook
 
       # Fails when the API errors (down, blocked, timing out); a contest not published in full
       # yet is left for a later run.
@@ -107,6 +108,7 @@ jobs:
           uv run dbt run --project-dir dbt --profiles-dir dbt
           uv run dbt test --project-dir dbt --profiles-dir dbt
           uv run lotofacil report
+          uv run python scripts/notebooks.py
 
       - name: Open the pull request with auto-merge
         if: steps.fetch.outputs.new == 'true'
@@ -126,9 +128,9 @@ jobs:
           git config user.name "${APP_SLUG}[bot]"
           git config user.email "${user_id}+${APP_SLUG}[bot]@users.noreply.github.com"
           git switch -c "$branch"
-          git add data/raw docs/report
+          git add data/raw docs/report notebooks
           git commit -m "Add $contests"
           git push origin "$branch"
           gh pr create --base main --head "$branch" --title "Add $contests" --body \
-            "Fetched by the [Update data workflow]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID): the new JSON files from the Caixa API and the rebuilt report. dbt build and tests passed in that run. Auto-merge lands it when CI passes."
+            "Fetched by the [Update data workflow]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID): the new JSON files from the Caixa API, the rebuilt report and the rerun notebooks. dbt build and tests passed in that run. Auto-merge lands it when CI passes."
           gh pr merge "$branch" --auto --squash

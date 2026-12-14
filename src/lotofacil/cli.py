@@ -23,7 +23,20 @@ def fetch(
     latest: bool = typer.Option(False, help="Fetch only the most recent contest."),
     data_dir: Path | None = typer.Option(None, help="Directory to save JSON files into."),
 ) -> None:
-    """Fetch one contest, a range of contests, or the latest contest from the API."""
+    """Fetch one contest, a range of contests, or the latest contest from the API.
+
+    A contest the API has not published in full yet is not saved: the command stops there.
+    """
+    try:
+        _fetch(contest, start, end, latest, data_dir)
+    except fetch_module.IncompleteContestError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(1) from error
+
+
+def _fetch(
+    contest: int | None, start: int | None, end: int | None, latest: bool, data_dir: Path | None
+) -> None:
     if latest:
         path = fetch_module.save_latest(data_dir)
         typer.echo(f"Saved latest contest to {path}")

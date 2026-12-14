@@ -1,26 +1,20 @@
 """Table and column descriptions for the MCP server, read from the dbt yml files.
 
-The yml files hold every description in English (`description`), Brazilian Portuguese
-(`config.meta.description_pt_br`) and Latin American Spanish (`config.meta.description_es_419`),
-the same source as docs/DATA_DICTIONARY.md. PostgreSQL comments only carry the English text, so
-the server reads the yml to offer all three. A text missing
-in the chosen language falls back to English.
+The yml files hold every description in English, Brazilian Portuguese and Latin American
+Spanish (read by lotofacil.dictionary, the same source as docs/DATA_DICTIONARY.md). PostgreSQL
+comments only carry the English text, so the server reads the yml to offer all three. A text
+missing in the chosen language falls back to English.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from functools import cache
-from pathlib import Path
 
-import yaml
+from lotofacil import dictionary
 
-ROOT = Path(__file__).resolve().parents[3]
-MODELS = ROOT / "dbt" / "models"
 LAYERS = ("gold", "silver")
-LANGUAGES = ("en", "pt-BR", "es-419")
-# The config.meta key of each translation.
-META_KEYS = {"pt-BR": "description_pt_br", "es-419": "description_es_419"}
+LANGUAGES = dictionary.LANGUAGES
 
 
 @dataclass(frozen=True)
@@ -41,13 +35,14 @@ class Table:
         return f"{self.layer}.{self.name}"
 
 
+def pick(text: dict[str, str], language: str) -> str:
+    """The text in the language, on one line, or the English one when it has none."""
+    return " ".join(text[language].split()) or " ".join(text["en"].split())
+
+
 def describe(node: dict, language: str) -> str:
     """A yml node's description in the language, or in English when it has none."""
-    english = " ".join((node.get("description") or "").split())
-    if language == "en":
-        return english
-    meta = (node.get("config") or {}).get("meta") or {}
-    return " ".join((meta.get(META_KEYS[language]) or "").split()) or english
+    return pick(dictionary.texts(node), language)
 
 
 @cache
@@ -55,16 +50,16 @@ def tables(language: str = "en") -> tuple[Table, ...]:
     """Every gold and silver model in the yml files, in file order."""
     if language not in LANGUAGES:
         raise ValueError(f"Unknown language {language!r}; expected one of {LANGUAGES}")
-    found = []
-    for layer in LAYERS:
-        for path in sorted((MODELS / layer).glob("_*.yml")):
-            doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-            for model in doc.get("models", []):
-                columns = [
-                    Column(c["name"], describe(c, language)) for c in model.get("columns", [])
-                ]
-                found.append(Table(layer, model["name"], describe(model, language), columns))
-    return tuple(found)
+    return tuple(
+        Table(
+            t.schema,
+            t.name,
+            pick(t.text, language),
+            [Column(name, pick(text, language)) for name, text in t.columns],
+        )
+        for t in dictionary.read_tables()
+        if t.schema in LAYERS and not t.seed
+    )
 
 
 def find(name: str, language: str = "en") -> Table | None:

@@ -12,9 +12,10 @@ Thanks for your interest in contributing to this project!
    git clone https://github.com/<your-username>/lotofacil.git
    cd lotofacil
    ```
-3. Install [uv](https://docs.astral.sh/uv/) and sync dependencies:
+3. Install [uv](https://docs.astral.sh/uv/) and sync dependencies, with the `mcp` extra and the
+   `notebook` group so the MCP server's tests and the notebooks run too:
    ```bash
-   uv sync
+   uv sync --extra mcp --group notebook
    ```
 4. Install the pre-commit hooks, once:
    ```bash
@@ -40,14 +41,16 @@ this pipeline.
 
 - Branch off `main` for your change; keep commits focused on one logical change each.
 - The pre-commit hooks run on every commit: codespell (English spelling), Ruff (lint and
-  format) and sqlfluff (dbt models and tests). Run them on everything with
+  format), sqlfluff (dbt models and tests), and two checks that the data dictionary and the
+  notebooks match their generators. Run them on everything with
   `uv run pre-commit run --all-files`. CI runs the same hooks.
 - If you change a `*.pt-BR.md` or `*.es-419.md` file, check it with LanguageTool (needs Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.
   CI runs it too.
-- If you touch the report (`src/lotofacil/report/`), run `uv run pytest`. After any change
+- If you touch the report (`src/lotofacil/report/`) or the MCP server, run `uv run pytest`,
+  and `uv run pytest -m database` against the built database. After any change
   to the data, the models or the report, rebuild it with `uv run lotofacil report` and commit
-  `docs/report/`; CI fails when it is out of date. Then rerun the report notebooks with
+  `docs/report/`; CI fails when it is out of date (`uv run lotofacil report --check`). Then rerun the report notebooks with
   `uv run python scripts/notebooks.py` and commit `notebooks/`; to change a notebook, edit
   `scripts/notebooks.py` or `scripts/notebooks.*.toml`, never the `.ipynb`.
 - If you touch a dbt model, run `./rebuild.sh` twice (once after `docker compose down -v`,
@@ -61,7 +64,9 @@ this pipeline.
   pre-commit hook fails if you forget.
 - Docs are in three languages: `README.md` (English, the main one), `README.pt-BR.md` and
   `README.es-419.md`, and the same for ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, the
-  session prompt and the report's texts. Change all three versions in the same pull request.
+  session prompt, the report's texts and the notebooks' (`scripts/notebooks.*.toml`); the data
+  dictionary and the MCP descriptions come from the yml descriptions above. Change all three
+  versions in the same pull request.
 - Optionally, validate CI locally with [`act`](https://github.com/nektos/act) (see the README's
   "Running it locally with act" section). Stop the `db` container first
   (`docker compose stop db`) so `act`'s own Postgres service can bind port 5432, and bring it

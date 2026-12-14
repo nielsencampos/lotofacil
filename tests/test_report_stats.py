@@ -138,3 +138,26 @@ def test_formatting():
     assert fmt.percent(38.68, "es-419") == "38.7%"
     assert fmt.day(date(2026, 9, 21), "es-419") == "21/09/2026"
     assert fmt.p_value(0.0003, "es-419") == "< 0.001"
+
+
+# Reference values from scipy.stats.chi2.sf, which the report used before chi2_sf replaced it.
+@pytest.mark.parametrize(
+    ("x", "df", "expected"),
+    [
+        (3.841458820694124, 1, 0.05),
+        (5.991464547107979, 2, 0.05),
+        (36.41502850180731, 24, 0.05),
+        (50.0, 24, 0.0014159729740810224),
+        (12.0, 7, 0.10055886850835878),
+        (0.3, 3, 0.9600284803068776),
+    ],
+)
+def test_chi2_sf_matches_the_reference_values(x, df, expected):
+    assert stats.chi2_sf(x, df) == pytest.approx(expected, rel=1e-12)
+
+
+def test_chi2_sf_edges():
+    assert stats.chi2_sf(0.0, 5) == 1.0
+    assert stats.chi2_sf(1e4, 24) == 0.0
+    with pytest.raises(ValueError):
+        stats.chi2_sf(1.0, 0)

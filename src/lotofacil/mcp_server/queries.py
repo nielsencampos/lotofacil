@@ -44,7 +44,9 @@ class QueryError(Exception):
 
 @contextmanager
 def reader() -> Iterator[psycopg.Connection]:
-    """A connection as the read-only role, every transaction read-only and rolled back."""
+    """A connection as the read-only role, every transaction read-only, under the server's
+    own statement timeout (not only the role's default, which a session could change), and
+    rolled back."""
     try:
         conn = psycopg.connect(settings.mcp_conninfo, autocommit=False)
     except psycopg.Error:
@@ -56,6 +58,7 @@ def reader() -> Iterator[psycopg.Connection]:
         ) from None
     conn.read_only = True
     try:
+        conn.execute(sql.SQL("set local statement_timeout = {}").format(sql.Literal(TIMEOUT)))
         yield conn
     finally:
         conn.rollback()
@@ -85,7 +88,6 @@ def fetch(query: sql.Composable, params: Mapping[str, Any], limit: int) -> dict[
     """Run a query that ends in `limit %(limit)s`; rows as objects, and whether more exist."""
     check_limit(limit)
     with reader() as conn:
-        conn.execute(sql.SQL("set local statement_timeout = {}").format(sql.Literal(TIMEOUT)))
         try:
             cursor = conn.execute(query, {**params, "limit": limit + 1})
         except psycopg.errors.QueryCanceled as error:

@@ -3,9 +3,10 @@
     hex chars (52 bits) cast to bigint. Unlike row_number(), the same input
     always produces the same id across rebuilds, so ids stay stable when new
     rows show up. 52 bits (not 64) on purpose: it stays below 2^53, so the id
-    survives JavaScript/Excel/BI tools without losing precision. With ~2k
-    rows the collision odds are negligible (~4e-10), and each model that uses
-    this has a unique test on the id to catch one if it ever happens.
+    survives JavaScript/Excel/BI tools without losing precision. Even for the
+    largest table keyed this way (fact_ball_draws, about 58k rows as of
+    contest 3853) the collision odds are negligible (~4e-7), and each model
+    that uses this has a unique test on the id to catch one if it ever happens.
 
     NULLs are coalesced to a sentinel so (NULL, 'a') and ('a', NULL) can't
     hash to the same value.

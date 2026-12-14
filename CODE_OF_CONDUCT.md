@@ -32,7 +32,8 @@ This Code of Conduct applies within all project spaces and when representing the
 
 ## Reporting
 
-If you experience or witness unacceptable behavior, please report it by contacting the project maintainer.
+If you experience or witness unacceptable behavior, please report it by contacting the project maintainer,
+[nielsencampos](https://github.com/nielsencampos) on GitHub.
 
 ## Enforcement
 

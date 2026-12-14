@@ -43,12 +43,15 @@ How we work:
 
 Testing:
 - All static checks, the same as CI: `uv run pre-commit run --all-files`
-  (codespell, ruff check, ruff format, sqlfluff)
+  (codespell, ruff check, ruff format, sqlfluff, and that the data dictionary and the notebooks
+  match their generators)
 - Brazilian Portuguese and Latin American Spanish docs, after changing a *.pt-BR.md or a
   *.es-419.md (needs Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`
-- The report's statistics: `uv run pytest`. After a change to the data, the models or the
-  report, rebuild it with `uv run lotofacil report` (CI fails on a stale one), then rerun the
+- The report's statistics and the MCP server: `uv run pytest` (after `uv sync --extra mcp`),
+  and `uv run pytest -m database` against the built database. After a change to the data, the
+  models or the report, rebuild it with `uv run lotofacil report` (CI fails on a stale one, as
+  `uv run lotofacil report --check` does), then rerun the
   report notebooks with `uv run python scripts/notebooks.py`.
 - Full build and dbt tests: `./rebuild.sh`. After changing a dbt model, run it twice: once after
   `docker compose down -v`, once over the populated database.
@@ -66,7 +69,7 @@ Rules that are easy to break:
   American Spanish (`config.meta.description_es_419`); after changing one, regenerate the data
   dictionary: `uv run python scripts/data_dictionary.py`.
 - Every change to a translated doc (README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, this
-  prompt, the statistics report) updates all three versions (English, Brazilian Portuguese, Latin
+  prompt, the statistics report, the report notebooks) updates all three versions (English, Brazilian Portuguese, Latin
   American Spanish) in the same PR.
 
 Open work: ROADMAP.md and the open issues on GitHub (`gh issue list`). Check them before relying on

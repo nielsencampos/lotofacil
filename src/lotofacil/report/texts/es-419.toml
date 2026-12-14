@@ -33,8 +33,8 @@ números sacados de 25, todas las combinaciones con la misma probabilidad. Ese v
 de cálculos exactos, no de una simulación.</p>
 <p>El <strong>valor p</strong> indica con qué frecuencia un sorteo justo produciría una diferencia
 al menos tan grande como la observada. Un valor p pequeño (menor que 0.05) señala una diferencia
-mayor de la que el azar suele explicar; un valor p grande indica que los datos coinciden con un sorteo
-justo. Como el informe hace {{ tests }} pruebas, los valores p pasan por la <strong>corrección de
+mayor de la que el azar suele explicar; un valor p grande indica que los datos son
+compatibles con un sorteo justo, lo que no prueba que lo sea. Como el informe hace {{ tests }} pruebas, los valores p pasan por la <strong>corrección de
 Holm</strong>: cuantas más pruebas, más fácil es encontrar una diferencia por puro azar, y la
 corrección lo compensa.</p>
 """

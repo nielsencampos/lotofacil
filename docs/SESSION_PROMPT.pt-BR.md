@@ -45,12 +45,15 @@ Como trabalhamos:
 
 Testes:
 - Todas as checagens estáticas, as mesmas do CI: `uv run pre-commit run --all-files`
-  (codespell, ruff check, ruff format, sqlfluff)
+  (codespell, ruff check, ruff format, sqlfluff e a checagem de que o dicionário de dados e os
+  notebooks batem com os geradores deles)
 - Documentos em português e em espanhol, depois de mudar um *.pt-BR.md ou um *.es-419.md
   (precisa de Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`
-- As estatísticas do relatório: `uv run pytest`. Depois de mudar os dados, os modelos ou o
-  relatório, gere-o de novo com `uv run lotofacil report` (o CI falha se ele estiver velho) e
+- As estatísticas do relatório e o servidor MCP: `uv run pytest` (depois de
+  `uv sync --extra mcp`) e, com o banco construído, `uv run pytest -m database`. Depois de mudar
+  os dados, os modelos ou o relatório, gere-o de novo com `uv run lotofacil report` (o CI falha
+  se ele estiver velho, assim como o `uv run lotofacil report --check`) e
   depois rode de novo os notebooks do relatório com `uv run python scripts/notebooks.py`.
 - Build completo e testes do dbt: `./rebuild.sh`. Depois de mudar um modelo dbt, rode duas vezes:
   uma depois de `docker compose down -v` e outra com o banco já populado.
@@ -68,7 +71,7 @@ Regras fáceis de quebrar:
   arquivos yml do dbt, em inglês, em português (`config.meta.description_pt_br`) e em espanhol
   (`config.meta.description_es_419`); depois de mudar uma, gere de novo o dicionário de dados: `uv run python scripts/data_dictionary.py`.
 - Toda mudança num documento traduzido (README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY,
-  este prompt, o relatório de estatísticas) atualiza as três versões (inglês, português do Brasil
+  este prompt, o relatório de estatísticas, os notebooks do relatório) atualiza as três versões (inglês, português do Brasil
   e espanhol da América Latina) no mesmo PR.
 
 Trabalho em aberto: o ROADMAP.md e as issues abertas no GitHub (`gh issue list`). Confira os dois
