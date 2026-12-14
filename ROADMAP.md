@@ -58,22 +58,22 @@ checks before a merge.
   [README](README.md#notebooks)): the report rebuilt step by step, then one query for each
   silver and gold table.
 
-## Still to do in the MCP server
+## Done after version 2.0.0: free queries and prompts in the MCP server
 
-1. **Free queries.** A `query_sql` tool for `select` queries over gold and silver, kept
-   safe by the read-only role and the timeout, not by checking the SQL text. The role's
-   read-only and timeout defaults are not enough on their own: PostgreSQL lets a session
-   change them (`set transaction read write` as its first statement, `set statement_timeout`,
-   even `alter role` on itself). So the tool must run exactly one statement, wrapped by the
-   server (for example `select * from (...) as q limit n`), after the server's own
-   `set local statement_timeout`, in a read-only transaction.
-2. **Prompts.** Two or three templates: describe a contest, explain a section of the
-   report, look at sales against the accumulated prize.
+1. **Free queries.** `query_sql` runs one `select` of the host's own over gold and silver,
+   kept safe by PostgreSQL, not by checking the SQL text. The role's read-only and timeout
+   defaults were not enough on their own (a session can change them), so the text goes
+   into a cursor, which takes a single query, over the extended protocol, which refuses a
+   second statement; the rows come from `fetch`; the timeout is set first; and the role
+   lost `set_config()` and got a `temp_file_limit` only a superuser can change. The tests
+   try every known bypass against the real database.
+2. **Prompts.** `describe_contest`, `explain_report_section`, `sales_vs_prize` and
+   `check_a_claim`, in English, Portuguese or Spanish.
 
-The tool texts never call a number "due" or "hot" (a test checks the wording), and the
-only p-values they give come from the report, already corrected. With free SQL a model
-can compute anything, so there the rules become advice to the host, not something the
-server enforces.
+The tool and prompt texts never call a number "due" or "hot" (a test checks the wording),
+and the only p-values the fixed tools give come from the report, already corrected. With
+free SQL a model can compute anything, so there the rules become advice to the host, not
+something the server enforces.
 
 ## Next
 

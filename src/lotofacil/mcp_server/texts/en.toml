@@ -1,0 +1,115 @@
+# The MCP server's prompts, in English. pt-BR.toml and es-419.toml have the same keys.
+# A prompt's title, description and arguments are what the host shows a person choosing it;
+# its text is the message the host's model receives, with each {{ placeholder }} filled in. Every
+# sentence keeps the ground rules: describe and validate the past, never predict a draw.
+
+[describe_contest]
+title = "Describe a contest"
+description = "What one contest drew and paid, described from the data."
+arguments.contest_nbr = "Contest number."
+text = """
+Describe Lotofácil contest {{ contest_nbr }} from the data in the lotofacil tools. Call `get_contest`
+for it and give the date, the place, the 15 balls drawn, the winners and the prize of each tier
+(11 to 15 hits), the money collected and the accumulated prize. Put the winners in context: the
+statistics report compares each tier's winners with what the odds of a bet give, and the
+`lotofacil://rules` resource lists the known limits of the data (locations exist only for the
+15-hit tier, and money collected only from contest 429 on). If you mention similar contests
+(`similar_contests`), say that chance alone produces many such pairs.
+
+This describes the past. Every draw is independent, so nothing in this contest says anything
+about the next one: do not call any number due, hot, cold or more likely, and do not suggest
+numbers to bet.
+"""
+
+[explain_report_section]
+title = "Explain a section of the report"
+description = "One section of the statistics report, explained in plain language from the data."
+arguments.section = "Section: `fairness`, `frequency`, `odd`, `sum`, `runs`, `winners`, `money` or `similarity`."
+text = """
+Explain the "{{ section }}" section of the Lotofácil statistics report
+(https://nielsencampos.github.io/lotofacil/) in plain language, from the data in the lotofacil
+tools. Read the `lotofacil://rules` resource first. {{ hint }}
+
+When you give a p-value, give the adjusted one, name the correction (Holm) and say how many
+tests it covers. A large p-value means the counts are consistent with a fair draw, not that the
+draw is proven fair; a small one describes past counts. Neither says anything about the next
+draw, so do not call any number due, hot, cold or more likely, and do not suggest numbers to
+bet.
+"""
+
+[explain_report_section.hints]
+fairness = """
+The section runs four chi-square tests over every contest (ball frequency, odd and even, sum of
+the balls, runs). Call `report_tests`: it gives each statistic, the raw and the Holm-adjusted
+p-value, and the number of tests."""
+frequency = """
+The section compares how often each ball came out with a fair draw. Use `report_tests` for the
+frequency test and `ball_stats` for each ball's share of the balls drawn (about 4% each in a fair
+draw) and its gaps. Say that the shares and gaps describe the past only."""
+odd = """
+The section counts how many odd balls each draw has against the hypergeometric distribution.
+Use `report_tests` for the odd-and-even test, and `query_sql` over `gold.cube_contest` for the counts
+if they help."""
+sum = """
+The section compares the sum of the 15 balls of each draw with its distribution in a fair draw.
+Use `report_tests` for the sum test, and `query_sql` over `gold.cube_contest` for the sums if they
+help."""
+runs = """
+The section counts the blocks of consecutive numbers each draw forms, against a fair draw. Use
+`report_tests` for the runs test, and `query_sql` over `gold.cube_contest` if the counts help."""
+winners = """
+The section compares the winners of each tier with the number the odds of a bet give, with the
+bets estimated as `collected_amt / bet_price_amt` from contest 429 on. It has no p-value, because
+the bets are not independent of each other (many people play the same numbers). Use `query_sql`
+over `gold.cube_contest` for the totals."""
+money = """
+The section shows the share of the money collected that goes to prizes, by year, and what a bet
+returns at the current price (the expected value). Money collected starts at contest 429. Use
+`query_sql` over `gold.cube_contest` for the totals."""
+similarity = """
+The section counts the pairs of contests that share 13, 14 or 15 balls and compares them with
+what chance gives over all the pairs. Use `similar_contests` and `query_sql` over
+`gold.similar_contests`, and say that chance alone produces many such pairs."""
+
+[sales_vs_prize]
+title = "Sales against the accumulated prize"
+description = "How the money collected moves with the accumulated prize, the weekday and holidays."
+arguments.from_contest = "First contest (default 429, where money collected starts)."
+arguments.to_contest = "Last contest (default: the latest one)."
+range = "Look at contests {{ from_contest }} to {{ to_contest }}."
+range_to_latest = "Look at contest {{ from_contest }} and every one after it."
+text = """
+Describe how the money collected (`collected_amt`) moves with the accumulated prize, the weekday,
+holidays and the Independence Day special draws. {{ range }}
+Money collected starts at contest 429: before it the source has 0. Use `describe_tables` for the
+columns of `gold.cube_contest` and `query_sql` for the summaries (by bands of accumulated prize, by
+weekday, holiday or not), not raw rows.
+
+Report what goes together as a description of the past, not as a cause. If you run tests, say
+how many and correct the p-values (Holm). This is about the money people bet, never about the
+balls: nothing here says anything about the next draw, so do not suggest numbers to bet.
+"""
+
+[check_a_claim]
+title = "Check a claim against the data"
+description = "A claim about past draws, checked as a test stated up front and corrected for the number of comparisons."
+arguments.claim = "The claim to check, as someone said it."
+text = """
+Someone says: "{{ claim }}"
+
+Check it against the data in the lotofacil tools, as a validation exercise:
+
+1. Before you look at the data, restate the claim as a statement about past draws that the
+   data can test, and say what result would support it and what would contradict it. If the
+   claim is about the next draw, say that past draws cannot support it, since every draw is
+   independent, and check only what it says about the past.
+2. Count the comparisons the check makes. A claim about one ball had 25 balls as candidates,
+   so it is 25 comparisons, not one. Correct the p-values for them (Holm), or use `report_tests`
+   when one of the report's tests already covers the claim.
+3. Report what the data shows, with the corrected p-values and the number of comparisons.
+   A large p-value means the data is consistent with chance, not that the claim is proven
+   false; a small one describes past counts.
+
+Whatever the result, it says nothing about the next draw: do not call any number due, hot,
+cold or more likely, and do not suggest numbers to bet.
+"""

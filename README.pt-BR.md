@@ -106,15 +106,32 @@ O que ele oferece:
 
 - **Tools**: `describe_tables`, `read_table` (uma tabela, com colunas, filtros
   e ordenação, no máximo 500 linhas), `get_contest`, `ball_stats`,
-  `similar_contests`, `quintet_count` e `report_tests` (os testes de justiça do
-  relatório, com os p-valores corrigidos por Holm).
+  `similar_contests`, `quintet_count`, `report_tests` (os testes de justiça do
+  relatório, com os p-valores corrigidos por Holm) e `query_sql` (um `select` do
+  próprio host na gold e na silver, para o que as outras não respondem).
+- **Prompts**, na língua da `MCP_LANGUAGE`, que a pessoa escolhe no host:
+  `describe_contest`, `explain_report_section` (uma seção do relatório de
+  estatísticas), `sales_vs_prize` (a arrecadação em relação ao prêmio acumulado,
+  ao dia da semana e aos feriados) e `check_a_claim` (uma afirmação sobre
+  sorteios passados, conferida como um teste declarado antes e corrigido pelo
+  número de comparações). Todos pedem descrição ou validação, nunca previsão.
 - **Resources**: `lotofacil://rules` (as regras de base e as limitações
   conhecidas dos dados), `lotofacil://schema/gold` e `lotofacil://schema/silver`
   (todas as tabelas e colunas, descritas).
 
 Ele se conecta como `lotofacil_reader`, um papel que o `lotofacil init-db` cria
 e que só lê a gold e a silver (o dbt refaz a permissão depois de cada execução),
-em transações só de leitura com limite de 5 segundos. A senha é a
+em transações só de leitura com limite de 5 segundos. A `query_sql` não confere
+o texto do SQL; as regras são impostas pelo PostgreSQL. O texto vai para um cursor
+(`declare ... cursor for`), que aceita uma única consulta e nada mais, e as
+linhas vêm do `fetch`, então o limite de 500 linhas não depende do texto. O
+limite de tempo é definido antes de a consulta começar, e o papel não pode
+chamar `set_config()` nem mudar o próprio `temp_file_limit` (256 MB de disco
+temporário), então uma consulta não consegue afrouxar nada disso. O
+`tests/test_mcp_server.py` tenta contra o banco real todos os desvios que
+conhece. Com SQL livre, o modelo do host consegue calcular qualquer coisa, então
+ali as regras de base são um conselho ao host, e não algo que o servidor
+garanta. A senha é a
 `MCP_POSTGRES_PASSWORD` do `.env`, e a `MCP_LANGUAGE` (`en`, `pt-BR` ou `es-419`) escolhe
 a língua das descrições de tabelas e colunas. Os textos que o modelo do host lê
 trazem as regras de base: frequências e intervalos descrevem o passado e não dizem

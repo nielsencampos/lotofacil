@@ -32,6 +32,29 @@ $$;
 ALTER ROLE lotofacil_reader SET default_transaction_read_only = on;
 ALTER ROLE lotofacil_reader SET statement_timeout = '5s';
 ALTER ROLE lotofacil_reader SET search_path = gold, silver;
+-- Unlike the two above, temp_file_limit can only be set by a superuser: the reader cannot
+-- change or reset it, even on its own role. It caps the disk a sort or a hash of query_sql can
+-- spill to.
+ALTER ROLE lotofacil_reader SET temp_file_limit = '256MB';
+
+-- query_sql runs one SELECT that the host's model writes. A SELECT cannot hold a SET, but it
+-- can call set_config() (to raise work_mem, say) and signal other sessions of its own role.
+-- Neither is needed by anyone but the owner, so take both away from PUBLIC: then no query can
+-- change a setting at all. The owner keeps them (a superuser does anyway).
+DO $$
+DECLARE
+    fn regprocedure;
+BEGIN
+    FOREACH fn IN ARRAY ARRAY[
+        'pg_catalog.set_config(text, text, boolean)',
+        'pg_catalog.pg_cancel_backend(integer)',
+        'pg_catalog.pg_terminate_backend(integer, bigint)'
+    ]::regprocedure[] LOOP
+        EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC', fn);
+        EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO %I', fn, current_user);
+    END LOOP;
+END
+$$;
 
 -- Every role may create temporary tables by default (TEMPORARY is granted to PUBLIC). The
 -- reader needs none, and a client that turns the read-only default off could fill the disk

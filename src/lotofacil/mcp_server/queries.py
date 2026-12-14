@@ -5,10 +5,18 @@ a statement timeout, and returns at most MAX_ROWS rows. The role's privileges (g
 select only) are what make it safe; the checks here only keep the answers small and the errors
 readable. Identifiers a caller passes are checked against information_schema and quoted, and
 values always go as query parameters.
+
+query_sql runs SQL text the host's model writes, and does not parse it. PostgreSQL itself
+holds it to the rules: the text goes into `declare ... cursor for`, which takes one query and
+nothing else, sent over the extended protocol, which refuses a second statement; the rows come
+from `fetch`, so the cap does not depend on the text; the transaction is read-only and the
+timeout is armed before the query starts; and the role can neither call set_config() nor
+change temp_file_limit (sql/schema.sql), so the query cannot loosen any of it.
 """
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from datetime import date, datetime
@@ -25,6 +33,9 @@ MAX_ROWS = 500
 DEFAULT_ROWS = 100
 TIMEOUT = "5s"
 LAYERS = ("gold", "silver")
+# query_sql answers: a longer value is cut, and rows stop once the answer passes the total.
+MAX_VALUE_CHARS = 2_000
+MAX_ANSWER_CHARS = 200_000
 
 Scalar = str | int | float | bool | None
 Operator = Literal["=", "<>", "<", "<=", ">", ">="]
@@ -162,3 +173,57 @@ def read_table(
         )
     query += sql.SQL(" limit %(limit)s")
     return fetch(query, params, limit)
+
+
+def cut(value: Any) -> tuple[Any, bool]:
+    """A JSON value, or its JSON text cut to MAX_VALUE_CHARS when it is longer; and whether it was
+    cut."""
+    text = json.dumps(value, ensure_ascii=False)
+    if len(text) <= MAX_VALUE_CHARS:
+        return value, False
+    return text[:MAX_VALUE_CHARS] + "...", True
+
+
+def query_sql(text: str, limit: int = DEFAULT_ROWS) -> dict[str, Any]:
+    """Run one query (select, with, values or table) as the read-only role; at most `limit`
+    rows, as lists in the order of `columns`."""
+    check_limit(limit)
+    if not text.strip():
+        raise QueryError("Give a query: select ... from gold.<table>")
+    with reader() as conn:
+        try:
+            # prepare=True sends it over the extended protocol: PostgreSQL then refuses more
+            # than one statement (psycopg sends a query without parameters as a simple query,
+            # which runs everything after a `;`).
+            conn.execute("declare q no scroll cursor for " + text, prepare=True)
+            cursor = conn.execute(sql.SQL("fetch forward {} from q").format(sql.Literal(limit + 1)))
+        except psycopg.errors.QueryCanceled as error:
+            raise QueryError(f"The query took longer than {TIMEOUT}; narrow it down") from error
+        except psycopg.errors.ConfigurationLimitExceeded as error:
+            raise QueryError(
+                "The query needed more temporary disk than the role may use; narrow it down"
+            ) from error
+        except psycopg.DatabaseError as error:
+            message = error.diag.message_primary or str(error)
+            raise QueryError(f"PostgreSQL refused the query: {message}") from error
+        columns = [d.name for d in cursor.description or []]
+        fetched = cursor.fetchall()
+    rows, size, cut_any, truncated = [], 0, False, len(fetched) > limit
+    for row in fetched[:limit]:
+        values = []
+        for value in row:
+            value, was_cut = cut(jsonable(value))
+            values.append(value)
+            cut_any = cut_any or was_cut
+        size += len(json.dumps(values, ensure_ascii=False))
+        if rows and size > MAX_ANSWER_CHARS:
+            truncated = True
+            break
+        rows.append(values)
+    return {
+        "columns": columns,
+        "rows": rows,
+        "row_count": len(rows),
+        "truncated": truncated,
+        "values_cut": cut_any,
+    }

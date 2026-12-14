@@ -60,23 +60,23 @@ completo, e a `main` exige as verificações do CI antes de um merge.
   [README](README.pt-BR.md#notebooks)): o relatório refeito passo a passo e, depois, uma
   consulta para cada tabela da silver e da gold.
 
-## O que falta no servidor MCP
+## Feito depois da versão 2.0.0: consultas livres e prompts no servidor MCP
 
-1. **Consultas livres.** Uma tool `query_sql` para consultas `select` na gold e na silver,
-   protegida pelo papel só de leitura e pelo limite de tempo, e não por uma checagem do
-   texto do SQL. Os padrões do papel (só leitura e limite de tempo) não bastam sozinhos: o
-   PostgreSQL deixa a sessão mudá-los (`set transaction read write` como primeiro comando,
-   `set statement_timeout` e até `alter role` no próprio papel). Por isso a tool precisa
-   rodar um único comando, envolvido pelo servidor (por exemplo,
-   `select * from (...) as q limit n`), depois do `set local statement_timeout` do próprio
-   servidor, numa transação só de leitura.
-2. **Prompts.** Dois ou três modelos: descrever um concurso, explicar uma seção do
-   relatório, olhar as vendas em relação ao prêmio acumulado.
+1. **Consultas livres.** A `query_sql` roda um `select` do próprio host na gold e na
+   silver, protegida pelo PostgreSQL, e não por uma checagem do texto do SQL. Os padrões
+   do papel (só leitura e limite de tempo) não bastavam sozinhos (a sessão consegue
+   mudá-los), então o texto vai para um cursor, que aceita uma única consulta, pelo
+   protocolo estendido, que recusa um segundo comando; as linhas vêm do `fetch`; o limite
+   de tempo é definido antes; e o papel perdeu o `set_config()` e ganhou um
+   `temp_file_limit` que só um superusuário muda. Os testes tentam contra o banco real
+   todos os desvios conhecidos.
+2. **Prompts.** `describe_contest`, `explain_report_section`, `sales_vs_prize` e
+   `check_a_claim`, em inglês, português ou espanhol.
 
-Os textos das tools nunca chamam uma dezena de "atrasada" ou "quente" (um teste confere
-as palavras), e os únicos p-valores que elas dão vêm do relatório, já corrigidos. Com SQL
-livre, um modelo consegue calcular qualquer coisa, então ali as regras passam a ser um
-conselho ao host, e não algo que o servidor consiga garantir.
+Os textos das tools e dos prompts nunca chamam uma dezena de "atrasada" ou "quente" (um
+teste confere as palavras), e os únicos p-valores que as tools fixas dão vêm do relatório,
+já corrigidos. Com SQL livre, um modelo consegue calcular qualquer coisa, então ali as
+regras passam a ser um conselho ao host, e não algo que o servidor consiga garantir.
 
 ## Próximos passos
 

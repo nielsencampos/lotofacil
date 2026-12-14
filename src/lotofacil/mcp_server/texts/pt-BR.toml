@@ -1,0 +1,114 @@
+# Os prompts do servidor MCP, em português do Brasil. Mesmas chaves de en.toml.
+
+[describe_contest]
+title = "Descrever um concurso"
+description = "O que um concurso sorteou e pagou, descrito a partir dos dados."
+arguments.contest_nbr = "Número do concurso."
+text = """
+Descreva o concurso {{ contest_nbr }} da Lotofácil a partir dos dados das ferramentas do lotofacil.
+Chame `get_contest` para ele e informe a data, o local, as 15 dezenas sorteadas, os ganhadores e o
+prêmio de cada faixa (11 a 15 acertos), a arrecadação e o prêmio acumulado. Coloque os
+ganhadores em contexto: o relatório de estatísticas compara os ganhadores de cada faixa com o
+que as chances de uma aposta dão, e o recurso `lotofacil://rules` lista os limites conhecidos dos
+dados (só há locais para a faixa de 15 acertos, e a arrecadação só existe a partir do concurso
+429). Se mencionar concursos parecidos (`similar_contests`), diga que o acaso sozinho produz
+muitos pares assim.
+
+Isto descreve o passado. Cada sorteio é independente, então nada neste concurso diz algo sobre
+o próximo: não chame nenhuma dezena de atrasada, quente, fria ou com mais chance de sair, e não sugira
+dezenas para apostar.
+"""
+
+[explain_report_section]
+title = "Explicar uma seção do relatório"
+description = "Uma seção do relatório de estatísticas, explicada em linguagem simples a partir dos dados."
+arguments.section = "Seção: `fairness`, `frequency`, `odd`, `sum`, `runs`, `winners`, `money` ou `similarity`."
+text = """
+Explique a seção "{{ section }}" do relatório de estatísticas da Lotofácil
+(https://nielsencampos.github.io/lotofacil/pt-br/) em linguagem simples, a partir dos dados das
+ferramentas do lotofacil. Leia antes o recurso `lotofacil://rules`. {{ hint }}
+
+Quando der um p-valor, dê o ajustado, diga qual é a correção (Holm) e quantos testes ela cobre.
+Um p-valor grande quer dizer que as contagens são compatíveis com um sorteio justo, não que o
+sorteio está provado justo; um pequeno descreve contagens do passado. Nenhum dos dois diz algo
+sobre o próximo sorteio, então não chame nenhuma dezena de atrasada, quente, fria ou com
+mais chance de sair, e não sugira dezenas para apostar.
+"""
+
+[explain_report_section.hints]
+fairness = """
+A seção aplica quatro testes qui-quadrado sobre todos os concursos (frequência das dezenas,
+pares e ímpares, soma das dezenas, sequências). Chame `report_tests`: ele dá cada estatística, o
+p-valor bruto e o ajustado por Holm, e o número de testes."""
+frequency = """
+A seção compara quantas vezes cada dezena saiu com um sorteio justo. Use `report_tests` para o
+teste de frequência e `ball_stats` para a participação de cada dezena entre as sorteadas (cerca
+de 4% cada num sorteio justo) e seus intervalos. Diga que participações e intervalos descrevem
+só o passado."""
+odd = """
+A seção conta quantas dezenas ímpares cada sorteio tem e compara com a distribuição
+hipergeométrica. Use `report_tests` para o teste de pares e ímpares e, se as contagens ajudarem,
+`query_sql` sobre `gold.cube_contest`."""
+sum = """
+A seção compara a soma das 15 dezenas de cada sorteio com a distribuição dela num sorteio justo.
+Use `report_tests` para o teste da soma e, se as somas ajudarem, `query_sql` sobre
+`gold.cube_contest`."""
+runs = """
+A seção conta os blocos de números consecutivos que cada sorteio forma e compara com um sorteio
+justo. Use `report_tests` para o teste de sequências e, se as contagens ajudarem, `query_sql` sobre
+`gold.cube_contest`."""
+winners = """
+A seção compara os ganhadores de cada faixa com o número que as chances de uma aposta dão, com
+as apostas estimadas como `collected_amt / bet_price_amt` a partir do concurso 429. Ela não tem
+p-valor, porque as apostas não são independentes entre si (muita gente joga as mesmas dezenas).
+Use `query_sql` sobre `gold.cube_contest` para os totais."""
+money = """
+A seção mostra a parte da arrecadação paga em prêmios, por ano, e quanto uma aposta devolve ao
+preço atual (o valor esperado). A arrecadação começa no concurso 429. Use `query_sql` sobre
+`gold.cube_contest` para os totais."""
+similarity = """
+A seção conta os pares de concursos que têm 13, 14 ou 15 dezenas em comum e compara com o que o
+acaso dá entre todos os pares. Use `similar_contests` e `query_sql` sobre `gold.similar_contests`, e
+diga que o acaso sozinho produz muitos pares assim."""
+
+[sales_vs_prize]
+title = "Vendas e prêmio acumulado"
+description = "Como a arrecadação varia com o prêmio acumulado, o dia da semana e os feriados."
+arguments.from_contest = "Primeiro concurso (padrão 429, onde a arrecadação começa)."
+arguments.to_contest = "Último concurso (padrão: o mais recente)."
+range = "Olhe do concurso {{ from_contest }} ao {{ to_contest }}."
+range_to_latest = "Olhe do concurso {{ from_contest }} em diante, até o mais recente."
+text = """
+Descreva como a arrecadação (`collected_amt`) varia com o prêmio acumulado, o dia da semana, os
+feriados e os concursos especiais da Independência. {{ range }} A arrecadação começa no concurso 429: antes dele a fonte traz 0. Use
+`describe_tables` para as colunas de `gold.cube_contest` e `query_sql` para os resumos (por faixas de
+prêmio acumulado, por dia da semana, feriado ou não), e não linhas soltas.
+
+Apresente o que anda junto como descrição do passado, não como causa. Se fizer testes, diga
+quantos foram e corrija os p-valores (Holm). O assunto é o dinheiro apostado, nunca as dezenas: nada
+aqui diz algo sobre o próximo sorteio, então não sugira dezenas para apostar.
+"""
+
+[check_a_claim]
+title = "Conferir uma afirmação nos dados"
+description = "Uma afirmação sobre sorteios passados, conferida como um teste declarado antes e corrigido pelo número de comparações."
+arguments.claim = "A afirmação a conferir, do jeito que foi dita."
+text = """
+Alguém diz: "{{ claim }}"
+
+Confira isso nos dados das ferramentas do lotofacil, como um exercício de validação:
+
+1. Antes de olhar os dados, reescreva a afirmação como algo sobre os sorteios passados que os
+   dados possam testar, e diga que resultado a apoiaria e qual a contradiria. Se a afirmação
+   for sobre o próximo sorteio, diga que sorteios passados não podem apoiá-la, já que cada
+   sorteio é independente, e confira só o que ela diz sobre o passado.
+2. Conte as comparações que a conferência faz. Uma afirmação sobre uma dezena teve as 25
+   dezenas como candidatas, então são 25 comparações, não uma. Corrija os p-valores por elas
+   (Holm), ou use `report_tests` quando um dos testes do relatório já cobrir a afirmação.
+3. Informe o que os dados mostram, com os p-valores corrigidos e o número de comparações. Um
+   p-valor grande quer dizer que os dados são compatíveis com o acaso, não que a afirmação foi
+   provada falsa; um pequeno descreve contagens do passado.
+
+Seja qual for o resultado, ele não diz nada sobre o próximo sorteio: não chame nenhuma dezena
+de atrasada, quente, fria ou com mais chance de sair, e não sugira dezenas para apostar.
+"""
