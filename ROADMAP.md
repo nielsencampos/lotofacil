@@ -101,8 +101,9 @@ server enforces.
 
 ### Tooling
 
-- `scipy` and `matplotlib` are runtime dependencies now (the report uses them); add
-  `statsmodels` to the `notebook` group when a notebook needs it
+- `matplotlib` is a runtime dependency (the report's charts); the chi-square p-values come
+  from a short exact function, so `scipy` is not needed. Add `statsmodels` to the `notebook`
+  group when a notebook needs it
   (`uv add --group notebook ...`).
 - Stay with pandas, SQL or DuckDB. PySpark would only add a JVM for a few thousand contests.
 - [CLAUDE.md](CLAUDE.md) records these rules and the data caveats below, so every

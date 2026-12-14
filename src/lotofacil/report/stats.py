@@ -10,9 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from math import comb
-
-from scipy.stats import chi2
+from math import comb, erfc, exp, lgamma, log, sqrt
 
 BALLS = 25
 DRAWN = 15
@@ -142,11 +140,32 @@ def quantile_bins(
     return bins
 
 
+def chi2_sf(x: float, df: int) -> float:
+    """P(X >= x) for X chi-square with an integer number of degrees of freedom.
+
+    Exact closed forms, summed in log space so large statistics do not overflow: for even df,
+    exp(-x/2) * sum of (x/2)^i / i! for i < df/2 (a Poisson tail); for odd df,
+    erfc(sqrt(x/2)) plus exp(-x/2) * sum of (x/2)^(i - 1/2) / Gamma(i + 1/2) for 1 <= i < df/2.
+    """
+    if df < 1 or df != int(df):
+        raise ValueError(f"df must be a positive integer, got {df}")
+    if x <= 0:
+        return 1.0
+    half = x / 2
+    if df % 2 == 0:
+        total = sum(exp(-half + i * log(half) - lgamma(i + 1)) for i in range(df // 2))
+    else:
+        total = erfc(sqrt(half)) + sum(
+            exp(-half + (i - 0.5) * log(half) - lgamma(i + 0.5)) for i in range(1, df // 2 + 1)
+        )
+    return min(1.0, total)
+
+
 def chi_square(bins: Sequence[Bin]) -> TestResult:
     """Pearson's chi-square of observed against expected counts, df = groups - 1."""
     statistic = sum((b.observed - b.expected) ** 2 / b.expected for b in bins)
     df = len(bins) - 1
-    return TestResult(statistic, df, float(chi2.sf(statistic, df)), tuple(bins))
+    return TestResult(statistic, df, chi2_sf(statistic, df), tuple(bins))
 
 
 def ball_frequency_test(counts: Sequence[int], draws: int) -> TestResult:
@@ -164,7 +183,7 @@ def ball_frequency_test(counts: Sequence[int], draws: int) -> TestResult:
     statistic = sum((c - expected) ** 2 for c in counts) / variance
     df = m - 1
     bins = tuple(Bin(i + 1, i + 1, c, expected) for i, c in enumerate(counts))
-    return TestResult(statistic, df, float(chi2.sf(statistic, df)), bins)
+    return TestResult(statistic, df, chi2_sf(statistic, df), bins)
 
 
 def holm(p_values: Sequence[float]) -> list[float]:

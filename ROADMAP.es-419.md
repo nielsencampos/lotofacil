@@ -112,8 +112,8 @@ un consejo para el host, no algo que el servidor pueda imponer.
 
 ### Herramientas
 
-- `scipy` y `matplotlib` ahora son dependencias de ejecución (el informe usa ambas);
-  agrega `statsmodels` al grupo `notebook` cuando un notebook lo necesite
+- `matplotlib` es una dependencia de ejecución (los gráficos del informe); los valores p
+  del chi cuadrado salen de una función exacta corta, así que `scipy` no hace falta. Agrega `statsmodels` al grupo `notebook` cuando un notebook lo necesite
   (`uv add --group notebook ...`).
 - Seguir con pandas, SQL o DuckDB. PySpark solo agregaría una JVM para unos pocos miles de
   concursos.

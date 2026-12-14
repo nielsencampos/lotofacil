@@ -108,8 +108,8 @@ conselho ao host, e não algo que o servidor consiga garantir.
 
 ### Ferramentas
 
-- O `scipy` e o `matplotlib` agora são dependências de execução (o relatório usa os
-  dois); adicione o `statsmodels` ao grupo `notebook` quando um notebook precisar dele
+- O `matplotlib` é dependência de execução (os gráficos do relatório); os p-valores do
+  qui-quadrado saem de uma função exata curta, então o `scipy` não é necessário. Adicione o `statsmodels` ao grupo `notebook` quando um notebook precisar dele
   (`uv add --group notebook ...`).
 - Ficar com pandas, SQL ou DuckDB. O PySpark só acrescentaria uma JVM para alguns
   milhares de concursos.
