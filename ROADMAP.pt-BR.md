@@ -47,9 +47,7 @@ GitHub (veja a limitação abaixo), então o workflow está desligado e os dados
 `lotofacil update` agora falha quando a API dá erro e espera os concursos publicados por
 completo, e a `main` exige as verificações do CI antes de um merge.
 
-## Feito desde a versão 1.2.1: o servidor MCP, o espanhol e os notebooks
-
-Ainda sem release:
+## Feito na versão 2.0.0: o servidor MCP, o espanhol e os notebooks
 
 - **Um servidor MCP.** O `lotofacil mcp` serve as tabelas da gold e da silver, só para
   leitura, a um host MCP (Claude Desktop, Claude Code, uma IDE), para que se possa perguntar

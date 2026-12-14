@@ -49,9 +49,7 @@ desactivado y los datos se actualizan a mano (consulta el
 `lotofacil update` ahora falla cuando la API da error y espera a que los concursos se
 publiquen completos, y `main` exige los checks del CI antes de un merge.
 
-## Hecho desde la versión 1.2.1: el servidor MCP, el español y los notebooks
-
-Todavía sin release:
+## Hecho en la versión 2.0.0: el servidor MCP, el español y los notebooks
 
 - **Un servidor MCP.** `lotofacil mcp` sirve las tablas de gold y silver, solo para
   lectura, a un host MCP (Claude Desktop, Claude Code, un IDE), para que se pueda preguntar

@@ -45,9 +45,7 @@ limit below), so the workflow is off and the data is updated by hand (see the
 fails on API errors and waits for contests published in full, and `main` requires the CI
 checks before a merge.
 
-## Done since version 1.2.1: the MCP server, Spanish and the notebooks
-
-Not in a release yet:
+## Done in version 2.0.0: the MCP server, Spanish and the notebooks
 
 - **An MCP server.** `lotofacil mcp` serves the gold and silver tables, read-only, to an MCP
   host (Claude Desktop, Claude Code, an IDE), so the data can be asked about in plain

@@ -325,14 +325,15 @@ CLAUDE.md               Project rules for AI assistants
    including right after killing PostgreSQL entirely — see below.
 
 > [!NOTE]
-> **Coming from version 1.2.1 or earlier?** The database is now PostgreSQL 19, which cannot
+> **Upgrading to version 2.0.0?** The database is now PostgreSQL 19, which cannot
 > open the data folder an older version left in the `pgdata` volume, so `./rebuild.sh` stops
 > at the container start. Drop the volume with `docker compose down -v` and run
 > `./rebuild.sh` again: nothing is lost, since everything comes back from `data/raw/`.
 >
 > The port is also published on `127.0.0.1` only now, so the database cannot be reached
 > from another machine. `./rebuild.sh` (through `lotofacil init-db`) also creates the
-> `lotofacil_reader` role the MCP server uses.
+> `lotofacil_reader` role the MCP server uses. The `workspace/` folder and its sandbox
+> notebook are gone: the report notebooks in `notebooks/` take their place.
 
 ## CLI reference
 

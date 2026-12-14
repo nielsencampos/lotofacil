@@ -342,14 +342,15 @@ CLAUDE.md               Regras do projeto para assistentes de IA
    abaixo).
 
 > [!NOTE]
-> **Vindo da versão 1.2.1 ou anterior?** O banco agora é o PostgreSQL 19, que não consegue
+> **Atualizando para a versão 2.0.0?** O banco agora é o PostgreSQL 19, que não consegue
 > abrir a pasta de dados que uma versão anterior deixou no volume `pgdata`, então o
 > `./rebuild.sh` para na subida do contêiner. Apague o volume com `docker compose down -v` e
 > rode o `./rebuild.sh` de novo: nada se perde, porque tudo volta a partir de `data/raw/`.
 >
 > A porta agora também só é publicada em `127.0.0.1`, então o banco não pode ser acessado
 > de outra máquina. O `./rebuild.sh` (pelo `lotofacil init-db`) também cria o papel
-> `lotofacil_reader`, que o servidor MCP usa.
+> `lotofacil_reader`, que o servidor MCP usa. A pasta `workspace/` e o notebook de rascunho
+> dela saíram: os notebooks do relatório, em `notebooks/`, ficam no lugar deles.
 
 ## Referência da CLI
 
