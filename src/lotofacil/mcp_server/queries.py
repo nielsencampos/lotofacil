@@ -93,7 +93,9 @@ def fetch(query: sql.Composable, params: Mapping[str, Any], limit: int) -> dict[
         columns = [d.name for d in cursor.description or []]
         rows = cursor.fetchall()
     return {
-        "rows": [{c: jsonable(v) for c, v in zip(columns, row, strict=True)} for row in rows[:limit]],
+        "rows": [
+            {c: jsonable(v) for c, v in zip(columns, row, strict=True)} for row in rows[:limit]
+        ],
         "row_count": min(len(rows), limit),
         "truncated": len(rows) > limit,
     }

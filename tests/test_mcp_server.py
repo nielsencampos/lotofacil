@@ -11,13 +11,13 @@ import pytest
 
 pytest.importorskip("mcp")
 
-import psycopg  # noqa: E402
-from mcp import Client  # noqa: E402
+import psycopg
+from mcp import Client
 
-from lotofacil.db import get_connection  # noqa: E402
-from lotofacil.mcp_server import catalog, queries  # noqa: E402
-from lotofacil.mcp_server.server import build_server  # noqa: E402
-from lotofacil.settings import settings  # noqa: E402
+from lotofacil.db import get_connection
+from lotofacil.mcp_server import catalog, queries
+from lotofacil.mcp_server.server import build_server
+from lotofacil.settings import settings
 
 # Words that frame a draw as predictable. Tool names, titles, descriptions and parameter
 # descriptions are what the host's model reads before it calls anything, so none may use them.

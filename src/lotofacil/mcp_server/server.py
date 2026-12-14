@@ -138,9 +138,7 @@ def build_server(language: str | None = None) -> MCPServer:
         `truncated` says whether more rows matched. To summarize many contests, prefer the
         gold tables, which already hold the aggregates.
         """
-        return run(
-            lambda: queries.read_table(table, columns, filters, order_by, descending, limit)
-        )
+        return run(lambda: queries.read_table(table, columns, filters, order_by, descending, limit))
 
     @mcp.tool(title="Get a contest", annotations=READ_ONLY)
     def get_contest(contest_nbr: int) -> dict[str, Any]:
