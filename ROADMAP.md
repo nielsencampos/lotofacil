@@ -16,7 +16,9 @@ out, as a percentage, over several windows), `gold.ball_gap` (per ball, contests
 last came out, and how that compares with its own history) and `gold.ball_quintets`
 (every possible 5-ball combination, how many contests drew all 5 together -- 5 because
 that is the mathematical floor two draws always share). No more gold tables are planned;
-the only thing left is *using* what's already there.
+the only thing left is *using* what's already there. Besides the report, the notebooks and a
+read-only MCP server read it, and the docs come in English, Brazilian Portuguese and Latin
+American Spanish.
 
 ## Done in version 1.1.0: the statistics report
 
@@ -43,14 +45,22 @@ limit below), so the workflow is off and the data is updated by hand (see the
 fails on API errors and waits for contests published in full, and `main` requires the CI
 checks before a merge.
 
-## Planned for version 1.3.0: an MCP server
+## Done since version 1.2.1: the MCP server, Spanish and the notebooks
 
-`lotofacil mcp` serves the gold and silver tables, read-only, to an MCP host
-(Claude Desktop, Claude Code, an IDE), so the data can be asked about in plain
-language (see the [README](README.md#mcp-server)). The first part is in: a
-database role that can only read gold and silver, seven fixed tools, the
-descriptions of every table and column in English, Portuguese or Spanish, and the ground
-rules sent along with them. Still to do:
+Not in a release yet:
+
+- **An MCP server.** `lotofacil mcp` serves the gold and silver tables, read-only, to an MCP
+  host (Claude Desktop, Claude Code, an IDE), so the data can be asked about in plain
+  language (see the [README](README.md#mcp-server)): a database role that can only read gold
+  and silver, seven fixed tools, the descriptions of every table and column in English,
+  Portuguese or Spanish, and the ground rules sent along with them.
+- **Latin American Spanish** as a third language for the docs, the report, the data
+  dictionary and the MCP descriptions.
+- **The report notebooks** (`notebooks/`, one per language, see the
+  [README](README.md#notebooks)): the report rebuilt step by step, then one query for each
+  silver and gold table.
+
+## Still to do in the MCP server
 
 1. **Free queries.** A `query_sql` tool for `select` queries over gold and silver, kept
    safe by the read-only role and the timeout, not by checking the SQL text. The role's
@@ -123,8 +133,9 @@ server enforces.
   only a date, so the first contest at the new price is the first one drawn after it;
   the 2009 date has the weakest source. The number of bets is estimated as
   `collected_amt / bet_price_amt` in simple-bet equivalents.
-- **Money figures start at contest 429.** Before it, `collected_amt` and the other money
-  columns are 0 in the source, so the report's money sections start there.
+- **Money collected starts at contest 429.** Before it, `collected_amt` (and the
+  special-draw and reserve columns) are 0 in the source, while the prize per tier is filled
+  in, so the report's money sections start there.
 - **Holidays come from BrasilAPI**, which lists everything as national, including
   Carnaval, Sexta-feira Santa, Pascoa and Corpus Christi. The seed is committed;
   `uv run lotofacil holidays` extends it (about once a year), and the

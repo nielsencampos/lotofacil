@@ -17,7 +17,9 @@ em várias janelas), `gold.ball_gap` (por dezena, quantos concursos desde a últ
 saiu e como isso se compara com o próprio histórico) e `gold.ball_quintets` (toda
 combinação possível de 5 dezenas, com quantos concursos sortearam as 5 juntas; 5 porque
 esse é o piso matemático que dois sorteios sempre têm em comum). Não há mais tabelas gold
-planejadas; o que falta é *usar* o que já existe.
+planejadas; o que falta é *usar* o que já existe. Além do relatório, os notebooks e um
+servidor MCP só de leitura também leem dela, e a documentação existe em inglês, português do
+Brasil e espanhol da América Latina.
 
 ## Feito na versão 1.1.0: o relatório de estatísticas
 
@@ -45,14 +47,22 @@ GitHub (veja a limitação abaixo), então o workflow está desligado e os dados
 `lotofacil update` agora falha quando a API dá erro e espera os concursos publicados por
 completo, e a `main` exige as verificações do CI antes de um merge.
 
-## Planejado para a versão 1.3.0: um servidor MCP
+## Feito desde a versão 1.2.1: o servidor MCP, o espanhol e os notebooks
 
-O `lotofacil mcp` serve as tabelas da gold e da silver, só para leitura, a um host MCP
-(Claude Desktop, Claude Code, uma IDE), para que se possa perguntar sobre os dados em
-linguagem natural (veja o [README](README.pt-BR.md#servidor-mcp)). A primeira parte já
-está pronta: um papel no banco que só lê a gold e a silver, sete tools fixas, as
-descrições de todas as tabelas e colunas em inglês, português ou espanhol e as regras de base
-enviadas junto. Falta:
+Ainda sem release:
+
+- **Um servidor MCP.** O `lotofacil mcp` serve as tabelas da gold e da silver, só para
+  leitura, a um host MCP (Claude Desktop, Claude Code, uma IDE), para que se possa perguntar
+  sobre os dados em linguagem natural (veja o [README](README.pt-BR.md#servidor-mcp)): um
+  papel no banco que só lê a gold e a silver, sete tools fixas, as descrições de todas as
+  tabelas e colunas em inglês, português ou espanhol e as regras de base enviadas junto.
+- **Espanhol da América Latina** como terceira língua da documentação, do relatório, do
+  dicionário de dados e das descrições do MCP.
+- **Os notebooks do relatório** (`notebooks/`, um por língua; veja o
+  [README](README.pt-BR.md#notebooks)): o relatório refeito passo a passo e, depois, uma
+  consulta para cada tabela da silver e da gold.
+
+## O que falta no servidor MCP
 
 1. **Consultas livres.** Uma tool `query_sql` para consultas `select` na gold e na silver,
    protegida pelo papel só de leitura e pelo limite de tempo, e não por uma checagem do
@@ -131,9 +141,9 @@ conselho ao host, e não algo que o servidor consiga garantir.
   então o primeiro concurso com o preço novo é o primeiro sorteado depois dela; a data de
   2009 é a que tem a fonte mais fraca. O número de apostas é estimado como
   `collected_amt / bet_price_amt`, em apostas simples equivalentes.
-- **Os valores em dinheiro começam no concurso 429.** Antes dele, o `collected_amt` e as
-  outras colunas de dinheiro vêm zeradas na fonte, então as seções de dinheiro do
-  relatório começam ali.
+- **A arrecadação começa no concurso 429.** Antes dele, o `collected_amt` (e as colunas do
+  concurso especial e da reserva) vêm zerados na fonte, embora o prêmio de cada faixa
+  esteja lá, então as seções de dinheiro do relatório começam ali.
 - **Os feriados vêm da BrasilAPI**, que lista tudo como nacional, inclusive Carnaval,
   Sexta-feira Santa, Páscoa e Corpus Christi. O seed fica commitado;
   `uv run lotofacil holidays` o estende (mais ou menos uma vez por ano), e o teste
