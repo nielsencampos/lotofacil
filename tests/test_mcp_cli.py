@@ -10,6 +10,7 @@ import sys
 import pytest
 from typer.testing import CliRunner
 
+import lotofacil
 from lotofacil.cli import app
 
 
@@ -18,9 +19,15 @@ def without(monkeypatch):
     """Make `import <name>` fail as if the package were not installed."""
 
     def hide(name: str) -> None:
-        loaded = [m for m in sys.modules if m.startswith(("lotofacil.mcp_server", f"{name}."))]
+        loaded = [
+            m
+            for m in sys.modules
+            if m.startswith(("lotofacil.mcp_server", "lotofacil.dictionary", f"{name}."))
+        ]
         for module in loaded:
             monkeypatch.delitem(sys.modules, module)
+        # `from lotofacil import dictionary` would find the attribute left by an earlier import.
+        monkeypatch.delattr(lotofacil, "dictionary", raising=False)
         monkeypatch.setitem(sys.modules, name, None)
 
     return hide
