@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Smoke test of the Docker image (Dockerfile), run as an MCP host runs it: `docker run -i --rm
 # IMAGE mcp`, speaking MCP over its stdin and stdout. Passes when the server lists its tools and
-# answers from the database built into the image. CI runs it on every pull request.
+# answers from the database built into the image, query_sql included. CI runs it on every pull
+# request.
 #
 #   docker/smoke_test.sh lotofacil:test
 set -euo pipefail
@@ -38,6 +39,8 @@ send '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
 [[ "$(answer 2)" == *'"report_tests"'* ]] || fail "no tool list"
 send '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_contest","arguments":{"contest_nbr":1}}}'
 [[ "$(answer 3)" == *'2003-09-29'* ]] || fail "contest 1 is not in the database"
+send '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"query_sql","arguments":{"query":"select draw_dt from gold.cube_contest where contest_nbr = 2"}}}'
+[[ "$(answer 4)" == *'2003-10-06'* ]] || fail "query_sql does not answer"
 
 # Closing stdin ends the server, and the container with it.
 exec {MCP[1]}>&-
