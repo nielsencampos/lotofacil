@@ -12,10 +12,11 @@
 -- - tier_15_winning_municipality_qtty and tier_15_winning_locations come from the
 --   winning municipalities fact: one JSON entry per source row, with city, state
 --   and winners, in source order. The source does not say which tier that list
---   is for, but it only exists for contests with a 15-hit winner (all 3,301 of
---   them) and never for the others, so it is the top tier's list and named so;
+--   is for, but it only exists for contests with a 15-hit winner (3,354 of
+--   them as of contest 3853) and never for the others, so it is the top tier's list and named so;
 --   tiers 11 to 14 have no location data at all. It is NOT reconciled with
---   tier_15_winner_qtty: the two sums differ in 79 contests, so both are shown
+--   tier_15_winner_qtty: the two sums differ in 79 contests (as of contest
+--   3853), so both are shown
 --   as the source sent them. Contests without entries get 0 and an empty list.
 -- - Dates are unfolded from dim_date for the draw day (and the next draw's
 --   date) so the day of the week and the holiday are right there.

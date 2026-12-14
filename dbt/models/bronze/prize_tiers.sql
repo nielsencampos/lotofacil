@@ -3,7 +3,8 @@
 -- prize_tier_number is the number of hits that wins the tier (15, 14, ..., 11),
 -- read from the text of descricaoFaixa ("15 acertos") instead of using the
 -- source's ordinal `faixa` (1..5), which maps 1:1 to it (1 = 15 hits ... 5 =
--- 11 hits, checked across all 18,920 rows) and so is not kept.
+-- 11 hits, checked across all 19,265 rows as of contest 3853) and so is not
+-- kept.
 {{ config(post_hook=[
     "alter table {{ this }} drop constraint if exists {{ this.identifier }}_pkey",
     "alter table {{ this }} add primary key (contest_number, prize_tier_number)"
