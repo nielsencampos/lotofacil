@@ -39,7 +39,7 @@ is manual-only and disabled. `main` requires a PR with the `lint`, `text` and `d
 
 ```bash
 uv run pre-commit run --all-files   # codespell, ruff check, ruff format, sqlfluff (same as CI)
-scripts/languagetool.sh --background && uv run python scripts/check_text.py   # pt-BR docs, Java 17+
+scripts/languagetool.sh --background && uv run python scripts/check_text.py   # pt-BR, es-419 docs, Java 17+
 uv run pytest                       # the report's statistics and formatting, the MCP server
 uv run pytest -m database           # the MCP server against the built database
 uv run lotofacil report --check     # the committed report matches the data (needs the database)
@@ -53,7 +53,7 @@ table identical: compare row counts and hashes before and after, not only the te
 CI (`.github/workflows/ci.yml`) runs the pre-commit hooks, pytest, LanguageTool, the full dbt
 build and the report check on every PR. After a change to the data, the models or the report,
 run `uv run lotofacil report` and commit `docs/report/`. The report's texts are in
-`src/lotofacil/report/texts/` (both languages, same keys); the ground rules below apply to every
+`src/lotofacil/report/texts/` (one file per language, same keys); the ground rules below apply to every
 sentence in them.
 
 ## Layers
@@ -85,8 +85,9 @@ Everything is rebuilt from scratch on every run. Nothing is incremental.
 - Every model reads each input through its own leading import CTE that selects only the columns
   it uses, and never joins a bare `{{ ref() }}`.
 - Every table and column has an English `description` in the yml files, which `persist_docs`
-  writes as PostgreSQL comments, and a Brazilian Portuguese one in `config.meta.description_pt_br`.
-  `docs/DATA_DICTIONARY.md` and its pt-BR version are generated from both by
+  writes as PostgreSQL comments, a Brazilian Portuguese one in `config.meta.description_pt_br`
+  and a Latin American Spanish one in `config.meta.description_es_419`. `docs/DATA_DICTIONARY.md`
+  and its pt-BR and es-419 versions are generated from them by
   `uv run python scripts/data_dictionary.py`: never edit them by hand (a pre-commit hook checks
   they are current). Every model has a tag (`bronze`, `silver`, `gold`, plus its kind).
 - Composite keys are tested with the custom generic test `unique_combination_of_columns`
@@ -109,12 +110,15 @@ Everything is rebuilt from scratch on every run. Nothing is incremental.
 
 ## Docs
 
-User-facing docs are bilingual: the English file is the main one (`README.md`) and the Brazilian
-Portuguese translation sits beside it (`README.pt-BR.md`), with language links at the top of each.
-This covers README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, docs/SESSION_PROMPT.md, the
-data dictionary (generated) and the statistics report. **Every doc change updates both versions in
-the same PR.** The Portuguese must read as written by a Brazilian, not machine-translated, and pass
-`scripts/check_text.py` (LanguageTool). Fix what it flags; add to `scripts/text_check.toml` only
+User-facing docs are trilingual: the English file is the main one (`README.md`), and the Brazilian
+Portuguese (`README.pt-BR.md`) and Latin American Spanish (`README.es-419.md`, BCP 47 tag `es-419`)
+translations sit beside it, with language links (en · pt-BR · es-419) at the top of each. This
+covers README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, docs/SESSION_PROMPT.md, the data
+dictionary (generated), the statistics report (`texts/*.toml`, Pages paths `/`, `/pt-br/`,
+`/es-419/`) and the MCP descriptions (`MCP_LANGUAGE`). **Every doc change updates all three
+versions in the same PR.** The Portuguese must read as written by a Brazilian and the Spanish as
+written by a Latin American, neutral across countries; neither machine-translated. Both pass
+`scripts/check_text.py` (LanguageTool, `es` for Spanish). Fix what it flags; add to `scripts/text_check.toml` only
 false positives, with the reason. This file (CLAUDE.md) is English only.
 
 ## Working rules

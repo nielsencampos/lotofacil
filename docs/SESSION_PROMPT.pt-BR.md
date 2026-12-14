@@ -1,6 +1,6 @@
 # Prompt de sessão
 
-[English](SESSION_PROMPT.md) · **Português (Brasil)**
+[English](SESSION_PROMPT.md) · **Português (Brasil)** · [Español (Latinoamérica)](SESSION_PROMPT.es-419.md)
 
 Cole o bloco abaixo no começo de uma nova sessão de desenvolvimento com um assistente de IA e
 escreva seu pedido no final. Ele serve para qualquer pessoa: o assistente pergunta primeiro em que
@@ -46,7 +46,8 @@ Como trabalhamos:
 Testes:
 - Todas as checagens estáticas, as mesmas do CI: `uv run pre-commit run --all-files`
   (codespell, ruff check, ruff format, sqlfluff)
-- Documentos em português, depois de mudar um *.pt-BR.md (precisa de Java 17+):
+- Documentos em português e em espanhol, depois de mudar um *.pt-BR.md ou um *.es-419.md
+  (precisa de Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`
 - As estatísticas do relatório: `uv run pytest`. Depois de mudar os dados, os modelos ou o
   relatório, gere-o de novo com `uv run lotofacil report` (o CI falha se ele estiver velho).
@@ -63,11 +64,11 @@ Regras fáceis de quebrar:
 - A bronze só tipa e renomeia (sem lógica, sem joins, texto como veio). A silver normaliza texto
   só pelos macros de `dbt/macros/normalize_texts.sql`. A gold lê só da silver.
 - As chaves são garantidas no PostgreSQL por post-hooks. Toda tabela e coluna tem descrição nos
-  arquivos yml do dbt, em inglês e em português (`config.meta.description_pt_br`); depois de
-  mudar uma, gere de novo o dicionário de dados: `uv run python scripts/data_dictionary.py`.
-- Toda mudança num documento bilíngue (README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY,
-  este prompt, o relatório de estatísticas) atualiza as versões em inglês e em português do
-  Brasil no mesmo PR.
+  arquivos yml do dbt, em inglês, em português (`config.meta.description_pt_br`) e em espanhol
+  (`config.meta.description_es_419`); depois de mudar uma, gere de novo o dicionário de dados: `uv run python scripts/data_dictionary.py`.
+- Toda mudança num documento traduzido (README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY,
+  este prompt, o relatório de estatísticas) atualiza as três versões (inglês, português do Brasil
+  e espanhol da América Latina) no mesmo PR.
 
 Trabalho em aberto: o ROADMAP.md e as issues abertas no GitHub (`gh issue list`). Confira os dois
 antes de se apoiar em qualquer outra coisa.

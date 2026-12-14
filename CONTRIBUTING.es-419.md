@@ -1,0 +1,87 @@
+# Cómo contribuir
+
+[English](CONTRIBUTING.md) · [Português (Brasil)](CONTRIBUTING.pt-BR.md) · **Español (Latinoamérica)**
+
+¡Gracias por tu interés en contribuir con este proyecto!
+
+## Primeros pasos
+
+1. Haz un fork del repositorio
+2. Clona tu fork:
+   ```bash
+   git clone https://github.com/<your-username>/lotofacil.git
+   cd lotofacil
+   ```
+3. Instala [uv](https://docs.astral.sh/uv/) y sincroniza las dependencias:
+   ```bash
+   uv sync
+   ```
+4. Instala los hooks de pre-commit, una sola vez:
+   ```bash
+   uv run pre-commit install
+   ```
+5. Copia el archivo de entorno y levanta el proyecto:
+   ```bash
+   cp .env.example .env
+   ./rebuild.sh
+   ```
+   El [README](README.es-419.md) tiene la instalación completa y la referencia de la CLI.
+
+## Trabajar con un asistente de IA
+
+Si usas un asistente de IA para programar (Claude Code u otro), pega el bloque de
+[docs/SESSION_PROMPT.es-419.md](docs/SESSION_PROMPT.es-419.md) al comienzo de cada sesión.
+Pregunta en qué idioma quieres conversar, revisa el estado real del repositorio y enumera
+las reglas que es fácil romper. [CLAUDE.md](CLAUDE.md) reúne las reglas del proyecto que
+sigue el asistente. Para revisiones, las skills `ponytail-review` y `ponytail-audit`, en
+`.claude/skills/`, están ajustadas para este pipeline.
+
+## Hacer cambios
+
+- Crea una branch a partir de `main` para tu cambio; mantén cada commit enfocado en un solo
+  cambio lógico.
+- Los hooks de pre-commit se ejecutan en cada commit: codespell (ortografía en inglés), Ruff
+  (lint y formato) y sqlfluff (modelos y tests de dbt). Para ejecutarlos sobre todo, usa
+  `uv run pre-commit run --all-files`. El CI ejecuta los mismos hooks.
+- Si cambias un archivo `*.pt-BR.md` o `*.es-419.md`, revísalo con LanguageTool (requiere
+  Java 17+):
+  `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.
+  El CI también lo ejecuta.
+- Si tocas el informe (`src/lotofacil/report/`), ejecuta `uv run pytest`. Después de
+  cualquier cambio en los datos, los modelos o el informe, vuelve a generarlo con
+  `uv run lotofacil report` y haz commit de `docs/report/`; el CI falla cuando está
+  desactualizado.
+- Si tocas un modelo dbt, ejecuta `./rebuild.sh` dos veces (una después de
+  `docker compose down -v` y otra sobre la base de datos ya poblada), para que el build y
+  los tests de `dbt test` pasen en ambos escenarios. Un cambio que no debería alterar los
+  datos, como el formato, tiene que dejar todas las tablas idénticas.
+- Cada tabla y columna en los archivos yml de dbt necesita una `description` en inglés, una
+  `config.meta.description_pt_br` en portugués de Brasil y una
+  `config.meta.description_es_419` en español latinoamericano. Después de cambiarlas,
+  ejecuta `uv run python scripts/data_dictionary.py` para actualizar
+  `docs/DATA_DICTIONARY*.md`; el hook de pre-commit falla si te olvidas.
+- La documentación existe en tres idiomas: el inglés es el principal (`README.md`) y al
+  lado están el portugués de Brasil (`README.pt-BR.md`) y el español latinoamericano
+  (`README.es-419.md`); lo mismo vale para ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY
+  y el prompt de sesión. Cada cambio en la documentación actualiza las tres versiones en el
+  mismo pull request. Los textos en español (`*.es-419.md`, `texts/es-419.toml` y
+  `config.meta.description_es_419`) pasan por `scripts/check_text.py` con LanguageTool,
+  igual que los de portugués.
+- Si quieres, valida el CI localmente con [`act`](https://github.com/nektos/act) (consulta
+  la sección "Ejecución local con `act`" del README). Detén antes el contenedor `db`
+  (`docker compose stop db`) para que el Postgres propio de `act` pueda usar el puerto 5432,
+  y vuelve a levantarlo después (`docker compose up -d db`).
+
+## Enviar un pull request
+
+1. Haz push de tu branch y abre un pull request contra `main`.
+2. Describe qué cambió, por qué y cómo lo probaste.
+3. El CI (hooks de pre-commit, la revisión de LanguageTool y el build y los tests de dbt)
+   tiene que pasar antes del merge.
+
+El código, los comentarios, los commits, los issues y los pull requests van en inglés. La
+conversación en los issues y los PRs puede ser en español, sin problema.
+
+## Reportar bugs o sugerir funcionalidades
+
+Usa las plantillas de issue (Bug report o Feature request) al abrir un issue.

@@ -1,0 +1,145 @@
+# Roadmap
+
+[English](ROADMAP.md) · [Português (Brasil)](ROADMAP.pt-BR.md) · **Español (Latinoamérica)**
+
+Hacia dónde va el proyecto. El [README](README.es-419.md) describe lo que ya existe; este
+archivo trata de lo que todavía no existe y de las preguntas abiertas que ya conocemos.
+
+## Dónde estamos
+
+`Caixa API -> data/raw -> transient.raw -> bronze -> silver -> gold`, todo reconstruido a
+partir de `data/raw/` con `./rebuild.sh`. El modelado está cerrado, y el informe de
+estadísticas lee de él: una capa bronze tipada, un esquema estrella en silver,
+`gold.cube_contest` (una fila ancha por concurso, números en arrays, ganadores por
+categoría), `gold.similar_contests` (pares de concursos que comparten 13 o más de los
+mismos 15 números), `gold.ball_frequency` (por número, con qué frecuencia salió, en
+porcentaje, en varias ventanas), `gold.ball_gap` (por número, cuántos concursos pasaron
+desde la última vez que salió y cómo se compara eso con su propio historial) y
+`gold.ball_quintets` (cada combinación posible de 5 números, con cuántos concursos
+sortearon los 5 juntos; 5 porque ese es el piso matemático que dos sorteos siempre
+comparten). No hay más tablas gold planeadas; lo que queda es *usar* lo que ya existe.
+
+## Hecho en la versión 1.1.0: el informe de estadísticas
+
+Las tres primeras ideas del roadmap anterior ahora son el
+[informe de estadísticas](https://nielsencampos.github.io/lotofacil/es-419/)
+(`uv run lotofacil report`; consulta el [README](README.es-419.md#informe-de-estadísticas)):
+
+1. **¿Los sorteos parecen justos?** Frecuencia de los números (con la varianza de sorteos
+   sin reposición), pares e impares, la suma de los números y las secuencias, con la
+   corrección de Holm.
+2. **Lo que predice la teoría frente a lo observado.** Las probabilidades hipergeométricas
+   de cada categoría comparadas con los ganadores informados, usando las apuestas que se
+   desprenden de `collected_amt` y del nuevo seed `bet_prices`.
+3. **Premios y valor esperado.** La parte de la recaudación pagada en premios, por año, y
+   cuánto devuelve una apuesta al precio actual.
+
+Los concursos parecidos se comparan con los conteos que predice el azar, y un test de dbt
+avisa si dos concursos llegan a repetir los 15 números.
+
+## Intentado en la versión 1.2.0: la actualización programada de los datos
+
+Un workflow de GitHub Actions iba a buscar los concursos nuevos todos los días y abrir un
+pull request que se fusionara solo cuando pasara el CI. La API de la Caixa bloquea los
+runners alojados de GitHub (ver la limitación más abajo), así que el workflow está
+desactivado y los datos se actualizan a mano (consulta el
+[README](README.es-419.md#cómo-actualizar-los-datos)). Lo que salió de ese trabajo se queda:
+`lotofacil update` ahora falla cuando la API da error y espera a que los concursos se
+publiquen completos, y `main` exige los checks del CI antes de un merge.
+
+## Prevista para la versión 1.3.0: un servidor MCP
+
+`lotofacil mcp` sirve las tablas de gold y silver, solo para lectura, a un host MCP
+(Claude Desktop, Claude Code, un IDE), para que se pueda preguntar sobre los datos en
+lenguaje natural (consulta el [README](README.es-419.md#servidor-mcp)). La primera parte
+ya está lista: un rol de base de datos que solo puede leer gold y silver, siete tools
+fijas, las descripciones de todas las tablas y columnas en inglés, portugués o español, y
+las reglas básicas enviadas junto con ellas. Falta:
+
+1. **Consultas libres.** Una tool `query_sql` para consultas `select` sobre gold y silver,
+   protegida por el rol de solo lectura y el límite de tiempo, no por una revisión del
+   texto del SQL.
+2. **Prompts.** Dos o tres plantillas: describir un concurso, explicar una sección del
+   informe, mirar las ventas frente al premio acumulado.
+
+Los textos de las tools nunca dicen que un número está "atrasado" o "caliente" (un test
+revisa las palabras), y los únicos valores p que dan vienen del informe, ya corregidos.
+Con SQL libre, un modelo puede calcular cualquier cosa, así que ahí las reglas pasan a ser
+un consejo para el host, no algo que el servidor pueda imponer.
+
+## Próximos pasos
+
+1. **Comportamiento de las ventas.** Cómo varía `collected_amt` con el premio acumulado,
+   el día de la semana, los feriados y los sorteos de la Independencia. Aquí es donde
+   existe un efecto real.
+2. **El resultado de la frecuencia de los números.** El test de frecuencia del informe
+   rechaza un sorteo justo (valor p ajustado de alrededor de 0.001 hasta el concurso
+   3853), mientras que pares e impares, sumas y secuencias parecen justos. Mirando
+   después, la desviación está casi toda en la segunda mitad del historial. Esa división
+   se eligió después de ver los datos, así que es una pista, no un resultado. Un estudio
+   posterior debería decir de antemano qué va a probar (por ejemplo, cambios de equipo o
+   de lugar, a partir de `location_nm` y de las fechas) y corregir por ello. Nada de eso
+   haría que un número esté "atrasado".
+3. **Intervalos.** Ya cubierto por `gold.ball_gap` (intervalo actual, máximo y promedio
+   por número); es solo descriptivo, no queda nada por calcular aquí.
+
+### Reglas básicas
+
+- Los sorteos son independientes: los resultados pasados no dicen nada sobre el próximo,
+  así que nada de esto predice los números. Hay que presentarlo como descripción y
+  validación, nunca como método.
+- Con 25 números y miles de sorteos, algún patrón va a parecer significativo por puro
+  azar. Hay que informar los valores p con corrección por comparaciones múltiples y decir
+  cuántas cosas se probaron.
+- El aprendizaje automático modela el *dinero* (`collected_amt` a partir del premio
+  acumulado, el día de la semana y los feriados), no el sorteo. Un modelo que "predice"
+  los números debería acertar exactamente lo que acierta el azar, lo cual ya es en sí una
+  buena prueba de cordura.
+
+### Herramientas
+
+- `scipy` y `matplotlib` ahora son dependencias de ejecución (el informe usa ambas);
+  agrega `statsmodels` al grupo `notebook` cuando un notebook lo necesite
+  (`uv add --group notebook ...`).
+- Seguir con pandas, SQL o DuckDB. PySpark solo agregaría una JVM para unos pocos miles de
+  concursos.
+- [CLAUDE.md](CLAUDE.md) registra estas reglas y las limitaciones de los datos de abajo,
+  para que cada sesión con un asistente de IA parta de ellas.
+
+## Limitaciones conocidas de los datos
+
+- **La API de la Caixa no responde a los runners alojados de GitHub.** El firewall de
+  Azion delante de `caixa.gov.br` les responde con 403, incluso para la página de inicio
+  del sitio, con o sin encabezados de navegador, mientras que una máquina en Brasil recibe
+  200. La descarga tiene que ejecutarse desde Brasil, así que la actualización de los
+  datos es manual. Un runner propio o un proxy en Brasil permitirían sortear el bloqueo;
+  un espejo mantenido por terceros no sirve, porque `data/raw/` guarda exactamente lo que
+  envió la Caixa.
+
+- **Solo hay ubicaciones para la categoría principal.** La lista de municipios ganadores
+  no indica la categoría en la fuente. Existe para todo concurso con un ganador de 15
+  aciertos (3,354 de 3,853, hasta el concurso 3853) y para ninguno sin él, por eso el
+  cubo la llama `tier_15_*`. Es una inferencia, no algo que documente la Caixa. Las
+  categorías de 11 a 14 no tienen ningún dato de ubicación.
+- **Los ganadores por municipio no siempre cuadran.** Su suma difiere de
+  `tier_15_winner_qtty` en 79 concursos (hasta el concurso 3853), casi siempre por pocas
+  unidades. La mayor diferencia es la del concurso 2034: la fuente informa 103 ganadores,
+  pero sus municipios suman 43. Ambos números se guardan tal como los envió la fuente.
+- **El precio de la apuesta no viene en la API.** Viene del seed `bet_prices`, armado a
+  partir de actos oficiales y anuncios de la Caixa. Para 2009, 2014 y 2015 la fuente da
+  solo una fecha, así que el primer concurso con el precio nuevo es el primero sorteado
+  después de ella; la fecha de 2009 es la que tiene la fuente más débil. El número de
+  apuestas se estima como `collected_amt / bet_price_amt`, en equivalentes de apuesta
+  simple.
+- **Los montos en dinero empiezan en el concurso 429.** Antes de él, `collected_amt` y
+  las demás columnas de dinero vienen en 0 en la fuente, así que las secciones de dinero
+  del informe empiezan ahí.
+- **Los feriados vienen de BrasilAPI**, que lista todo como nacional, incluidos Carnaval,
+  Sexta-feira Santa, Pascoa y Corpus Christi. El seed está en el repositorio;
+  `uv run lotofacil holidays` lo extiende (más o menos una vez al año), y el test
+  `dim_date_years_have_holidays` falla cuando falta un año (la próxima vez será en 2028).
+  Una columna con el tipo de feriado o un `business_day_flg` exigiría decidir qué cuenta
+  como día hábil.
+- **El texto de bronze se queda tal como lo envió la fuente.** El paso a mayúsculas y la
+  eliminación de acentos ocurren en silver, así que las columnas de texto de bronze y
+  silver son distintas a propósito.

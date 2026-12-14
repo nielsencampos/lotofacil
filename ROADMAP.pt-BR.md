@@ -1,6 +1,6 @@
 # Roadmap
 
-[English](ROADMAP.md) · **Português (Brasil)**
+[English](ROADMAP.md) · **Português (Brasil)** · [Español (Latinoamérica)](ROADMAP.es-419.md)
 
 Para onde o projeto vai daqui. O [README](README.pt-BR.md) descreve o que já existe; este
 arquivo trata do que ainda não existe e das questões em aberto que já conhecemos.
@@ -51,7 +51,7 @@ O `lotofacil mcp` serve as tabelas da gold e da silver, só para leitura, a um h
 (Claude Desktop, Claude Code, uma IDE), para que se possa perguntar sobre os dados em
 linguagem natural (veja o [README](README.pt-BR.md#servidor-mcp)). A primeira parte já
 está pronta: um papel no banco que só lê a gold e a silver, sete tools fixas, as
-descrições de todas as tabelas e colunas em inglês ou em português e as regras de base
+descrições de todas as tabelas e colunas em inglês, português ou espanhol e as regras de base
 enviadas junto. Falta:
 
 1. **Consultas livres.** Uma tool `query_sql` para consultas `select` na gold e na silver,
@@ -59,8 +59,6 @@ enviadas junto. Falta:
    texto do SQL.
 2. **Prompts.** Dois ou três modelos: descrever um concurso, explicar uma seção do
    relatório, olhar as vendas em relação ao prêmio acumulado.
-3. **Espanhol.** Descrições em es-419, quando os documentos ganharem a tradução para o
-   espanhol.
 
 Os textos das tools nunca chamam uma dezena de "atrasada" ou "quente" (um teste confere
 as palavras), e os únicos p-valores que elas dão vêm do relatório, já corrigidos. Com SQL

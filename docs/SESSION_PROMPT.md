@@ -1,6 +1,6 @@
 # Session prompt
 
-**English** · [Português (Brasil)](SESSION_PROMPT.pt-BR.md)
+**English** · [Português (Brasil)](SESSION_PROMPT.pt-BR.md) · [Español (Latinoamérica)](SESSION_PROMPT.es-419.md)
 
 Paste the block below at the start of a new development session with an AI coding assistant, then
 write your request at the end. It works for anyone: the assistant first asks which language to talk
@@ -44,7 +44,8 @@ How we work:
 Testing:
 - All static checks, the same as CI: `uv run pre-commit run --all-files`
   (codespell, ruff check, ruff format, sqlfluff)
-- Brazilian Portuguese docs, after changing a *.pt-BR.md (needs Java 17+):
+- Brazilian Portuguese and Latin American Spanish docs, after changing a *.pt-BR.md or a
+  *.es-419.md (needs Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`
 - The report's statistics: `uv run pytest`. After a change to the data, the models or the
   report, rebuild it with `uv run lotofacil report` (CI fails on a stale one).
@@ -60,11 +61,12 @@ Rules that are easy to break:
 - Bronze types and renames only (no logic, no joins, text as sent). Silver normalizes text only
   through the macros in `dbt/macros/normalize_texts.sql`. Gold reads only from silver.
 - Keys are enforced in PostgreSQL by post-hooks. Every table and column has a description in the
-  dbt yml files, in English and in Brazilian Portuguese (`config.meta.description_pt_br`); after
-  changing one, regenerate the data dictionary: `uv run python scripts/data_dictionary.py`.
-- Every change to a bilingual doc (README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, this
-  prompt, the statistics report) updates the English and the Brazilian Portuguese versions in the
-  same PR.
+  dbt yml files, in English, Brazilian Portuguese (`config.meta.description_pt_br`) and Latin
+  American Spanish (`config.meta.description_es_419`); after changing one, regenerate the data
+  dictionary: `uv run python scripts/data_dictionary.py`.
+- Every change to a translated doc (README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, this
+  prompt, the statistics report) updates all three versions (English, Brazilian Portuguese, Latin
+  American Spanish) in the same PR.
 
 Open work: ROADMAP.md and the open issues on GitHub (`gh issue list`). Check them before relying on
 anything else.
