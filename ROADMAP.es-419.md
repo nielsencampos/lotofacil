@@ -58,7 +58,12 @@ las reglas básicas enviadas junto con ellas. Falta:
 
 1. **Consultas libres.** Una tool `query_sql` para consultas `select` sobre gold y silver,
    protegida por el rol de solo lectura y el límite de tiempo, no por una revisión del
-   texto del SQL.
+   texto del SQL. Los valores por defecto del rol (solo lectura y límite de tiempo) no
+   alcanzan por sí solos: PostgreSQL permite que la sesión los cambie (`set transaction read
+   write` como primera sentencia, `set statement_timeout` e incluso `alter role` sobre el
+   propio rol). Por eso la tool debe ejecutar una sola sentencia, envuelta por el servidor
+   (por ejemplo, `select * from (...) as q limit n`), después del
+   `set local statement_timeout` del propio servidor, en una transacción de solo lectura.
 2. **Prompts.** Dos o tres plantillas: describir un concurso, explicar una sección del
    informe, mirar las ventas frente al premio acumulado.
 

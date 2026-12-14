@@ -56,7 +56,12 @@ enviadas junto. Falta:
 
 1. **Consultas livres.** Uma tool `query_sql` para consultas `select` na gold e na silver,
    protegida pelo papel só de leitura e pelo limite de tempo, e não por uma checagem do
-   texto do SQL.
+   texto do SQL. Os padrões do papel (só leitura e limite de tempo) não bastam sozinhos: o
+   PostgreSQL deixa a sessão mudá-los (`set transaction read write` como primeiro comando,
+   `set statement_timeout` e até `alter role` no próprio papel). Por isso a tool precisa
+   rodar um único comando, envolvido pelo servidor (por exemplo,
+   `select * from (...) as q limit n`), depois do `set local statement_timeout` do próprio
+   servidor, numa transação só de leitura.
 2. **Prompts.** Dois ou três modelos: descrever um concurso, explicar uma seção do
    relatório, olhar as vendas em relação ao prêmio acumulado.
 
