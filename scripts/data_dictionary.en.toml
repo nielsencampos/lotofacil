@@ -1,16 +1,16 @@
 # The English text of docs/DATA_DICTIONARY.md around the table and column descriptions, which
 # come from the dbt yml files. Read by scripts/data_dictionary.py; the Brazilian Portuguese
-# version is scripts/data_dictionary.pt-BR.toml. Paragraphs are separated by a blank line.
+# and Latin American Spanish versions are scripts/data_dictionary.pt-BR.toml and .es-419.toml. Paragraphs are separated by a blank line.
 
 title = "Data dictionary"
-languages = "**English** · [Português (Brasil)](DATA_DICTIONARY.pt-BR.md)"
+languages = "**English** · [Português (Brasil)](DATA_DICTIONARY.pt-BR.md) · [Español (Latinoamérica)](DATA_DICTIONARY.es-419.md)"
 intro = """
 Every table and column in the PostgreSQL database, by schema. The layers are explained in the
 [README](../README.md#architecture).
 
 This file is generated from the dbt yml files by `scripts/data_dictionary.py`: do not edit it by
-hand. Change the `description` (English) or the `config.meta.description_pt_br` (Portuguese) of
-the model, then run `uv run python scripts/data_dictionary.py`. The English text is also stored in
+hand. Change the `description` (English), the `config.meta.description_pt_br` (Portuguese) or the
+`config.meta.description_es_419` (Spanish) of the model, then run `uv run python scripts/data_dictionary.py`. The English text is also stored in
 PostgreSQL as comments: `\\d+ gold.cube_contest` in psql shows them, with the column types.
 """
 contents = "Contents"

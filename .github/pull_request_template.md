@@ -29,7 +29,7 @@ Describe the steps to test this change:
 - [ ] Code follows the project standards
 - [ ] Self-review has been done
 - [ ] Changes were tested locally (`uv run pre-commit run --all-files`, `./rebuild.sh` twice)
-- [ ] Documentation updated in English and Brazilian Portuguese (if needed)
+- [ ] Documentation updated in English, Brazilian Portuguese and Latin American Spanish (if needed)
 
 ## Additional Notes
 

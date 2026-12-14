@@ -1,6 +1,6 @@
 # Como contribuir
 
-[English](CONTRIBUTING.md) · **Português (Brasil)**
+[English](CONTRIBUTING.md) · **Português (Brasil)** · [Español (Latinoamérica)](CONTRIBUTING.es-419.md)
 
 Obrigado pelo interesse em contribuir com o projeto!
 
@@ -43,7 +43,7 @@ assistente segue. Para revisões, as skills `ponytail-review` e `ponytail-audit`
 - Os hooks do pre-commit rodam a cada commit: codespell (ortografia em inglês), Ruff (lint e
   formatação) e sqlfluff (modelos e testes do dbt). Para rodar em tudo, use
   `uv run pre-commit run --all-files`. O CI roda os mesmos hooks.
-- Se mudar um arquivo `*.pt-BR.md`, confira com o LanguageTool (precisa de Java 17+):
+- Se mudar um arquivo `*.pt-BR.md` ou `*.es-419.md`, confira com o LanguageTool (precisa de Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.
   O CI também roda essa checagem.
 - Se mexer no relatório (`src/lotofacil/report/`), rode `uv run pytest`. Depois de qualquer
@@ -53,13 +53,14 @@ assistente segue. Para revisões, as skills `ponytail-review` e `ponytail-audit`
   `docker compose down -v` e outra com o banco já populado), para que o build e os testes do
   `dbt test` passem nos dois cenários. Uma mudança que não deveria alterar os dados, como
   formatação, precisa deixar todas as tabelas idênticas.
-- Toda tabela e coluna nos yml do dbt precisa de uma `description` em inglês e de uma
-  `config.meta.description_pt_br` em português. Depois de mudar alguma, rode
+- Toda tabela e coluna nos yml do dbt precisa de uma `description` em inglês, de uma
+  `config.meta.description_pt_br` em português e de uma `config.meta.description_es_419` em
+  espanhol. Depois de mudar alguma, rode
   `uv run python scripts/data_dictionary.py` para atualizar o `docs/DATA_DICTIONARY*.md`; o
   hook do pre-commit falha se você esquecer.
-- A documentação é bilíngue: `README.md` e `README.pt-BR.md`, e o mesmo vale para ROADMAP,
-  CONTRIBUTING, CODE_OF_CONDUCT, SECURITY e o prompt de sessão. Altere as duas versões no
-  mesmo pull request.
+- A documentação existe em três línguas: `README.md` (inglês, a principal), `README.pt-BR.md`
+  e `README.es-419.md`, e o mesmo vale para ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, o
+  prompt de sessão e os textos do relatório. Altere as três versões no mesmo pull request.
 - Se quiser, valide o CI localmente com o [`act`](https://github.com/nektos/act) (veja a
   seção "Rodando localmente com o act" do README). Pare o contêiner `db` antes
   (`docker compose stop db`) para que o Postgres do próprio `act` consiga usar a porta 5432,

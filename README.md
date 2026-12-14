@@ -4,7 +4,7 @@
 
 # lotofacil
 
-**English** · [Português (Brasil)](README.pt-BR.md)
+**English** · [Português (Brasil)](README.pt-BR.md) · [Español (Latinoamérica)](README.es-419.md)
 
 [![CI](https://github.com/nielsencampos/lotofacil/actions/workflows/ci.yml/badge.svg)](https://github.com/nielsencampos/lotofacil/actions/workflows/ci.yml)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)
@@ -45,7 +45,8 @@ similarity, ball frequency, ball gap and ball quintets). See
 ## Statistics report
 
 The [statistics report](https://nielsencampos.github.io/lotofacil/)
-([em português](https://nielsencampos.github.io/lotofacil/pt-br/)) is written for
+([em português](https://nielsencampos.github.io/lotofacil/pt-br/),
+[en español](https://nielsencampos.github.io/lotofacil/es-419/)) is written for
 readers who don't code. It checks whether the draws look fair (ball
 frequency, odd and even, the sum of the balls, runs, with Holm's correction),
 compares the odds with the winners reported per tier, shows how much of the
@@ -55,7 +56,7 @@ similar contests with what chance predicts.
 It reads only the gold tables and needs no network:
 
 ```bash
-uv run lotofacil report           # writes docs/report/index.html (English) and docs/report/pt-br/
+uv run lotofacil report           # writes docs/report/index.html (English), pt-br/ and es-419/
 uv run lotofacil report --check   # what CI runs: fails if the committed report is out of date
 ```
 
@@ -109,7 +110,7 @@ What it offers:
 It connects as `lotofacil_reader`, a role that `lotofacil init-db` creates and
 that can only read gold and silver (dbt grants it again after every run), in
 read-only transactions with a 5-second timeout. Its password is
-`MCP_POSTGRES_PASSWORD` in `.env`, and `MCP_LANGUAGE` (`en` or `pt-BR`) picks
+`MCP_POSTGRES_PASSWORD` in `.env`, and `MCP_LANGUAGE` (`en`, `pt-BR` or `es-419`) picks
 the language of the table and column descriptions. The texts the host's model
 reads carry the ground rules: frequencies and gaps describe the past and say
 nothing about the next draw. The code is in `src/lotofacil/mcp_server/`, the
@@ -268,7 +269,7 @@ docker-compose.yml      PostgreSQL service
 update.sh               Fetches new contests into data/raw/ (no Docker needed)
 load.sh                 Loads data/raw/ into PostgreSQL's transient.raw
 rebuild.sh              load.sh + dbt seed/run/test — full rebuild in one step
-scripts/                Data dictionary generator and the LanguageTool check of the pt-BR docs
+scripts/                Data dictionary generator and the LanguageTool check of the pt-BR and es-419 docs
 tests/                  Tests (pytest) of the report's statistics and formatting and of the MCP server
 workspace/              Jupyter notebooks for ad-hoc exploration (not linted)
 docs/assets/            Visual identity (logo)
@@ -471,8 +472,8 @@ The hooks run the versions pinned in `uv.lock`, so Dependabot keeps them
 current:
 
 - **codespell** checks English spelling in code, comments and docs. The
-  Brazilian Portuguese files (`*.pt-BR.*`) are skipped, since its dictionary
-  is English-only.
+  Brazilian Portuguese and Latin American Spanish files (`*.pt-BR.*`,
+  `*.es-419.*`) are skipped, since its dictionary is English-only.
 - **Ruff** lints and formats Python with a 100-character line length.
   `data/` (raw JSON) and `workspace/` (notebooks) are excluded.
 - **sqlfluff** lints the dbt models and tests (PostgreSQL dialect, jinja
@@ -481,18 +482,20 @@ current:
   most findings. Jinja loops it cannot lay out are fenced with
   `-- noqa: disable=...`; `dbt/macros/` is not linted.
 
-The Brazilian Portuguese docs get a grammar and spelling check with
-[LanguageTool](https://languagetool.org) instead, since codespell is
+The Brazilian Portuguese and Latin American Spanish docs get a grammar and
+spelling check with [LanguageTool](https://languagetool.org) instead, since codespell is
 English-only. It needs Java 17 or newer, so it runs in CI and on demand, not
 on every commit:
 
 ```bash
 scripts/languagetool.sh --background   # downloads LanguageTool 6.6 into .cache/ once, starts it
-uv run python scripts/check_text.py    # checks every *.pt-BR.md
+uv run python scripts/check_text.py    # checks every *.pt-BR.md and *.es-419.md
 ```
 
 `scripts/text_check.toml` lists what LanguageTool gets wrong here (tool
-names, dev jargon such as `commit` and `join`), each with its reason. Add
+names, dev jargon such as `commit` and `join`), each with its reason, shared
+or per language. Spanish goes through LanguageTool's `es`, which has no Latin
+American variant. Add
 only false positives there, never a real error. If port 8081 is taken, set
 `LANGUAGETOOL_PORT` for the server and `LANGUAGETOOL_URL` for the check.
 
@@ -506,7 +509,7 @@ fails fast.
 - **`lint`**: `uv run pre-commit run --all-files` (codespell, Ruff, sqlfluff,
   the data dictionary check), then `uv run pytest`.
 - **`text`**: starts LanguageTool (cached between runs) and checks the pt-BR
-  docs with `scripts/check_text.py`.
+  and es-419 docs with `scripts/check_text.py`.
 - **`dbt`**: starts a `postgres:19-alpine` service container, then runs
   `lotofacil init-db` + `lotofacil load` (loading the JSON files already
   committed under `data/raw/` — no calls to the Caixa API) followed by

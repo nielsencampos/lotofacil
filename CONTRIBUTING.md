@@ -1,6 +1,6 @@
 # Contributing
 
-**English** · [Português (Brasil)](CONTRIBUTING.pt-BR.md)
+**English** · [Português (Brasil)](CONTRIBUTING.pt-BR.md) · [Español (Latinoamérica)](CONTRIBUTING.es-419.md)
 
 Thanks for your interest in contributing to this project!
 
@@ -42,7 +42,7 @@ this pipeline.
 - The pre-commit hooks run on every commit: codespell (English spelling), Ruff (lint and
   format) and sqlfluff (dbt models and tests). Run them on everything with
   `uv run pre-commit run --all-files`. CI runs the same hooks.
-- If you change a `*.pt-BR.md` file, check it with LanguageTool (needs Java 17+):
+- If you change a `*.pt-BR.md` or `*.es-419.md` file, check it with LanguageTool (needs Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.
   CI runs it too.
 - If you touch the report (`src/lotofacil/report/`), run `uv run pytest`. After any change
@@ -52,13 +52,14 @@ this pipeline.
   once over an already-populated database) so both the build and the `dbt test` suite pass
   in both scenarios. A change that should not alter the data, such as formatting, must leave
   every table identical.
-- Every table and column in the dbt yml files needs a `description` in English and a
-  `config.meta.description_pt_br` in Brazilian Portuguese. After changing them, run
+- Every table and column in the dbt yml files needs a `description` in English, a
+  `config.meta.description_pt_br` in Brazilian Portuguese and a `config.meta.description_es_419`
+  in Latin American Spanish. After changing them, run
   `uv run python scripts/data_dictionary.py` to update `docs/DATA_DICTIONARY*.md`; the
   pre-commit hook fails if you forget.
-- Docs are bilingual: `README.md` and `README.pt-BR.md`, and the same for ROADMAP,
-  CONTRIBUTING, CODE_OF_CONDUCT, SECURITY and the session prompt. Change both versions in the
-  same pull request.
+- Docs are in three languages: `README.md` (English, the main one), `README.pt-BR.md` and
+  `README.es-419.md`, and the same for ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, the
+  session prompt and the report's texts. Change all three versions in the same pull request.
 - Optionally, validate CI locally with [`act`](https://github.com/nektos/act) (see the README's
   "Running it locally with act" section). Stop the `db` container first
   (`docker compose stop db`) so `act`'s own Postgres service can bind port 5432, and bring it

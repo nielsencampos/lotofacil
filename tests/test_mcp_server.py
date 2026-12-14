@@ -91,12 +91,13 @@ def test_catalog_describes_every_gold_and_silver_table(language):
 
 def test_catalog_languages_differ_and_find_by_bare_name():
     english, portuguese = catalog.find("ball_gap", "en"), catalog.find("gold.ball_gap", "pt-BR")
-    assert english is not None and portuguese is not None
-    assert english.qualified_name == portuguese.qualified_name == "gold.ball_gap"
-    assert english.description != portuguese.description
+    spanish = catalog.find("ball_gap", "es-419")
+    assert english is not None and portuguese is not None and spanish is not None
+    assert english.qualified_name == portuguese.qualified_name == spanish.qualified_name
+    assert len({english.description, portuguese.description, spanish.description}) == 3
     assert catalog.find("transient.raw") is None
     with pytest.raises(ValueError):
-        catalog.tables("es-419")
+        catalog.tables("es")
 
 
 def test_jsonable_turns_database_values_into_json():

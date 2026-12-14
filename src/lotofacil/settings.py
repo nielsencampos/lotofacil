@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     # sql/schema.sql), never as the owner above.
     mcp_postgres_password: str = "lotofacil_reader"
     # Language of the table and column descriptions the MCP server gives.
-    mcp_language: Literal["en", "pt-BR"] = "en"
+    mcp_language: Literal["en", "pt-BR", "es-419"] = "en"
 
     @property
     def database_url(self) -> str:

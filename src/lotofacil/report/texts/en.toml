@@ -1,12 +1,12 @@
 # The report's English text (the main version). Each text is a Jinja template: the values in
 # {{ }} come from lotofacil/report/build.py, already formatted for this language. The Brazilian
-# Portuguese version is pt-BR.toml, with the same keys. Plain HTML (<strong>, <em>, <code>)
-# is allowed.
+# Portuguese and Latin American Spanish versions are pt-BR.toml and es-419.toml, with the same
+# keys. Plain HTML (<strong>, <em>, <code>) is allowed.
 
 lang = "en"
 title = "Lotofácil in numbers"
 subtitle = "What more than twenty years of draws show, and what they cannot show."
-other_language = '<a href="pt-br/">Português (Brasil)</a>'
+other_languages = '<a href="pt-br/">Português (Brasil)</a> · <a href="es-419/">Español (Latinoamérica)</a>'
 data_line = "Data up to contest {{ last_contest }}, drawn on {{ last_date }}: {{ contests }} contests since {{ first_date }}."
 
 [warning]

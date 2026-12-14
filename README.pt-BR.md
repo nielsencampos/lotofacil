@@ -4,7 +4,7 @@
 
 # lotofacil
 
-[English](README.md) · **Português (Brasil)**
+[English](README.md) · **Português (Brasil)** · [Español (Latinoamérica)](README.es-419.md)
 
 [![CI](https://github.com/nielsencampos/lotofacil/actions/workflows/ci.yml/badge.svg)](https://github.com/nielsencampos/lotofacil/actions/workflows/ci.yml)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)
@@ -47,7 +47,8 @@ das dezenas, atraso das dezenas e quinas de dezenas). Veja o
 ## Relatório de estatísticas
 
 O [relatório de estatísticas](https://nielsencampos.github.io/lotofacil/pt-br/)
-([in English](https://nielsencampos.github.io/lotofacil/)) foi escrito
+([in English](https://nielsencampos.github.io/lotofacil/),
+[en español](https://nielsencampos.github.io/lotofacil/es-419/)) foi escrito
 para quem não programa. Ele confere se os sorteios parecem justos (frequência
 das dezenas, pares e ímpares, soma das dezenas e sequências, com correção de
 Holm), compara as chances com os ganhadores informados em cada faixa, mostra
@@ -57,7 +58,7 @@ compara os concursos parecidos com o que o acaso prevê.
 Ele lê só as tabelas da gold e não precisa de rede:
 
 ```bash
-uv run lotofacil report           # gera docs/report/pt-br/index.html (pt-BR) e docs/report/index.html (inglês)
+uv run lotofacil report           # gera docs/report/index.html (inglês), pt-br/ e es-419/
 uv run lotofacil report --check   # o que o CI roda: falha se o relatório commitado estiver desatualizado
 ```
 
@@ -111,7 +112,7 @@ O que ele oferece:
 Ele se conecta como `lotofacil_reader`, um papel que o `lotofacil init-db` cria
 e que só lê a gold e a silver (o dbt refaz a permissão depois de cada execução),
 em transações só de leitura com limite de 5 segundos. A senha é a
-`MCP_POSTGRES_PASSWORD` do `.env`, e a `MCP_LANGUAGE` (`en` ou `pt-BR`) escolhe
+`MCP_POSTGRES_PASSWORD` do `.env`, e a `MCP_LANGUAGE` (`en`, `pt-BR` ou `es-419`) escolhe
 a língua das descrições de tabelas e colunas. Os textos que o modelo do host lê
 trazem as regras de base: frequências e atrasos descrevem o passado e não dizem
 nada sobre o próximo sorteio. O código fica em `src/lotofacil/mcp_server/` e os
@@ -283,7 +284,7 @@ docker-compose.yml      Serviço do PostgreSQL
 update.sh               Busca concursos novos para data/raw/ (sem Docker)
 load.sh                 Carrega data/raw/ na transient.raw do PostgreSQL
 rebuild.sh              load.sh + dbt seed/run/test: rebuild completo num passo só
-scripts/                Gerador do dicionário de dados e checagem dos documentos em pt-BR com o LanguageTool
+scripts/                Gerador do dicionário de dados e checagem dos documentos em pt-BR e es-419 com o LanguageTool
 tests/                  Testes (pytest) das estatísticas e da formatação do relatório e do servidor MCP
 workspace/              Notebooks Jupyter para exploração (fora do lint)
 docs/assets/            Identidade visual (logo)
@@ -495,8 +496,8 @@ Os hooks usam as versões fixadas no `uv.lock`, então o Dependabot as mantém
 atualizadas:
 
 - **codespell** confere a ortografia em inglês no código, nos comentários e
-  na documentação. Os arquivos em português (`*.pt-BR.*`) ficam de fora,
-  porque o dicionário dele só tem inglês.
+  na documentação. Os arquivos em português e em espanhol (`*.pt-BR.*`,
+  `*.es-419.*`) ficam de fora, porque o dicionário dele só tem inglês.
 - **Ruff** faz o lint e a formatação do Python, com linhas de até 100
   caracteres. `data/` (JSON brutos) e `workspace/` (notebooks) ficam de fora.
 - **sqlfluff** faz o lint dos modelos e testes do dbt (dialeto PostgreSQL,
@@ -506,19 +507,20 @@ atualizadas:
   ele não consegue formatar ficam cercados por `-- noqa: disable=...`;
   `dbt/macros/` não passa pelo lint.
 
-Os documentos em português passam por uma checagem de gramática e ortografia
+Os documentos em português e em espanhol passam por uma checagem de gramática e ortografia
 com o [LanguageTool](https://languagetool.org), já que o codespell só
 conhece inglês. Ele precisa de Java 17 ou mais recente, então roda no CI e
 sob demanda, não a cada commit:
 
 ```bash
 scripts/languagetool.sh --background   # baixa o LanguageTool 6.6 em .cache/ uma vez e sobe o servidor
-uv run python scripts/check_text.py    # confere todos os *.pt-BR.md
+uv run python scripts/check_text.py    # confere todos os *.pt-BR.md e *.es-419.md
 ```
 
 O `scripts/text_check.toml` lista o que o LanguageTool erra aqui (nomes de
 ferramentas, jargão de desenvolvimento como `commit` e `join`), cada item
-com o motivo. Só entram ali falsos positivos, nunca um erro de verdade. Se a
+com o motivo, em comum ou por língua. O espanhol passa pelo `es` do
+LanguageTool, que não tem variante latino-americana. Só entram ali falsos positivos, nunca um erro de verdade. Se a
 porta 8081 estiver ocupada, defina `LANGUAGETOOL_PORT` para o servidor e
 `LANGUAGETOOL_URL` para a checagem.
 
@@ -532,7 +534,7 @@ acrescentam o extra `mcp`), então uma mudança no `pyproject.toml` sem o
 - **`lint`**: `uv run pre-commit run --all-files` (codespell, Ruff, sqlfluff e
   a checagem do dicionário de dados), depois `uv run pytest`.
 - **`text`**: sobe o LanguageTool (guardado em cache entre as execuções) e
-  confere os documentos em português com o `scripts/check_text.py`.
+  confere os documentos em português e em espanhol com o `scripts/check_text.py`.
 - **`dbt`**: sobe um contêiner de serviço `postgres:19-alpine` e roda
   `lotofacil init-db` + `lotofacil load` (carregando os JSON já commitados em
   `data/raw/`, sem chamar a API da Caixa), seguidos de `dbt seed`,

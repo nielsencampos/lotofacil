@@ -2,11 +2,11 @@
 
 # Dicionário de dados
 
-[English](DATA_DICTIONARY.md) · **Português (Brasil)**
+[English](DATA_DICTIONARY.md) · **Português (Brasil)** · [Español (Latinoamérica)](DATA_DICTIONARY.es-419.md)
 
 Todas as tabelas e colunas do banco PostgreSQL, por schema. As camadas são explicadas no [README](../README.pt-BR.md#arquitetura).
 
-Este arquivo é gerado a partir dos yml do dbt pelo `scripts/data_dictionary.py`: não o edite à mão. Mude a `description` (inglês) ou a `config.meta.description_pt_br` (português) do modelo e rode `uv run python scripts/data_dictionary.py`. O texto em inglês também fica no PostgreSQL como comentário: `\d+ gold.cube_contest` no psql mostra os comentários, com os tipos das colunas.
+Este arquivo é gerado a partir dos yml do dbt pelo `scripts/data_dictionary.py`: não o edite à mão. Mude a `description` (inglês), a `config.meta.description_pt_br` (português) ou a `config.meta.description_es_419` (espanhol) do modelo e rode `uv run python scripts/data_dictionary.py`. O texto em inglês também fica no PostgreSQL como comentário: `\d+ gold.cube_contest` no psql mostra os comentários, com os tipos das colunas.
 
 ## Conteúdo
 

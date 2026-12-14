@@ -1,6 +1,6 @@
 # Roadmap
 
-**English** · [Português (Brasil)](ROADMAP.pt-BR.md)
+**English** · [Português (Brasil)](ROADMAP.pt-BR.md) · [Español (Latinoamérica)](ROADMAP.es-419.md)
 
 Where the project goes next. The [README](README.md) describes what exists today; this
 file is for what doesn't yet, and for the open questions we already know about.
@@ -49,14 +49,13 @@ checks before a merge.
 (Claude Desktop, Claude Code, an IDE), so the data can be asked about in plain
 language (see the [README](README.md#mcp-server)). The first part is in: a
 database role that can only read gold and silver, seven fixed tools, the
-descriptions of every table and column in English or Portuguese, and the ground
+descriptions of every table and column in English, Portuguese or Spanish, and the ground
 rules sent along with them. Still to do:
 
 1. **Free queries.** A `query_sql` tool for `select` queries over gold and silver, kept
    safe by the read-only role and the timeout, not by checking the SQL text.
 2. **Prompts.** Two or three templates: describe a contest, explain a section of the
    report, look at sales against the accumulated prize.
-3. **Spanish.** Descriptions in es-419, when the docs get their Spanish translation.
 
 The tool texts never call a number "due" or "hot" (a test checks the wording), and the
 only p-values they give come from the report, already corrected. With free SQL a model

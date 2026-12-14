@@ -1,8 +1,9 @@
 """Table and column descriptions for the MCP server, read from the dbt yml files.
 
-The yml files hold every description in English (`description`) and Brazilian Portuguese
-(`config.meta.description_pt_br`), the same source as docs/DATA_DICTIONARY.md. PostgreSQL
-comments only carry the English text, so the server reads the yml to offer both. A text missing
+The yml files hold every description in English (`description`), Brazilian Portuguese
+(`config.meta.description_pt_br`) and Latin American Spanish (`config.meta.description_es_419`),
+the same source as docs/DATA_DICTIONARY.md. PostgreSQL comments only carry the English text, so
+the server reads the yml to offer all three. A text missing
 in the chosen language falls back to English.
 """
 
@@ -17,7 +18,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 MODELS = ROOT / "dbt" / "models"
 LAYERS = ("gold", "silver")
-LANGUAGES = ("en", "pt-BR")
+LANGUAGES = ("en", "pt-BR", "es-419")
+# The config.meta key of each translation.
+META_KEYS = {"pt-BR": "description_pt_br", "es-419": "description_es_419"}
 
 
 @dataclass(frozen=True)
@@ -44,7 +47,7 @@ def describe(node: dict, language: str) -> str:
     if language == "en":
         return english
     meta = (node.get("config") or {}).get("meta") or {}
-    return " ".join((meta.get("description_pt_br") or "").split()) or english
+    return " ".join((meta.get(META_KEYS[language]) or "").split()) or english
 
 
 @cache

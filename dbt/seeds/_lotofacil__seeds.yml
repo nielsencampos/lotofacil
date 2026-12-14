@@ -10,6 +10,9 @@ seeds:
         description_pt_br: >
           Dicionário fixo que liga cada dezena da Lotofácil (1 a 25) ao seu nome. Chave primária:
           number, garantida no PostgreSQL por um post-hook.
+        description_es_419: >
+          Diccionario fijo que asocia cada número de Lotofácil (1 a 25) con su nombre. Clave
+          primaria: number, garantizada en PostgreSQL mediante un post-hook.
     columns:
       - name: number
         description: Ball number, 1-25 (primary key).
@@ -17,6 +20,8 @@ seeds:
           meta:
             description_pt_br: >
               Número da dezena, de 1 a 25 (chave primária).
+            description_es_419: >
+              Número de la bola, de 1 a 25 (clave primaria).
         tests:
           - unique
           - not_null
@@ -26,6 +31,8 @@ seeds:
           meta:
             description_pt_br: >
               Nome da dezena em português, por exemplo, "BOLA UM".
+            description_es_419: >
+              Nombre del número en portugués, por ejemplo, "BOLA UM".
         tests:
           - unique
           - not_null
@@ -39,6 +46,9 @@ seeds:
         description_pt_br: >
           Dicionário fixo que liga cada posição de sorteio (1 a 15) ao seu nome. Chave primária:
           draw_order, garantida no PostgreSQL por um post-hook.
+        description_es_419: >
+          Diccionario fijo que asocia cada posición del sorteo (1 a 15) con su nombre. Clave
+          primaria: draw_order, garantizada en PostgreSQL mediante un post-hook.
     columns:
       - name: draw_order
         description: Position in the draw order, 1-15 (primary key).
@@ -46,6 +56,8 @@ seeds:
           meta:
             description_pt_br: >
               Posição na ordem do sorteio, de 1 a 15 (chave primária).
+            description_es_419: >
+              Posición en el orden del sorteo, de 1 a 15 (clave primaria).
         tests:
           - unique
           - not_null
@@ -55,6 +67,8 @@ seeds:
           meta:
             description_pt_br: >
               Nome da posição em português, por exemplo, "PRIMEIRA BOLA".
+            description_es_419: >
+              Nombre de la posición en portugués, por ejemplo, "PRIMEIRA BOLA".
         tests:
           - unique
           - not_null
@@ -77,6 +91,14 @@ seeds:
           Quando a fonte dá só uma data (2009, 2014 e 2015), o primeiro concurso é o primeiro
           sorteado depois dela. A data de 2009 é a que tem a fonte mais fraca. Chave primária:
           first_contest_number, garantida no PostgreSQL por um post-hook.
+        description_es_419: >
+          Precio de la apuesta mínima de Lotofácil (15 números) a lo largo del tiempo, una fila por
+          precio, identificada por el primer concurso vendido a ese precio. La API de Caixa no envía
+          el precio, así que proviene de los actos oficiales y de los anuncios de Caixa citados en
+          la columna `source`. Cuando la fuente solo da una fecha (2009, 2014 y 2015), el primer
+          concurso es el primero sorteado después de ella. La fecha de 2009 es la que tiene la
+          fuente más débil. Clave primaria: first_contest_number, garantizada en PostgreSQL mediante
+          un post-hook.
     columns:
       - name: first_contest_number
         description: First contest sold at this price (primary key).
@@ -84,6 +106,8 @@ seeds:
           meta:
             description_pt_br: >
               Primeiro concurso vendido a este preço (chave primária).
+            description_es_419: >
+              Primer concurso vendido a este precio (clave primaria).
         tests:
           - unique
           - not_null
@@ -93,6 +117,8 @@ seeds:
           meta:
             description_pt_br: >
               Data que a fonte informa para o novo preço.
+            description_es_419: >
+              Fecha que indica la fuente para el nuevo precio.
         tests:
           - not_null
       - name: bet_price
@@ -101,6 +127,8 @@ seeds:
           meta:
             description_pt_br: >
               Preço da aposta mínima (15 dezenas), em reais.
+            description_es_419: >
+              Precio de la apuesta mínima (15 números), en reales.
         tests:
           - not_null
       - name: source
@@ -109,6 +137,8 @@ seeds:
           meta:
             description_pt_br: >
               De onde vêm o preço e o início da sua vigência.
+            description_es_419: >
+              De dónde provienen el precio y el inicio de su vigencia.
         tests:
           - not_null
 
@@ -130,6 +160,13 @@ seeds:
           Carnaval, Sexta-feira Santa, Páscoa e Corpus Christi, que não são feriados por lei. Quando
           dois feriados caem na mesma data, os nomes são unidos com " / ". Chave primária:
           holiday_date, garantida no PostgreSQL por um post-hook.
+        description_es_419: >
+          Feriados nacionales de Brasil, una fila por fecha, desde 2003 (el primer concurso) hasta
+          el año próximo. Se genera a partir de BrasilAPI con `uv run lotofacil holidays` y se
+          guarda en el repositorio, para que el build no necesite red. BrasilAPI marca todas las
+          fechas como nacionales, incluidos Carnaval, Viernes Santo, Pascua y Corpus Christi, que no
+          son feriados por ley. Cuando dos feriados caen en la misma fecha, sus nombres se unen con
+          " / ". Clave primaria: holiday_date, garantizada en PostgreSQL mediante un post-hook.
     columns:
       - name: holiday_date
         description: Date of the holiday (primary key).
@@ -137,6 +174,8 @@ seeds:
           meta:
             description_pt_br: >
               Data do feriado (chave primária).
+            description_es_419: >
+              Fecha del feriado (clave primaria).
         tests:
           - unique
           - not_null
@@ -146,5 +185,7 @@ seeds:
           meta:
             description_pt_br: >
               Nome do feriado em português, por exemplo, "DIA DO TRABALHO".
+            description_es_419: >
+              Nombre del feriado en portugués, por ejemplo, "DIA DO TRABALHO".
         tests:
           - not_null

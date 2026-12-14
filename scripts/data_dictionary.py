@@ -1,13 +1,14 @@
-"""Write the data dictionary (docs/DATA_DICTIONARY.md and its pt-BR translation).
+"""Write the data dictionary (docs/DATA_DICTIONARY.md and its pt-BR and es-419 translations).
 
 Every table and column of the database is described in the dbt yml files: `description` in
-English (also written to PostgreSQL as comments) and `config.meta.description_pt_br` in Brazilian
-Portuguese. This script turns them into two Markdown files, so the docs never drift from the
+English (also written to PostgreSQL as comments), `config.meta.description_pt_br` in Brazilian
+Portuguese and `config.meta.description_es_419` in Latin American Spanish. This script turns them
+into three Markdown files, so the docs never drift from the
 models. The text around them (title, intro, suffixes) is in scripts/data_dictionary.*.toml.
 With --check it writes nothing and fails if the files are out of date or if a table or column
-lacks a description in either language.
+lacks a description in any language.
 
-    uv run python scripts/data_dictionary.py           # write both files
+    uv run python scripts/data_dictionary.py           # write the three files
     uv run python scripts/data_dictionary.py --check   # what CI and pre-commit run
 """
 
@@ -27,10 +28,13 @@ DBT = ROOT / "dbt"
 OUTPUT = {
     "en": ROOT / "docs" / "DATA_DICTIONARY.md",
     "pt-BR": ROOT / "docs" / "DATA_DICTIONARY.pt-BR.md",
+    "es-419": ROOT / "docs" / "DATA_DICTIONARY.es-419.md",
 }
+# The config.meta key that holds each translation.
+META_KEYS = {"pt-BR": "description_pt_br", "es-419": "description_es_419"}
 SCHEMAS = ["transient", "bronze", "silver", "gold"]
 
-TEXT = {lang: ROOT / "scripts" / f"data_dictionary.{lang}.toml" for lang in ("en", "pt-BR")}
+TEXT = {lang: ROOT / "scripts" / f"data_dictionary.{lang}.toml" for lang in OUTPUT}
 
 # Identifiers, file paths, quoted values and ---MARKERS--- read as code in the docs: snake_case
 # and camelCase (the source's JSON fields), schema.table, the word after "source:" or "Primary
@@ -43,7 +47,8 @@ CODE = re.compile(
     r"|\b(?:bronze|silver|gold|transient)\.\w+"
     r"|\b[a-z]\w*_\w+\b(?:\.\w+)?"
     r"|\b[a-z]+(?:[A-Z][a-z0-9]*)+(?:_\w+)?\b"
-    r"|(?<=source: )\w+|(?<=fonte: )\w+|(?<=Primary key: )\w+|(?<=Chave primária: )\w+"
+    r"|(?<=source: )\w+|(?<=fonte: )\w+|(?<=fuente: )\w+"
+    r"|(?<=Primary key: )\w+|(?<=Chave primária: )\w+|(?<=Clave primaria: )\w+"
     r"|\b(?:yyyymmdd|aaaammdd)\b"
 )
 
@@ -58,14 +63,12 @@ class Table:
 
 
 def describe(node: dict, where: str, errors: list[str]) -> dict[str, str]:
-    """The English and Portuguese descriptions of a yml node, recording any that is missing."""
-    text = {
-        "en": (node.get("description") or "").strip(),
-        "pt-BR": ((node.get("config") or {}).get("meta") or {})
-        .get("description_pt_br", "")
-        .strip(),
-    }
-    for lang, label in (("en", "description"), ("pt-BR", "config.meta.description_pt_br")):
+    """The descriptions of a yml node in every language, recording any that is missing."""
+    meta = (node.get("config") or {}).get("meta") or {}
+    text = {"en": (node.get("description") or "").strip()}
+    text |= {lang: (meta.get(key) or "").strip() for lang, key in META_KEYS.items()}
+    labels = {"en": "description"} | {lang: f"config.meta.{k}" for lang, k in META_KEYS.items()}
+    for lang, label in labels.items():
         if not text[lang]:
             errors.append(f"{where}: no {label}")
     return text

@@ -1,9 +1,11 @@
-"""Checks the grammar and spelling of the Brazilian Portuguese docs with LanguageTool.
+"""Checks the grammar and spelling of the translated docs with LanguageTool.
 
-codespell only knows English, so the `*.pt-BR.md` files get this check instead, and so do the
-Portuguese texts kept in TOML (`*pt-BR.toml`: the report and the data dictionary). Each file goes
-through a local LanguageTool server's HTTP API as pt-BR, and any match that
-`scripts/text_check.toml` does not allow fails the check. Markdown that is not prose (code,
+codespell only knows English, so the Brazilian Portuguese (`*.pt-BR.md`) and Latin American
+Spanish (`*.es-419.md`) files get this check instead, and so do the texts kept in TOML
+(`*pt-BR.toml`, `*es-419.toml`: the report and the data dictionary). Each file goes through a
+local LanguageTool server's HTTP API in its language (es-419 as LanguageTool's `es`, which has
+no Latin American variant), and any match that `scripts/text_check.toml` does not allow fails
+the check. Markdown that is not prose (code,
 link targets, HTML, Jinja tags, table rules, file and column names) is not checked. A fenced
 block marked `text` is prose, such as the session prompt, and is checked. In a TOML file only
 the strings are prose, each one its own paragraph.
@@ -27,7 +29,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "scripts" / "text_check.toml"
-LANGUAGE = "pt-BR"
+# Each language: the code LanguageTool knows it by and the files written in it.
+LANGUAGES = {
+    "pt-BR": (
+        "pt-BR",
+        ("*.pt-BR.md", "docs/**/*.pt-BR.md", "scripts/*pt-BR.toml", "src/**/pt-BR.toml"),
+    ),
+    "es-419": (
+        "es",
+        ("*.es-419.md", "docs/**/*.es-419.md", "scripts/*es-419.toml", "src/**/es-419.toml"),
+    ),
+}
 
 # Markdown that is not prose, by what it stands for in a sentence: a word (inline code, URLs,
 # a link whose text is a URL, snake_case, file names and paths), a paragraph break (a table
@@ -148,12 +160,25 @@ def split_toml(text: str) -> list[Part]:
     return [p for p in parts if p[1]]
 
 
-def check(url: str, parts: list[Part]) -> list[dict]:
-    """Sends a text to LanguageTool as pt-BR.
+def language_of(path: Path) -> str:
+    """The language a file is written in, from its name (`x.pt-BR.md`, `es-419.toml`...).
+
+    Raises:
+        ValueError: The name carries no language this check knows.
+    """
+    found = [lang for lang in LANGUAGES if lang in path.name]
+    if len(found) != 1:
+        raise ValueError(f"{path}: cannot tell its language ({', '.join(LANGUAGES)})")
+    return found[0]
+
+
+def check(url: str, parts: list[Part], language: str) -> list[dict]:
+    """Sends a text to LanguageTool.
 
     Args:
         url: The server's base URL.
         parts: The text as chunks.
+        language: LanguageTool's code for the text's language.
 
     Returns:
         LanguageTool's matches, with offsets in UTF-16 units into the whole text.
@@ -166,7 +191,7 @@ def check(url: str, parts: list[Part]) -> list[dict]:
         for is_markup, chunk, reads in parts
     ]
     body = urllib.parse.urlencode(
-        {"language": LANGUAGE, "data": json.dumps({"annotation": annotation})}
+        {"language": language, "data": json.dumps({"annotation": annotation})}
     ).encode()
     with urllib.request.urlopen(f"{url}/v2/check", body, timeout=120) as response:
         return json.load(response)["matches"]
@@ -178,7 +203,7 @@ def allowed(match: dict, flagged: str, config: dict, words: set[str]) -> bool:
     Args:
         match: A LanguageTool match.
         flagged: The text it flags.
-        config: `text_check.toml`.
+        config: The section of `text_check.toml` for the text's language.
         words: Words that are never misspellings here.
 
     Returns:
@@ -198,7 +223,7 @@ def allowed(match: dict, flagged: str, config: dict, words: set[str]) -> bool:
 
 
 def main() -> int:
-    """Checks every pt-BR doc and prints the errors.
+    """Checks every pt-BR and es-419 doc and prints the errors.
 
     Returns:
         0 when there are none, 1 otherwise.
@@ -210,27 +235,25 @@ def main() -> int:
     args = parser.parse_args()
 
     config = tomllib.loads(CONFIG.read_text(encoding="utf-8"))
-    words = set(config.get("allow", {}).get("words", []))
+    shared = set(config.get("allow", {}).get("words", []))
     files = args.paths or sorted(
-        {
-            *ROOT.glob("*.pt-BR.md"),
-            *ROOT.glob("docs/**/*.pt-BR.md"),
-            *ROOT.glob("scripts/*pt-BR.toml"),
-            *ROOT.glob("src/**/pt-BR.toml"),
-        }
+        {path for _, patterns in LANGUAGES.values() for p in patterns for path in ROOT.glob(p)}
     )
     errors = 0
     for path in files:
         path = path.resolve()
         rel = path.relative_to(ROOT)
+        lang = language_of(path)
+        section = config.get(lang, {})
+        words = shared | set(section.get("allow", {}).get("words", []))
         text = path.read_text(encoding="utf-8")
         parts = split_toml(text) if path.suffix == ".toml" else split_markdown(text)
         whole = "".join(chunk for _, chunk, _ in parts)
         utf16 = whole.encode("utf-16-le")  # LanguageTool counts offsets in UTF-16 units
-        for match in check(args.url, parts):
+        for match in check(args.url, parts, LANGUAGES[lang][0]):
             start, end = 2 * match["offset"], 2 * (match["offset"] + match["length"])
             flagged = utf16[start:end].decode("utf-16-le")
-            if allowed(match, flagged, config, words):
+            if allowed(match, flagged, section, words):
                 continue
             errors += 1
             line = 1 + utf16[:start].decode("utf-16-le").count("\n")

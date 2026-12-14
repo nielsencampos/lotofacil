@@ -1,11 +1,11 @@
 # Textos do relatório em português. Cada texto é um template Jinja: os valores entre {{ }} vêm
 # de lotofacil/report/build.py, já formatados para esta língua. A versão em inglês (a principal)
-# é en.toml, com as mesmas chaves. Pode usar HTML simples (<strong>, <em>, <code>).
+# é en.toml, e a em espanhol, es-419.toml, com as mesmas chaves. Pode usar HTML simples (<strong>, <em>, <code>).
 
 lang = "pt-BR"
 title = "Lotofácil em números"
 subtitle = "O que mais de vinte anos de sorteios mostram, e o que eles não podem mostrar."
-other_language = '<a href="../">English</a>'
+other_languages = '<a href="../">English</a> · <a href="../es-419/">Español (Latinoamérica)</a>'
 data_line = "Dados até o concurso {{ last_contest }}, de {{ last_date }}: {{ contests }} concursos desde {{ first_date }}."
 
 [warning]
