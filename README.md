@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/logo-wordmark.svg" alt="lotofacil logo: a 5x5 grid of 25 balls with 15 lit up, next to the name, the tagline Data pipeline and statistics, Lotofácil, and Python, dbt, PostgreSQL" width="480">
+  <img src="docs/assets/logo-wordmark.svg" alt="lotofacil logo: a 5x5 grid of 25 balls with 15 lit up, next to the name, the tagline Data pipeline and statistics, Lotofácil, and Python, dbt, PostgreSQL and MCP" width="480">
 </p>
 
 # lotofacil

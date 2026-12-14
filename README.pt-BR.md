@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/logo-wordmark.svg" alt="Logo do lotofacil: uma grade 5x5 de 25 bolas com 15 acesas, ao lado do nome, do subtítulo Data pipeline and statistics, Lotofácil, e de Python, dbt, PostgreSQL" width="480">
+  <img src="docs/assets/logo-wordmark.svg" alt="Logo do lotofacil: uma grade 5x5 de 25 bolas com 15 acesas, ao lado do nome, do subtítulo Data pipeline and statistics, Lotofácil, e de Python, dbt, PostgreSQL e MCP" width="480">
 </p>
 
 # lotofacil
