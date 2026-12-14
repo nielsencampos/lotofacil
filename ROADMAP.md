@@ -135,7 +135,7 @@ server enforces.
   special-draw and reserve columns) are 0 in the source, while the prize per tier is filled
   in, so the report's money sections start there.
 - **Holidays come from BrasilAPI**, which lists everything as national, including
-  Carnaval, Sexta-feira Santa, Pascoa and Corpus Christi. The seed is committed;
+  Carnaval, Sexta-feira Santa, Páscoa and Corpus Christi. The seed is committed;
   `uv run lotofacil holidays` extends it (about once a year), and the
   `dim_date_years_have_holidays` test fails when a year is missing (next due in 2028).
   A holiday type

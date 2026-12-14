@@ -149,7 +149,7 @@ un consejo para el host, no algo que el servidor pueda imponer.
   columnas del concurso especial y de la reserva) vienen en 0 en la fuente, aunque el premio
   de cada categoría sí está, así que las secciones de dinero del informe empiezan ahí.
 - **Los feriados vienen de BrasilAPI**, que lista todo como nacional, incluidos Carnaval,
-  Sexta-feira Santa, Pascoa y Corpus Christi. El seed está en el repositorio;
+  Sexta-feira Santa, Páscoa y Corpus Christi. El seed está en el repositorio;
   `uv run lotofacil holidays` lo extiende (más o menos una vez al año), y el test
   `dim_date_years_have_holidays` falla cuando falta un año (la próxima vez será en 2028).
   Una columna con el tipo de feriado o un `business_day_flg` exigiría decidir qué cuenta

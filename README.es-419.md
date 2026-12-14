@@ -469,8 +469,8 @@ mismos números, tablas y gráficos, calculados con las propias funciones del in
 una celda comprueba que coinciden con `uv run lotofacil report`. Después del informe
 viene una consulta para cada tabla silver y gold, con la descripción de la tabla y
 de sus columnas tomada de los archivos yml de dbt. Los notebooks están en el
-repositorio con sus salidas, así que se pueden leer en GitHub, donde solo no se ven
-las tablas interactivas (las de itables, que necesitan Jupyter).
+repositorio con sus salidas, así que se pueden leer en GitHub; lo único que no se ve
+ahí son las tablas interactivas (las de itables, que necesitan Jupyter).
 
 ```bash
 uv sync --group notebook
