@@ -269,8 +269,9 @@ docker-compose.yml      PostgreSQL service
 update.sh               Fetches new contests into data/raw/ (no Docker needed)
 load.sh                 Loads data/raw/ into PostgreSQL's transient.raw
 rebuild.sh              load.sh + dbt seed/run/test — full rebuild in one step
-scripts/                Data dictionary generator and the LanguageTool check of the pt-BR and es-419 docs
+scripts/                Generators of the data dictionary and the notebooks, LanguageTool check of the pt-BR and es-419 docs
 tests/                  Tests (pytest) of the report's statistics and formatting and of the MCP server
+notebooks/              The statistics report step by step, one Jupyter notebook per language (generated)
 workspace/              Jupyter notebooks for ad-hoc exploration (not linted)
 docs/assets/            Visual identity (logo)
 docs/DATA_DICTIONARY.md Every table and column, generated from the dbt yml files
@@ -441,16 +442,42 @@ ones.
 
 ## Notebooks
 
-Ad-hoc exploration happens in Jupyter, in the `workspace/` directory:
+`notebooks/` rebuilds the statistics report step by step, one notebook per
+language (`report.en.ipynb`, `report.pt-BR.ipynb`, `report.es-419.ipynb`). For
+each section of the report it shows the query to gold, the table it returns,
+and the same numbers, tables and charts, computed by the report's own
+functions; a cell checks that they match `uv run lotofacil report`. After the
+report comes one query for each silver and gold table, with the description
+of the table and its columns from the dbt yml files. The notebooks are
+committed with their outputs, so they can be read on GitHub, where only the
+interactive tables (itables, which need Jupyter) do not show.
 
 ```bash
 uv sync --group notebook
+uv run jupyter lab               # then open notebooks/report.en.ipynb, .pt-BR or .es-419
+```
+
+They read the connection settings from `.env`. `scripts/notebooks.py` writes
+them: the code cells are in the script, the markdown in
+`scripts/notebooks.en.toml` (and `.pt-BR`, `.es-419`), and the table
+descriptions come from the dbt yml files. Change those, not the `.ipynb`
+files, then rewrite and run all three against the built database:
+
+```bash
+uv run python scripts/notebooks.py           # needs the database (./rebuild.sh)
+uv run python scripts/notebooks.py --check   # what pre-commit runs: no database needed
+```
+
+Ad-hoc exploration happens in `workspace/`, which is excluded from linting
+(see below) since its notebooks aren't held to the same style as the package
+code:
+
+```bash
 uv run jupyter lab --notebook-dir=workspace
 ```
 
-`workspace/` is excluded from linting (see below) since notebooks aren't
-held to the same style as the package code. `pandas` and `itables` (paginated,
-searchable tables) are part of the `notebook` group.
+`pandas` and `itables` (paginated, searchable tables) are part of the
+`notebook` group.
 
 Two gotchas when exploring the database from a notebook:
 
@@ -474,8 +501,9 @@ current:
 - **codespell** checks English spelling in code, comments and docs. The
   Brazilian Portuguese and Latin American Spanish files (`*.pt-BR.*`,
   `*.es-419.*`) are skipped, since its dictionary is English-only.
-- **Ruff** lints and formats Python with a 100-character line length.
-  `data/` (raw JSON) and `workspace/` (notebooks) are excluded.
+- **Ruff** lints and formats Python with a 100-character line length,
+  including the code cells of `notebooks/`. `data/` (raw JSON) and
+  `workspace/` (ad-hoc notebooks) are excluded.
 - **sqlfluff** lints the dbt models and tests (PostgreSQL dialect, jinja
   templater with dbt builtins, so it needs no database): lower-case keywords,
   explicit `as` on aliases, 100 columns. `uv run sqlfluff fix <file>` fixes
@@ -503,11 +531,13 @@ only false positives there, never a real error. If port 8081 is taken, set
 
 `.github/workflows/ci.yml` runs on every pull request and on every push to
 `main`. Every job installs with `uv sync --locked` (`lint` and `dbt` add the
-`mcp` extra), so a `pyproject.toml` change without the matching `uv.lock`
+`mcp` extra, and `dbt` the `notebook` group), so a `pyproject.toml` change without the matching `uv.lock`
 fails fast.
 
 - **`lint`**: `uv run pre-commit run --all-files` (codespell, Ruff, sqlfluff,
-  the data dictionary check), then `uv run pytest`.
+  the data dictionary check, and the notebook check: their cells match
+  `scripts/notebooks.py`, every code cell ran without error and no output
+  holds a local path), then `uv run pytest`.
 - **`text`**: starts LanguageTool (cached between runs) and checks the pt-BR
   and es-419 docs with `scripts/check_text.py`.
 - **`dbt`**: starts a `postgres:19-alpine` service container, then runs
@@ -515,8 +545,10 @@ fails fast.
   committed under `data/raw/` — no calls to the Caixa API) followed by
   `dbt seed`, `dbt run`, and `dbt test`, then `uv run pytest -m database`
   (the MCP server's read-only role and tools against the built database), and
-  finally `lotofacil report --check`, so the committed report always matches
-  the data.
+  `lotofacil report --check`, so the committed report always matches
+  the data, and finally `scripts/notebooks.py`, which runs the three report
+  notebooks top to bottom and fails on any error (their outputs are not
+  compared).
 
 `.github/workflows/pages.yml` publishes `docs/report/` to GitHub Pages when it
 changes on `main`.
@@ -529,9 +561,10 @@ New contests come in by hand, from a machine in Brazil:
 ./update.sh                      # fetch the new contests into data/raw/
 ./rebuild.sh                     # load, build and test everything
 uv run lotofacil report          # rebuild docs/report/
+uv run python scripts/notebooks.py   # rerun notebooks/
 ```
 
-Then commit `data/raw/` and `docs/report/` on a branch and open a pull
+Then commit `data/raw/`, `docs/report/` and `notebooks/` on a branch and open a pull
 request; Pages publishes the report once it is merged.
 
 > [!NOTE]

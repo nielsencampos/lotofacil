@@ -50,7 +50,9 @@ sigue el asistente. Para revisiones, las skills `ponytail-review` y `ponytail-au
 - Si tocas el informe (`src/lotofacil/report/`), ejecuta `uv run pytest`. Después de
   cualquier cambio en los datos, los modelos o el informe, vuelve a generarlo con
   `uv run lotofacil report` y haz commit de `docs/report/`; el CI falla cuando está
-  desactualizado.
+  desactualizado. Luego vuelve a ejecutar los notebooks del informe con
+  `uv run python scripts/notebooks.py` y haz commit de `notebooks/`; para cambiar un
+  notebook, edita `scripts/notebooks.py` o los `scripts/notebooks.*.toml`, nunca el `.ipynb`.
 - Si tocas un modelo dbt, ejecuta `./rebuild.sh` dos veces (una después de
   `docker compose down -v` y otra sobre la base de datos ya poblada), para que el build y
   los tests de `dbt test` pasen en ambos escenarios. Un cambio que no debería alterar los

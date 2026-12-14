@@ -48,7 +48,8 @@ Testing:
   *.es-419.md (needs Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`
 - The report's statistics: `uv run pytest`. After a change to the data, the models or the
-  report, rebuild it with `uv run lotofacil report` (CI fails on a stale one).
+  report, rebuild it with `uv run lotofacil report` (CI fails on a stale one), then rerun the
+  report notebooks with `uv run python scripts/notebooks.py`.
 - Full build and dbt tests: `./rebuild.sh`. After changing a dbt model, run it twice: once after
   `docker compose down -v`, once over the populated database.
 - A refactor that should not change data (formatting, renames) must leave every table identical:

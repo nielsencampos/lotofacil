@@ -284,8 +284,9 @@ docker-compose.yml      Serviço do PostgreSQL
 update.sh               Busca concursos novos para data/raw/ (sem Docker)
 load.sh                 Carrega data/raw/ na transient.raw do PostgreSQL
 rebuild.sh              load.sh + dbt seed/run/test: rebuild completo num passo só
-scripts/                Gerador do dicionário de dados e checagem dos documentos em pt-BR e es-419 com o LanguageTool
+scripts/                Geradores do dicionário de dados e dos notebooks, checagem dos documentos em pt-BR e es-419 com o LanguageTool
 tests/                  Testes (pytest) das estatísticas e da formatação do relatório e do servidor MCP
+notebooks/              O relatório de estatísticas passo a passo, um notebook Jupyter por língua (gerados)
 workspace/              Notebooks Jupyter para exploração (fora do lint)
 docs/assets/            Identidade visual (logo)
 docs/DATA_DICTIONARY.md Todas as tabelas e colunas, gerado a partir dos yml do dbt
@@ -464,16 +465,43 @@ aconteceram (`together_qtty = 0`), não só as observadas.
 
 ## Notebooks
 
-A exploração livre acontece no Jupyter, na pasta `workspace/`:
+A pasta `notebooks/` refaz o relatório de estatísticas passo a passo, um
+notebook por língua (`report.en.ipynb`, `report.pt-BR.ipynb`,
+`report.es-419.ipynb`). Para cada seção do relatório, ele mostra a consulta à
+camada gold, a tabela que ela devolve e os mesmos números, tabelas e gráficos,
+calculados pelas próprias funções do relatório; uma célula confere que eles
+batem com o `uv run lotofacil report`. Depois do relatório vem uma consulta
+para cada tabela silver e gold, com a descrição da tabela e das colunas vinda
+dos arquivos yml do dbt. Os notebooks ficam no repositório com as saídas, então
+dá para lê-los no GitHub, onde só as tabelas interativas (do itables, que
+precisam do Jupyter) não aparecem.
 
 ```bash
 uv sync --group notebook
+uv run jupyter lab               # depois abra notebooks/report.pt-BR.ipynb, .en ou .es-419
+```
+
+As configurações de conexão vêm do `.env`. Os notebooks são escritos pelo
+`scripts/notebooks.py`: as células de código ficam nele mesmo, o Markdown no
+`scripts/notebooks.pt-BR.toml` (e no `.en` e no `.es-419`), e as descrições das
+tabelas vêm dos arquivos yml do dbt. Mude esses arquivos, não os `.ipynb`, e
+depois reescreva e rode os três contra o banco montado:
+
+```bash
+uv run python scripts/notebooks.py           # precisa do banco (./rebuild.sh)
+uv run python scripts/notebooks.py --check   # o que o pre-commit roda: não precisa de banco
+```
+
+A exploração livre acontece na pasta `workspace/`, que fica fora do lint (veja
+abaixo), porque os notebooks dela não seguem o mesmo padrão do código do
+pacote:
+
+```bash
 uv run jupyter lab --notebook-dir=workspace
 ```
 
-`workspace/` fica fora do lint (veja abaixo), porque notebooks não seguem o
-mesmo padrão do código do pacote. `pandas` e `itables` (tabelas paginadas e
-pesquisáveis) fazem parte do grupo `notebook`.
+`pandas` e `itables` (tabelas paginadas e pesquisáveis) fazem parte do grupo
+`notebook`.
 
 Duas armadilhas ao explorar o banco a partir de um notebook:
 
@@ -499,7 +527,8 @@ atualizadas:
   na documentação. Os arquivos em português e em espanhol (`*.pt-BR.*`,
   `*.es-419.*`) ficam de fora, porque o dicionário dele só tem inglês.
 - **Ruff** faz o lint e a formatação do Python, com linhas de até 100
-  caracteres. `data/` (JSON brutos) e `workspace/` (notebooks) ficam de fora.
+  caracteres, inclusive das células de código de `notebooks/`. `data/` (JSON
+  brutos) e `workspace/` (notebooks de exploração) ficam de fora.
 - **sqlfluff** faz o lint dos modelos e testes do dbt (dialeto PostgreSQL,
   templater jinja com as funções nativas do dbt, então não precisa de banco):
   palavras-chave em minúsculas, `as` explícito nos aliases, 100 colunas.
@@ -528,20 +557,24 @@ porta 8081 estiver ocupada, defina `LANGUAGETOOL_PORT` para o servidor e
 
 O `.github/workflows/ci.yml` roda em todo pull request e em todo push na
 `main`. Todos os jobs instalam com `uv sync --locked` (o `lint` e o `dbt`
-acrescentam o extra `mcp`), então uma mudança no `pyproject.toml` sem o
+acrescentam o extra `mcp`, e o `dbt`, o grupo `notebook`), então uma mudança no `pyproject.toml` sem o
 `uv.lock` correspondente falha logo de cara.
 
-- **`lint`**: `uv run pre-commit run --all-files` (codespell, Ruff, sqlfluff e
-  a checagem do dicionário de dados), depois `uv run pytest`.
+- **`lint`**: `uv run pre-commit run --all-files` (codespell, Ruff, sqlfluff,
+  a checagem do dicionário de dados e a dos notebooks: as células batem com o
+  `scripts/notebooks.py`, todas as células de código rodaram sem erro e
+  nenhuma saída tem um caminho local), depois `uv run pytest`.
 - **`text`**: sobe o LanguageTool (guardado em cache entre as execuções) e
   confere os documentos em português e em espanhol com o `scripts/check_text.py`.
 - **`dbt`**: sobe um contêiner de serviço `postgres:19-alpine` e roda
   `lotofacil init-db` + `lotofacil load` (carregando os JSON já commitados em
   `data/raw/`, sem chamar a API da Caixa), seguidos de `dbt seed`,
   `dbt run` e `dbt test`, depois `uv run pytest -m database` (o papel só de
-  leitura e as tools do servidor MCP contra o banco construído) e, por fim,
+  leitura e as tools do servidor MCP contra o banco construído), o
   `lotofacil report --check`, para que o relatório commitado sempre bata com
-  os dados.
+  os dados, e, por fim, o `scripts/notebooks.py`, que roda os três notebooks
+  do relatório do começo ao fim e falha em qualquer erro (as saídas não são
+  comparadas).
 
 Quando o `docs/report/` muda na `main`, ele é publicado no GitHub Pages pelo
 `.github/workflows/pages.yml`.
@@ -554,9 +587,10 @@ Os concursos novos entram à mão, a partir de uma máquina no Brasil:
 ./update.sh                      # busca os concursos novos para data/raw/
 ./rebuild.sh                     # carrega, monta e testa tudo
 uv run lotofacil report          # gera o docs/report/ de novo
+uv run python scripts/notebooks.py   # roda os notebooks/ de novo
 ```
 
-Depois, faça commit de `data/raw/` e `docs/report/` num branch e abra um pull
+Depois, faça commit de `data/raw/`, `docs/report/` e `notebooks/` num branch e abra um pull
 request; o Pages publica o relatório quando o pull request entrar na `main`.
 
 > [!NOTE]

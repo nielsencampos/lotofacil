@@ -52,7 +52,8 @@ Pruebas:
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`
 - Las estadísticas del informe: `uv run pytest`. Después de un cambio en los datos, los modelos
   o el informe, vuelve a generarlo con `uv run lotofacil report` (el CI falla si está
-  desactualizado).
+  desactualizado) y luego vuelve a ejecutar los notebooks del informe con
+  `uv run python scripts/notebooks.py`.
 - Build completo y tests de dbt: `./rebuild.sh`. Después de cambiar un modelo dbt, ejecútalo dos
   veces: una después de `docker compose down -v` y otra sobre la base de datos ya poblada.
 - Un refactor que no debería cambiar los datos (formato, cambios de nombre) tiene que dejar todas

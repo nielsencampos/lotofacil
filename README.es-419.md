@@ -275,8 +275,9 @@ docker-compose.yml      Servicio de PostgreSQL
 update.sh               Descarga los concursos nuevos en data/raw/ (sin Docker)
 load.sh                 Carga data/raw/ en la transient.raw de PostgreSQL
 rebuild.sh              load.sh + dbt seed/run/test: rebuild completo en un solo paso
-scripts/                Generador del diccionario de datos y revisión con LanguageTool de los documentos en pt-BR y es-419
+scripts/                Generadores del diccionario de datos y de los notebooks, revisión con LanguageTool de los documentos en pt-BR y es-419
 tests/                  Pruebas (pytest) de las estadísticas y el formato del informe y del servidor MCP
+notebooks/              El informe de estadísticas paso a paso, un notebook de Jupyter por idioma (generados)
 workspace/              Notebooks de Jupyter para exploración (fuera del lint)
 docs/assets/            Identidad visual (logo)
 docs/DATA_DICTIONARY.md Todas las tablas y columnas, generado a partir de los yml de dbt
@@ -449,16 +450,42 @@ nunca salieron (`together_qtty = 0`), no solo las observadas.
 
 ## Notebooks
 
-La exploración libre se hace en Jupyter, en la carpeta `workspace/`:
+La carpeta `notebooks/` rehace el informe de estadísticas paso a paso, un notebook
+por idioma (`report.en.ipynb`, `report.pt-BR.ipynb`, `report.es-419.ipynb`). Para
+cada sección del informe muestra la consulta a gold, la tabla que devuelve y los
+mismos números, tablas y gráficos, calculados con las propias funciones del informe;
+una celda comprueba que coinciden con `uv run lotofacil report`. Después del informe
+viene una consulta para cada tabla silver y gold, con la descripción de la tabla y
+de sus columnas tomada de los archivos yml de dbt. Los notebooks están en el
+repositorio con sus salidas, así que se pueden leer en GitHub, donde solo no se ven
+las tablas interactivas (las de itables, que necesitan Jupyter).
 
 ```bash
 uv sync --group notebook
+uv run jupyter lab               # luego abre notebooks/report.es-419.ipynb, .en o .pt-BR
+```
+
+La configuración de la conexión sale del `.env`. Los notebooks los escribe
+`scripts/notebooks.py`: las celdas de código están en el propio script, el Markdown en
+`scripts/notebooks.es-419.toml` (y en `.en` y `.pt-BR`), y las descripciones de las
+tablas salen de los archivos yml de dbt. Hay que cambiar esos archivos, no los
+`.ipynb`, y luego reescribir y ejecutar los tres contra la base de datos construida:
+
+```bash
+uv run python scripts/notebooks.py           # necesita la base de datos (./rebuild.sh)
+uv run python scripts/notebooks.py --check   # lo que ejecuta pre-commit: no necesita base de datos
+```
+
+La exploración libre se hace en la carpeta `workspace/`, que queda fuera del lint
+(ver más abajo), porque a sus notebooks no se les exige el mismo estilo que al
+código del paquete:
+
+```bash
 uv run jupyter lab --notebook-dir=workspace
 ```
 
-`workspace/` queda fuera del lint (ver más abajo), porque a los notebooks no se les
-exige el mismo estilo que al código del paquete. `pandas` e `itables` (tablas paginadas
-y con búsqueda) forman parte del grupo `notebook`.
+`pandas` e `itables` (tablas paginadas y con búsqueda) forman parte del grupo
+`notebook`.
 
 Dos trampas al explorar la base de datos desde un notebook:
 
@@ -483,7 +510,8 @@ día:
   documentación. Los archivos en portugués de Brasil (`*.pt-BR.*`) y en español de
   Latinoamérica (`*.es-419.*`) se omiten, porque su diccionario es solo en inglés.
 - **Ruff** hace el lint y el formato del código Python, con líneas de hasta 100
-  caracteres. `data/` (JSON sin procesar) y `workspace/` (notebooks) quedan excluidos.
+  caracteres, incluidas las celdas de código de `notebooks/`. `data/` (JSON sin
+  procesar) y `workspace/` (notebooks de exploración) quedan excluidos.
 - **sqlfluff** hace el lint de los modelos y las pruebas de dbt (dialecto PostgreSQL,
   templater jinja con las funciones integradas de dbt, así que no necesita base de
   datos): palabras clave en minúsculas, `as` explícito en los alias, 100 columnas.
@@ -511,12 +539,14 @@ revisión.
 ## CI
 
 `.github/workflows/ci.yml` se ejecuta en cada pull request y en cada push a `main`.
-Todos los jobs instalan con `uv sync --locked` (`lint` y `dbt` agregan el extra `mcp`),
+Todos los jobs instalan con `uv sync --locked` (`lint` y `dbt` agregan el extra `mcp`, y `dbt`, el grupo `notebook`),
 así que un cambio en `pyproject.toml` sin el `uv.lock` correspondiente falla de
 inmediato.
 
-- **`lint`**: `uv run pre-commit run --all-files` (codespell, Ruff, sqlfluff y la
-  revisión del diccionario de datos) y luego `uv run pytest`.
+- **`lint`**: `uv run pre-commit run --all-files` (codespell, Ruff, sqlfluff, la
+  revisión del diccionario de datos y la de los notebooks: sus celdas coinciden con
+  `scripts/notebooks.py`, todas las celdas de código se ejecutaron sin error y
+  ninguna salida tiene una ruta local) y luego `uv run pytest`.
 - **`text`**: levanta LanguageTool (guardado en caché entre ejecuciones) y revisa los
   documentos en portugués de Brasil y en español de Latinoamérica con
   `scripts/check_text.py`.
@@ -524,9 +554,11 @@ inmediato.
   `lotofacil init-db` + `lotofacil load` (carga los archivos JSON que ya están en
   `data/raw/` en el repositorio, sin llamar a la API de la Caixa), seguidos de
   `dbt seed`, `dbt run` y `dbt test`, luego `uv run pytest -m database` (el rol de solo
-  lectura y las tools del servidor MCP contra la base de datos construida) y, por
-  último, `lotofacil report --check`, para que el informe guardado en el repositorio
-  siempre coincida con los datos.
+  lectura y las tools del servidor MCP contra la base de datos construida),
+  `lotofacil report --check`, para que el informe guardado en el repositorio
+  siempre coincida con los datos, y, por último, `scripts/notebooks.py`, que ejecuta
+  los tres notebooks del informe de principio a fin y falla ante cualquier error
+  (sus salidas no se comparan).
 
 `.github/workflows/pages.yml` publica `docs/report/` en GitHub Pages cuando cambia en
 `main`.
@@ -539,9 +571,10 @@ Los concursos nuevos se agregan a mano, desde una computadora en Brasil:
 ./update.sh                      # descarga los concursos nuevos en data/raw/
 ./rebuild.sh                     # carga, construye y prueba todo
 uv run lotofacil report          # vuelve a generar docs/report/
+uv run python scripts/notebooks.py   # vuelve a ejecutar notebooks/
 ```
 
-Después hay que hacer commit de `data/raw/` y `docs/report/` en un branch y abrir un
+Después hay que hacer commit de `data/raw/`, `docs/report/` y `notebooks/` en un branch y abrir un
 pull request; Pages publica el informe una vez que se hace el merge.
 
 > [!NOTE]
