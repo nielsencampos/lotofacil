@@ -18,7 +18,9 @@ of a session with an AI assistant.
 - dbt Core with dbt-postgres (`dbt/`), profiles in `dbt/profiles.yml`, settings from `.env`.
 - An MCP server (`src/lotofacil/mcp_server/`, `lotofacil mcp`, needs `uv sync --extra mcp`) gives an
   MCP host read-only access to gold and silver as the `lotofacil_reader` role (`sql/schema.sql`,
-  grants in `dbt/macros/grants.sql`). Its tool texts follow the ground rules below.
+  grants in `dbt/macros/grants.sql`). `query_sql` is safe because PostgreSQL enforces it (one
+  query in a cursor, `set_config()` revoked, `temp_file_limit`), never by parsing the SQL. Its tool
+  and prompt texts (`mcp_server/texts/*.toml`) follow the ground rules below.
 
 ## Run
 
@@ -123,7 +125,7 @@ translations sit beside it, with language links (en · pt-BR · es-419) at the t
 covers README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, docs/SESSION_PROMPT.md, the data
 dictionary (generated), the statistics report (`texts/*.toml`, Pages paths `/`, `/pt-br/`,
 `/es-419/`), the report notebooks (`scripts/notebooks.*.toml`) and the MCP descriptions
-(`MCP_LANGUAGE`). **Every doc change updates all three
+and prompts (`MCP_LANGUAGE`). **Every doc change updates all three
 versions in the same PR.** The Portuguese must read as written by a Brazilian and the Spanish as
 written by a Latin American, neutral across countries; neither machine-translated. Both pass
 `scripts/check_text.py` (LanguageTool, `es` for Spanish). Fix what it flags; add to `scripts/text_check.toml` only

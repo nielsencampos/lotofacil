@@ -63,23 +63,24 @@ publiquen completos, y `main` exige los checks del CI antes de un merge.
   [README](README.es-419.md#notebooks)): el informe rehecho paso a paso y, después, una
   consulta para cada tabla silver y gold.
 
-## Lo que falta en el servidor MCP
+## Hecho después de la versión 2.0.0: consultas libres y prompts en el servidor MCP
 
-1. **Consultas libres.** Una tool `query_sql` para consultas `select` sobre gold y silver,
-   protegida por el rol de solo lectura y el límite de tiempo, no por una revisión del
-   texto del SQL. Los valores por defecto del rol (solo lectura y límite de tiempo) no
-   alcanzan por sí solos: PostgreSQL permite que la sesión los cambie (`set transaction read
-   write` como primera sentencia, `set statement_timeout` e incluso `alter role` sobre el
-   propio rol). Por eso la tool debe ejecutar una sola sentencia, envuelta por el servidor
-   (por ejemplo, `select * from (...) as q limit n`), después del
-   `set local statement_timeout` del propio servidor, en una transacción de solo lectura.
-2. **Prompts.** Dos o tres plantillas: describir un concurso, explicar una sección del
-   informe, mirar las ventas frente al premio acumulado.
+1. **Consultas libres.** `query_sql` ejecuta un `select` propio del host sobre gold y
+   silver, protegida por PostgreSQL, no por una revisión del texto del SQL. Los valores por
+   defecto del rol (solo lectura y límite de tiempo) no alcanzaban por sí solos (la sesión
+   puede cambiarlos), así que el texto va a un cursor, que acepta una sola consulta, por el
+   protocolo extendido, que rechaza una segunda sentencia; las filas salen del `fetch`; el
+   límite de tiempo se fija antes; y el rol perdió `set_config()` y recibió un
+   `temp_file_limit` que solo un superusuario puede cambiar. Las pruebas intentan contra la
+   base real todos los desvíos conocidos.
+2. **Prompts.** `describe_contest`, `explain_report_section`, `sales_vs_prize` y
+   `check_a_claim`, en inglés, portugués o español.
 
-Los textos de las tools nunca dicen que un número está "atrasado" o "caliente" (un test
-revisa las palabras), y los únicos valores p que dan vienen del informe, ya corregidos.
-Con SQL libre, un modelo puede calcular cualquier cosa, así que ahí las reglas pasan a ser
-un consejo para el host, no algo que el servidor pueda imponer.
+Los textos de las tools y de los prompts nunca dicen que un número está "atrasado" o
+"caliente" (un test revisa las palabras), y los únicos valores p que dan las tools fijas
+vienen del informe, ya corregidos. Con SQL libre, un modelo puede calcular cualquier cosa,
+así que ahí las reglas pasan a ser un consejo para el host, no algo que el servidor pueda
+imponer.
 
 ## Próximos pasos
 

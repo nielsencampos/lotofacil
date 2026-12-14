@@ -106,14 +106,30 @@ Lo que ofrece:
 - **Tools**: `describe_tables`, `read_table` (una tabla, con columnas, filtros y orden,
   hasta 500 filas), `get_contest`, `ball_stats`, `similar_contests`, `quintet_count` y
   `report_tests` (las pruebas de imparcialidad del informe, con los valores p ajustados
-  por Holm).
+  por Holm) y `query_sql` (un `select` propio del host sobre gold y silver, para lo que
+  las otras no responden).
+- **Prompts**, en el idioma de `MCP_LANGUAGE`, que una persona elige en el host:
+  `describe_contest`, `explain_report_section` (una sección del informe de
+  estadísticas), `sales_vs_prize` (la recaudación frente al premio acumulado, el día de
+  la semana y los feriados) y `check_a_claim` (una afirmación sobre sorteos pasados,
+  verificada como una prueba planteada de antemano y corregida por el número de
+  comparaciones). Todos piden descripción o validación, nunca una predicción.
 - **Resources**: `lotofacil://rules` (las reglas básicas y los límites conocidos de los
   datos), `lotofacil://schema/gold` y `lotofacil://schema/silver` (todas las tablas y
   columnas, con su descripción).
 
 Se conecta como `lotofacil_reader`, un rol que crea `lotofacil init-db` y que solo puede
 leer gold y silver (dbt vuelve a otorgarle los permisos después de cada ejecución), en
-transacciones de solo lectura con un límite de 5 segundos. Su contraseña es
+transacciones de solo lectura con un límite de 5 segundos. `query_sql` no revisa el texto
+del SQL; quien impone las reglas es PostgreSQL. El texto va a un cursor
+(`declare ... cursor for`), que acepta una sola consulta y nada más, y las filas salen
+del `fetch`, así que el límite de 500 filas no depende del texto. El límite de tiempo
+se fija antes del inicio de la consulta, y el rol no puede llamar a `set_config()` ni
+cambiar su propio `temp_file_limit` (256 MB de disco temporal), así que una consulta no
+puede aflojar nada de eso. `tests/test_mcp_server.py` intenta contra la base real todos
+los desvíos que conoce. Con SQL libre, el modelo del host puede calcular cualquier cosa,
+así que ahí las reglas básicas son un consejo para el host, no algo que el servidor
+garantice. Su contraseña es
 `MCP_POSTGRES_PASSWORD` en el `.env`, y `MCP_LANGUAGE` (`en`, `pt-BR` o `es-419`) define
 el idioma de las descripciones de tablas y columnas. Los textos que lee el modelo del
 host incluyen las reglas básicas: las frecuencias y las ausencias describen el pasado y
