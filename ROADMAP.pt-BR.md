@@ -92,7 +92,7 @@ conselho ao host, e não algo que o servidor consiga garantir.
    dados, então é uma pista, não um resultado. Um estudo seguinte deve dizer antes o que
    vai testar (por exemplo, mudanças de equipamento ou de local, pelo `location_nm` e
    pelas datas) e corrigir por isso. Nada disso faria uma dezena ficar "atrasada".
-3. **Atrasos.** Já atendido pela `gold.ball_gap` (atraso atual, máximo e médio por
+3. **Intervalos.** Já atendido pela `gold.ball_gap` (intervalo atual, máximo e médio por
    dezena); é só descritivo, não há mais nada a calcular aqui.
 
 ### Regras de base

@@ -41,7 +41,7 @@ brutas em JSON, carrega tudo no PostgreSQL e modela os dados com dbt: uma
 camada `bronze` tipada, uma camada `silver` em esquema estrela (dimensões e
 fatos) e uma camada `gold` com cinco tabelas pensadas para quem vai ler os
 dados (um cubo largo por concurso, similaridade entre concursos, frequência
-das dezenas, atraso das dezenas e quinas de dezenas). Veja o
+das dezenas, intervalo entre aparições das dezenas e quinas de dezenas). Veja o
 [ROADMAP.pt-BR.md](ROADMAP.pt-BR.md) para os próximos passos.
 
 ## Relatório de estatísticas
@@ -114,7 +114,7 @@ e que só lê a gold e a silver (o dbt refaz a permissão depois de cada execuç
 em transações só de leitura com limite de 5 segundos. A senha é a
 `MCP_POSTGRES_PASSWORD` do `.env`, e a `MCP_LANGUAGE` (`en`, `pt-BR` ou `es-419`) escolhe
 a língua das descrições de tabelas e colunas. Os textos que o modelo do host lê
-trazem as regras de base: frequências e atrasos descrevem o passado e não dizem
+trazem as regras de base: frequências e intervalos descrevem o passado e não dizem
 nada sobre o próximo sorteio. O código fica em `src/lotofacil/mcp_server/` e os
 testes em `tests/test_mcp_server.py`; os próximos passos estão no
 [ROADMAP](ROADMAP.pt-BR.md).
@@ -460,11 +460,11 @@ de cada janela sempre somam 100.
 
 `ball_gap` traz, por dezena, o `current_gap_qtty` (concursos desde a última
 aparição; 0 se ela saiu no concurso mais recente) ao lado do `max_gap_qtty`
-e do `avg_gap_avg` (o maior atraso e o atraso médio que ela já teve entre
-duas aparições seguidas), para dar para ver se o atraso atual é incomum
-para aquela dezena. `max_gap_qtty`/`avg_gap_avg` só contam atrasos já
-encerrados, então uma dezena pode estar batendo o próprio recorde
-(`current_gap_qtty` maior que o próprio `max_gap_qtty`) até esse atraso
+e do `avg_gap_avg` (o maior intervalo e o intervalo médio que ela já teve
+entre duas aparições seguidas), para dar para ver se o intervalo atual é
+incomum para aquela dezena. `max_gap_qtty`/`avg_gap_avg` só contam
+intervalos já encerrados, então uma dezena pode estar batendo o próprio recorde
+(`current_gap_qtty` maior que o próprio `max_gap_qtty`) até esse intervalo
 terminar.
 
 `ball_quintets` tem uma linha para cada combinação possível de 5 das 25
