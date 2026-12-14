@@ -86,7 +86,8 @@ jobs:
         with:
           enable-cache: true
 
-      - run: uv sync --locked --extra mcp
+      # The notebook group runs the report notebooks at the end.
+      - run: uv sync --locked --extra mcp --group notebook
 
       # data/raw/ is committed to the repo, so this loads real history with
       # no calls to the Caixa API.
@@ -100,3 +101,7 @@ jobs:
       - run: uv run pytest -m database
       # The committed report must match what the data gives (no network involved).
       - run: uv run lotofacil report --check
+      # The report notebooks run top to bottom against this database. Their outputs are not
+      # compared (itables gives each table a random id); `--check` in the lint job compares
+      # their cells.
+      - run: uv run python scripts/notebooks.py

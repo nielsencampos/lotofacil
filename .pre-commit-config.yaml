@@ -15,13 +15,13 @@ repos:
         name: ruff check
         entry: uv run ruff check --fix --force-exclude
         language: system
-        types_or: [python, pyi]
+        types_or: [python, pyi, jupyter]
 
       - id: ruff-format
         name: ruff format
         entry: uv run ruff format --force-exclude
         language: system
-        types_or: [python, pyi]
+        types_or: [python, pyi, jupyter]
 
       - id: sqlfluff
         name: sqlfluff lint (dbt models and tests)
@@ -35,3 +35,10 @@ repos:
         language: system
         pass_filenames: false
         files: ^(dbt/(models|seeds)/.*\.yml|scripts/data_dictionary\..*|docs/DATA_DICTIONARY.*\.md)$
+
+      - id: notebooks
+        name: report notebooks match their generator (notebooks/*.ipynb)
+        entry: uv run python scripts/notebooks.py --check
+        language: system
+        pass_filenames: false
+        files: ^(notebooks/.*\.ipynb|scripts/(notebooks|data_dictionary)\..*|dbt/models/.*\.yml)$

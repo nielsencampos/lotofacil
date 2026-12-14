@@ -47,7 +47,9 @@ this pipeline.
   CI runs it too.
 - If you touch the report (`src/lotofacil/report/`), run `uv run pytest`. After any change
   to the data, the models or the report, rebuild it with `uv run lotofacil report` and commit
-  `docs/report/`; CI fails when it is out of date.
+  `docs/report/`; CI fails when it is out of date. Then rerun the report notebooks with
+  `uv run python scripts/notebooks.py` and commit `notebooks/`; to change a notebook, edit
+  `scripts/notebooks.py` or `scripts/notebooks.*.toml`, never the `.ipynb`.
 - If you touch a dbt model, run `./rebuild.sh` twice (once after `docker compose down -v`,
   once over an already-populated database) so both the build and the `dbt test` suite pass
   in both scenarios. A change that should not alter the data, such as formatting, must leave
