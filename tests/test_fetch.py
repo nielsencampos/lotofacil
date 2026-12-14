@@ -21,6 +21,12 @@ def payload(number: int, **changes: object) -> dict:
     } | changes
 
 
+def saved(data_dir, last: int) -> None:
+    """Contests 1 to `last` already saved, as the sync expects: no holes."""
+    for number in range(1, last + 1):
+        (data_dir / f"{number}.json").write_text("{}")
+
+
 @pytest.fixture
 def api(monkeypatch):
     """A fake API: set `contests` (number -> payload) and `latest`, or `error` to fail."""
@@ -42,7 +48,7 @@ def api(monkeypatch):
 
 
 def test_fetches_every_new_contest_up_to_the_latest(api, tmp_path):
-    (tmp_path / "10.json").write_text("{}")
+    saved(tmp_path, 10)
     api["contests"] = {n: payload(n) for n in (11, 12)}
     api["latest"] = 12
     assert fetch.sync_new_contests(tmp_path, delay_seconds=0) == ([11, 12], None)
@@ -50,13 +56,13 @@ def test_fetches_every_new_contest_up_to_the_latest(api, tmp_path):
 
 
 def test_nothing_new_is_not_an_error(api, tmp_path):
-    (tmp_path / "12.json").write_text("{}")
+    saved(tmp_path, 12)
     api["latest"] = 12
     assert fetch.sync_new_contests(tmp_path, delay_seconds=0) == ([], None)
 
 
 def test_an_incomplete_contest_waits(api, tmp_path):
-    (tmp_path / "10.json").write_text("{}")
+    saved(tmp_path, 10)
     api["contests"] = {11: payload(11), 12: payload(12, listaRateioPremio=[])}
     api["latest"] = 12
     assert fetch.sync_new_contests(tmp_path, delay_seconds=0) == ([11], 12)
@@ -83,3 +89,34 @@ def test_an_api_error_raises_instead_of_reading_as_no_contests(api, tmp_path):
     )
     with pytest.raises(httpx.HTTPStatusError):
         fetch.sync_new_contests(tmp_path, delay_seconds=0)
+
+
+def test_a_sync_fills_the_hole_a_manual_fetch_left(api, tmp_path):
+    for n in (1, 2, 4):
+        (tmp_path / f"{n}.json").write_text("{}")
+    api["contests"] = {n: payload(n) for n in (3, 5)}
+    api["latest"] = 5
+    assert fetch.sync_new_contests(tmp_path, delay_seconds=0) == ([3, 5], None)
+    assert (tmp_path / "4.json").read_text() == "{}"
+
+
+def test_a_sync_starts_at_the_first_missing_contest(tmp_path):
+    for n in (1, 2, 4):
+        (tmp_path / f"{n}.json").write_text("{}")
+    assert fetch._next_contest_number(tmp_path) == 3
+    (tmp_path / "3.json").write_text("{}")
+    assert fetch._next_contest_number(tmp_path) == 5
+    assert fetch._next_contest_number(tmp_path / "empty") == 1
+
+
+def test_a_manual_fetch_does_not_save_an_incomplete_contest(api, tmp_path):
+    api["contests"] = {12: payload(12, tipoPublicacao=1)}
+    with pytest.raises(fetch.IncompleteContestError):
+        fetch.save_contest(12, tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_a_manual_fetch_leaves_no_temporary_file(api, tmp_path):
+    api["contests"] = {12: payload(12)}
+    assert fetch.save_contest(12, tmp_path) == tmp_path / "12.json"
+    assert [p.name for p in tmp_path.iterdir()] == ["12.json"]
