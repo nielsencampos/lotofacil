@@ -1,6 +1,7 @@
 """Numbers, money and dates written the way each language's readers expect.
 
-Brazilian Portuguese: 1.234,56, R$ 1.234,56 and dd/mm/aaaa. English: 1,234.56, R$ 1,234.56 and
+Brazilian Portuguese: 1.234,56, R$ 1.234,56 and dd/mm/aaaa. Latin American Spanish, as the CLDR
+has it for es-419: 1,234.56, R$ 1,234.56 and dd/mm/aaaa. English: 1,234.56, R$ 1,234.56 and
 yyyy-mm-dd. Done by hand rather than with the locale module, so the output never depends on the
 locales installed on the machine.
 """
@@ -9,7 +10,8 @@ from __future__ import annotations
 
 from datetime import date
 
-SEPARATORS = {"pt-BR": (".", ","), "en": (",", ".")}  # thousands, decimal
+SEPARATORS = {"pt-BR": (".", ","), "es-419": (",", "."), "en": (",", ".")}  # thousands, decimal
+DAY_FIRST = {"pt-BR", "es-419"}  # dd/mm/yyyy; English uses ISO 8601
 
 
 def number(value: float, lang: str, decimals: int = 0) -> str:
@@ -28,7 +30,7 @@ def percent(value: float, lang: str, decimals: int = 1) -> str:
 
 
 def day(value: date, lang: str) -> str:
-    return value.strftime("%d/%m/%Y") if lang == "pt-BR" else value.isoformat()
+    return value.strftime("%d/%m/%Y") if lang in DAY_FIRST else value.isoformat()
 
 
 def p_value(value: float, lang: str) -> str:
