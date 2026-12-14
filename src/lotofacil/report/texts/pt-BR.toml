@@ -32,8 +32,8 @@ body = """
 contas exatas, não de simulação.</p>
 <p>O <strong>p-valor</strong> diz com que frequência um sorteio justo produziria uma diferença
 pelo menos tão grande quanto a observada. Um p-valor pequeno (abaixo de 0,05) indica uma
-diferença maior do que o acaso costuma explicar; um p-valor grande indica que os dados combinam
-com um sorteio justo. Como o relatório faz {{ tests }} testes, os p-valores passam pela
+diferença maior do que o acaso costuma explicar; um p-valor grande indica que os dados são
+compatíveis com um sorteio justo, o que não prova que ele seja justo. Como o relatório faz {{ tests }} testes, os p-valores passam pela
 <strong>correção de Holm</strong>: quanto mais testes, mais fácil achar uma diferença por puro
 acaso, e a correção compensa isso.</p>
 """

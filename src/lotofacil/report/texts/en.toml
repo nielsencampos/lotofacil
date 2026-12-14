@@ -32,7 +32,8 @@ balls taken from 25, every combination equally likely. That expected value comes
 calculations, not from simulation.</p>
 <p>The <strong>p-value</strong> says how often a fair draw would produce a difference at least as
 large as the one observed. A small p-value (below 0.05) points to a difference larger than chance
-usually explains; a large one means the data fit a fair draw. Since the report runs {{ tests }}
+usually explains; a large one means the data are consistent with a fair draw, which does not
+prove the draw is fair. Since the report runs {{ tests }}
 tests, the p-values go through the <strong>Holm correction</strong>: the more tests, the easier it
 is to find a difference by pure chance, and the correction makes up for that.</p>
 """
