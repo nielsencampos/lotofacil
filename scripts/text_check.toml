@@ -8,11 +8,15 @@
 words = [
     # The project and its sources.
     "lotofacil", "Lotofácil", "BrasilAPI", "Anthropic", "Holm", "Azion",
+    # The maintainer's GitHub account, named as the contact in the code of conduct.
+    "nielsencampos",
     # Tools and technologies.
     "dbt", "uv", "Ruff", "ruff", "itables", "codespell", "sqlfluff", "Postgres", "PostgreSQL", "psql",
     "JSONB", "DuckDB", "PySpark", "JVM", "Jinja", "jinja", "unaccent", "trim", "Compose",
     "Actions", "Pages", "Code", "act", "templater", "runner", "runners", "Airflow",
     # The dbt layers and objects.
+    # "medallion" is the name of the bronze-silver-gold layout, kept in English.
+    "medallion",
     "bronze", "silver", "gold", "raw", "seed", "seeds", "macros", "schema", "CTE", "CTEs",
     "constraints", "lock", "aliases", "join", "joins", "array", "arrays", "hash", "hashes", "ids", "yml", "lint",
     "Lint", "format", "rebuild", "hook", "hooks", "skills", "Seed", "Array", "transient",
@@ -95,9 +99,10 @@ words = [
     "tipada", "tipados",
     # Statistics: the p of "valor p" and chi-square.
     "p", "chi",
-    # Portuguese as the source sends it, or as a link text: "Sexta-feira Santa", "Pascoa",
-    # "Lotofácil da Independência", "jogo eletrônico", "em português".
-    "feira", "Pascoa", "Independência", "eletrônico", "em", "português",
+    # Portuguese as the source sends it, or as a link text: "Sexta-feira Santa", "Pascoa" (as
+    # the seed has it) and "Páscoa", "Lotofácil da Independência", "jogo eletrônico",
+    # "em português".
+    "feira", "Pascoa", "Páscoa", "Independência", "eletrônico", "em", "português",
 ]
 
 [es-419.disabled]
