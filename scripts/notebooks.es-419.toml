@@ -267,8 +267,8 @@ no hay números "atrasados". Con esa probabilidad, un número queda afuera en pr
 (1 − 0.6) / 0.6 ≈ 0.67 concursos entre dos apariciones, cerca de `avg_gap_avg`.
 """
 ball_quintets = """
-La consulta resume las 53,130 quinas. Un concurso contiene 3,003 de ellas (las combinaciones de 5
-de sus 15 números), así que en promedio una quina sale en el 5.652% de los concursos (la última
-columna). Con tantas quinas, la más frecuente y la menos frecuente quedan lejos de ese promedio
+La consulta resume los 53,130 quintetos. Un concurso contiene 3,003 de ellos (las combinaciones de 5
+de sus 15 números), así que en promedio un quinteto sale en el 5.652% de los concursos (la última
+columna). Con tantos quintetos, el más frecuente y el menos frecuente quedan lejos de ese promedio
 solo por azar, y por eso la consulta muestra la dispersión en lugar de un ranking.
 """
