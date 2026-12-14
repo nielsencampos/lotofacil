@@ -16,7 +16,7 @@ SCHEMA_SQL_PATH = Path(__file__).resolve().parents[2] / "sql" / "schema.sql"
 
 @contextmanager
 def get_connection() -> Iterator[psycopg.Connection]:
-    conn = psycopg.connect(settings.database_url)
+    conn = psycopg.connect(settings.database_conninfo)
     try:
         yield conn
     finally:
@@ -27,15 +27,19 @@ def init_schema() -> None:
     """Create the raw schema/table and the MCP server's read-only role if they do not exist yet.
 
     The role's password is set from the settings on every run, so changing
-    MCP_POSTGRES_PASSWORD only takes `lotofacil init-db`.
+    MCP_POSTGRES_PASSWORD only takes `lotofacil init-db`. It is hashed here (SCRAM-SHA-256,
+    by libpq) and only the hash goes to the server, so the password never appears in a
+    statement the server could log.
     """
     ddl = SCHEMA_SQL_PATH.read_text(encoding="utf-8")
     with get_connection() as conn:
         conn.execute(ddl)
+        verifier = conn.pgconn.encrypt_password(
+            settings.mcp_postgres_password.encode(), MCP_ROLE.encode(), b"scram-sha-256"
+        )
         conn.execute(
             sql.SQL("alter role {} password {}").format(
-                sql.Identifier(MCP_ROLE),
-                sql.Literal(settings.mcp_postgres_password),
+                sql.Identifier(MCP_ROLE), sql.Literal(verifier.decode())
             )
         )
         conn.commit()
