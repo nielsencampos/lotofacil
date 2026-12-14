@@ -341,6 +341,21 @@ CLAUDE.md               Regras do projeto para assistentes de IA
    quiser, inclusive logo depois de apagar o PostgreSQL por completo (veja
    abaixo).
 
+> [!NOTE]
+> **Vindo da versão 1.2.1 ou anterior?** O banco agora é o PostgreSQL 19, que não consegue
+> abrir a pasta de dados que uma versão anterior deixou no volume `pgdata`, então o
+> `./rebuild.sh` para na subida do contêiner. Apague o volume e reconstrua: nada se perde,
+> porque tudo volta a partir de `data/raw/`.
+>
+> ```bash
+> docker compose down -v
+> ./rebuild.sh
+> ```
+>
+> A porta agora também só é publicada em `127.0.0.1`, então o banco não pode ser acessado
+> de outra máquina. O `./rebuild.sh` (pelo `lotofacil init-db`) também cria o papel
+> `lotofacil_reader`, que o servidor MCP usa.
+
 ## Referência da CLI
 
 O `update.sh`, o `load.sh` e o `rebuild.sh` cobrem os casos comuns, mas cada
