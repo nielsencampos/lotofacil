@@ -29,6 +29,8 @@ words = [
     "bronze", "silver", "gold", "raw", "seed", "seeds", "macros", "schema", "CTE", "CTEs",
     "constraints", "lock", "aliases", "join", "joins", "array", "arrays", "hash", "hashes", "ids", "yml", "lint",
     "Lint", "format", "rebuild", "hook", "hooks", "skills", "Seed", "Array", "transient",
+    # The Model Context Protocol and the names of its parts, as Brazilian developers write them.
+    "MCP", "stdio", "tool", "tools", "Tools", "Resources",
     # Git and GitHub.
     "commit", "Commit", "commits", "Commits", "commitado", "commitados", "commitadas", "branch",
     "branches",
@@ -36,8 +38,8 @@ words = [
     "requests",
     # File names in prose and the language link.
     "README", "LICENSE", "CONTRIBUTING", "SECURITY", "English",
-    # The language code in lang = "pt-BR" of the TOML texts.
-    "pt",
+    # The language code in lang = "pt-BR" of the TOML texts, and es-419 (Spanish) in the ROADMAP.
+    "pt", "es",
     # Adjectives the dictionary misses.
     "booleana", "booleano",
 ]

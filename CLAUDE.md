@@ -16,6 +16,9 @@ of a session with an AI assistant.
 - PostgreSQL 19 in Docker (`docker-compose.yml`), the only service in a container. Python and
   dbt run on the host and connect through `localhost:5432`.
 - dbt Core with dbt-postgres (`dbt/`), profiles in `dbt/profiles.yml`, settings from `.env`.
+- An MCP server (`src/lotofacil/mcp_server/`, `lotofacil mcp`, needs `uv sync --extra mcp`) gives an
+  MCP host read-only access to gold and silver as the `lotofacil_reader` role (`sql/schema.sql`,
+  grants in `dbt/macros/grants.sql`). Its tool texts follow the ground rules below.
 
 ## Run
 
@@ -27,7 +30,7 @@ docker compose down -v  # drop the database; ./rebuild.sh restores everything fr
 ```
 
 `uv run lotofacil --help` lists the CLI (`init-db`, `update`, `fetch`, `load`, `holidays`,
-`report`). `uv run lotofacil report` rebuilds the statistics report (`docs/report/`) from gold.
+`report`, `mcp`). `uv run lotofacil report` rebuilds the statistics report (`docs/report/`) from gold.
 Data updates are manual (`./update.sh`, `./rebuild.sh`, `uv run lotofacil report`, then a PR):
 the Caixa API answers GitHub's hosted runners with 403, so `.github/workflows/update-data.yml`
 is manual-only and disabled. `main` requires a PR with the `lint`, `text` and `dbt` checks.
@@ -37,7 +40,8 @@ is manual-only and disabled. `main` requires a PR with the `lint`, `text` and `d
 ```bash
 uv run pre-commit run --all-files   # codespell, ruff check, ruff format, sqlfluff (same as CI)
 scripts/languagetool.sh --background && uv run python scripts/check_text.py   # pt-BR docs, Java 17+
-uv run pytest                       # the report's statistics and formatting
+uv run pytest                       # the report's statistics and formatting, the MCP server
+uv run pytest -m database           # the MCP server against the built database
 uv run lotofacil report --check     # the committed report matches the data (needs the database)
 ./rebuild.sh                        # full build and all dbt tests
 uv run dbt build --project-dir dbt --profiles-dir dbt --select <model>+   # one model and below

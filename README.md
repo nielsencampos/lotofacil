@@ -64,6 +64,58 @@ Pages workflow (`.github/workflows/pages.yml`) publishes `docs/report/`. Its
 texts are in `src/lotofacil/report/texts/` (one TOML file per language) and
 its calculations, with tests in `tests/`, in `src/lotofacil/report/`.
 
+## MCP server
+
+`lotofacil mcp` lets an MCP host (Claude Desktop, Claude Code, an IDE) query the
+gold and silver tables, read-only, over the
+[Model Context Protocol](https://modelcontextprotocol.io). It talks over stdio,
+so nothing listens on a port, and it needs the `mcp` extra and the built
+database:
+
+```bash
+uv sync --extra mcp
+./rebuild.sh
+```
+
+Then register it with the host, giving the path to this folder. In Claude Code:
+
+```bash
+claude mcp add lotofacil -- uv run --directory /path/to/lotofacil --extra mcp lotofacil mcp
+```
+
+In Claude Desktop, the same command goes in `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "lotofacil": {
+      "command": "uv",
+      "args": ["run", "--directory", "/path/to/lotofacil", "--extra", "mcp", "lotofacil", "mcp"]
+    }
+  }
+}
+```
+
+What it offers:
+
+- **Tools**: `describe_tables`, `read_table` (one table, with columns, filters
+  and ordering, at most 500 rows), `get_contest`, `ball_stats`,
+  `similar_contests`, `quintet_count` and `report_tests` (the report's fairness
+  tests, with Holm-adjusted p-values).
+- **Resources**: `lotofacil://rules` (the ground rules and the known data
+  limits), `lotofacil://schema/gold` and `lotofacil://schema/silver` (every
+  table and column, described).
+
+It connects as `lotofacil_reader`, a role that `lotofacil init-db` creates and
+that can only read gold and silver (dbt grants it again after every run), in
+read-only transactions with a 5-second timeout. Its password is
+`MCP_POSTGRES_PASSWORD` in `.env`, and `MCP_LANGUAGE` (`en` or `pt-BR`) picks
+the language of the table and column descriptions. The texts the host's model
+reads carry the ground rules: frequencies and gaps describe the past and say
+nothing about the next draw. The code is in `src/lotofacil/mcp_server/`, the
+tests in `tests/test_mcp_server.py`; what comes next is in the
+[ROADMAP](ROADMAP.md).
+
 ## Architecture
 
 ```
@@ -217,7 +269,7 @@ update.sh               Fetches new contests into data/raw/ (no Docker needed)
 load.sh                 Loads data/raw/ into PostgreSQL's transient.raw
 rebuild.sh              load.sh + dbt seed/run/test — full rebuild in one step
 scripts/                Data dictionary generator and the LanguageTool check of the pt-BR docs
-tests/                  Unit tests (pytest) of the report's statistics and formatting
+tests/                  Tests (pytest) of the report's statistics and formatting and of the MCP server
 workspace/              Jupyter notebooks for ad-hoc exploration (not linted)
 docs/assets/            Visual identity (logo)
 docs/DATA_DICTIONARY.md Every table and column, generated from the dbt yml files
@@ -290,6 +342,8 @@ uv run lotofacil load                           # (re)load every JSON file in da
 uv run lotofacil holidays                       # rebuild dbt/seeds/holidays.csv from BrasilAPI
 
 uv run lotofacil report                         # build the statistics report from the gold tables
+
+uv run --extra mcp lotofacil mcp                # serve gold and silver to an MCP host over stdio
 ```
 
 ## Data model
@@ -445,8 +499,9 @@ only false positives there, never a real error. If port 8081 is taken, set
 ## CI
 
 `.github/workflows/ci.yml` runs on every pull request and on every push to
-`main`. Every job installs with `uv sync --locked`, so a `pyproject.toml`
-change without the matching `uv.lock` fails fast.
+`main`. Every job installs with `uv sync --locked` (`lint` and `dbt` add the
+`mcp` extra), so a `pyproject.toml` change without the matching `uv.lock`
+fails fast.
 
 - **`lint`**: `uv run pre-commit run --all-files` (codespell, Ruff, sqlfluff,
   the data dictionary check), then `uv run pytest`.
@@ -455,8 +510,10 @@ change without the matching `uv.lock` fails fast.
 - **`dbt`**: starts a `postgres:19-alpine` service container, then runs
   `lotofacil init-db` + `lotofacil load` (loading the JSON files already
   committed under `data/raw/` — no calls to the Caixa API) followed by
-  `dbt seed`, `dbt run`, and `dbt test`, and finally
-  `lotofacil report --check`, so the committed report always matches the data.
+  `dbt seed`, `dbt run`, and `dbt test`, then `uv run pytest -m database`
+  (the MCP server's read-only role and tools against the built database), and
+  finally `lotofacil report --check`, so the committed report always matches
+  the data.
 
 `.github/workflows/pages.yml` publishes `docs/report/` to GitHub Pages when it
 changes on `main`.

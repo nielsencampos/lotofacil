@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import date
+
+import psycopg
 
 from lotofacil.db import get_connection
 from lotofacil.report.stats import TIERS
@@ -65,9 +69,12 @@ order by contest_b_nbr, contest_a_nbr
 """
 
 
-def read_gold() -> GoldData:
-    """Every contest and every similar pair, from PostgreSQL."""
-    with get_connection() as conn:
+def read_gold(
+    connect: Callable[[], AbstractContextManager[psycopg.Connection]] = get_connection,
+) -> GoldData:
+    """Every contest and every similar pair, from PostgreSQL (the MCP server passes its own
+    read-only connection)."""
+    with connect() as conn:
         contests = [contest_from_row(row) for row in conn.execute(CONTESTS_SQL).fetchall()]
         pairs = [
             SimilarPair(a, da, b, db, shared, tuple(balls))

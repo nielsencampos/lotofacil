@@ -22,11 +22,13 @@ jobs:
         with:
           enable-cache: true
 
-      - run: uv sync --locked
+      # The mcp extra brings the MCP SDK, which the MCP server's unit tests need.
+      - run: uv sync --locked --extra mcp
       # Same hooks as the local pre-commit: codespell, ruff check, ruff format
       # and sqlfluff. A hook that would change a file fails the job.
       - run: uv run pre-commit run --all-files --show-diff-on-failure
-      # Unit tests of the report's statistics and formatting (no database).
+      # Unit tests of the report's statistics and formatting and of the MCP server (no
+      # database; the tests marked `database` run in the dbt job).
       - run: uv run pytest
 
   # Grammar and spelling of the Brazilian Portuguese docs. codespell only knows
@@ -84,7 +86,7 @@ jobs:
         with:
           enable-cache: true
 
-      - run: uv sync --locked
+      - run: uv sync --locked --extra mcp
 
       # data/raw/ is committed to the repo, so this loads real history with
       # no calls to the Caixa API.
@@ -94,5 +96,7 @@ jobs:
       - run: uv run dbt seed --project-dir dbt --profiles-dir dbt
       - run: uv run dbt run --project-dir dbt --profiles-dir dbt
       - run: uv run dbt test --project-dir dbt --profiles-dir dbt
+      # The MCP server against the built database: the read-only role and every tool.
+      - run: uv run pytest -m database
       # The committed report must match what the data gives (no network involved).
       - run: uv run lotofacil report --check

@@ -43,6 +43,26 @@ limit below), so the workflow is off and the data is updated by hand (see the
 fails on API errors and waits for contests published in full, and `main` requires the CI
 checks before a merge.
 
+## Planned for version 1.3.0: an MCP server
+
+`lotofacil mcp` serves the gold and silver tables, read-only, to an MCP host
+(Claude Desktop, Claude Code, an IDE), so the data can be asked about in plain
+language (see the [README](README.md#mcp-server)). The first part is in: a
+database role that can only read gold and silver, seven fixed tools, the
+descriptions of every table and column in English or Portuguese, and the ground
+rules sent along with them. Still to do:
+
+1. **Free queries.** A `query_sql` tool for `select` queries over gold and silver, kept
+   safe by the read-only role and the timeout, not by checking the SQL text.
+2. **Prompts.** Two or three templates: describe a contest, explain a section of the
+   report, look at sales against the accumulated prize.
+3. **Spanish.** Descriptions in es-419, when the docs get their Spanish translation.
+
+The tool texts never call a number "due" or "hot" (a test checks the wording), and the
+only p-values they give come from the report, already corrected. With free SQL a model
+can compute anything, so there the rules become advice to the host, not something the
+server enforces.
+
 ## Next
 
 1. **Sales behavior.** How `collected_amt` moves with the accumulated prize, the day of
