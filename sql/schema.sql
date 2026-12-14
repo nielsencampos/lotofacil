@@ -18,7 +18,9 @@ COMMENT ON COLUMN transient.raw.fetched_at IS 'Timestamp when the row was loaded
 -- silver, nothing else: the grants are given by dbt after every run (dbt/macros/grants.sql),
 -- since dbt recreates the tables. The password comes from MCP_POSTGRES_PASSWORD and is set
 -- by `lotofacil init-db`. The defaults below are a second line of defense; the privileges
--- are the first.
+-- are the first. PostgreSQL lets a role change its own defaults (and its password), so the
+-- MCP server does not rely on them: it opens every transaction read-only and sets the
+-- timeout itself. `lotofacil init-db` puts them back.
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'lotofacil_reader') THEN
@@ -30,5 +32,15 @@ $$;
 ALTER ROLE lotofacil_reader SET default_transaction_read_only = on;
 ALTER ROLE lotofacil_reader SET statement_timeout = '5s';
 ALTER ROLE lotofacil_reader SET search_path = gold, silver;
+
+-- Every role may create temporary tables by default (TEMPORARY is granted to PUBLIC). The
+-- reader needs none, and a client that turns the read-only default off could fill the disk
+-- with them, so take it away. The owner keeps it.
+DO $$
+BEGIN
+    EXECUTE format('REVOKE TEMPORARY ON DATABASE %I FROM PUBLIC', current_database());
+    EXECUTE format('GRANT TEMPORARY ON DATABASE %I TO %I', current_database(), current_user);
+END
+$$;
 COMMENT ON ROLE lotofacil_reader IS
     'Read-only access to gold and silver for the MCP server (lotofacil mcp).';
