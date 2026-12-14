@@ -5,8 +5,11 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-docker compose up -d --wait db
-
-uv sync --quiet --inexact
+# The Docker image (Dockerfile) builds its database with this same script, against a server it
+# started itself and with its environment already installed.
+if [ -z "${LOTOFACIL_IMAGE_BUILD:-}" ]; then
+    docker compose up -d --wait db
+    uv sync --quiet --inexact
+fi
 uv run lotofacil init-db
 uv run lotofacil load
