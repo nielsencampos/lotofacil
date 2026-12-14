@@ -105,3 +105,13 @@ jobs:
       # compared (itables gives each table a random id); `--check` in the lint job compares
       # their cells.
       - run: uv run python scripts/notebooks.py
+
+  # The Docker image builds its own database (rebuild.sh, every dbt test) and must answer as an
+  # MCP server over stdio. Nothing is pushed here: docker.yml publishes it after a merge.
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t lotofacil:ci .
+      - run: docker/smoke_test.sh lotofacil:ci
