@@ -335,12 +335,8 @@ CLAUDE.md               Reglas del proyecto para asistentes de IA
 > **¿Vienes de la versión 1.2.1 o de una anterior?** La base de datos ahora es PostgreSQL 19,
 > que no puede abrir la carpeta de datos que una versión anterior dejó en el volumen
 > `pgdata`, así que `./rebuild.sh` se detiene al levantar el contenedor. Hay que borrar el
-> volumen y reconstruir: no se pierde nada, porque todo vuelve a salir de `data/raw/`.
->
-> ```bash
-> docker compose down -v
-> ./rebuild.sh
-> ```
+> volumen con `docker compose down -v` y volver a ejecutar `./rebuild.sh`: no se pierde nada,
+> porque todo vuelve a salir de `data/raw/`.
 >
 > Además, el puerto ahora se publica solo en `127.0.0.1`, así que no se puede acceder a la
 > base de datos desde otra máquina. `./rebuild.sh` (a través de `lotofacil init-db`) también
