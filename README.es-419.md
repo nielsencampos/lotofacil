@@ -285,7 +285,7 @@ docs/SESSION_PROMPT.md  Prompt para pegar al inicio de una sesión con un asiste
 CLAUDE.md               Reglas del proyecto para asistentes de IA
 .claude/skills/         Skills de revisión para asistentes de IA (ponytail-review, ponytail-audit)
 .pre-commit-config.yaml Revisiones que corren en cada commit y en el CI
-.github/workflows/      CI (lint + dbt build/test)
+.github/workflows/      CI (lint, text, dbt), Pages, la actualización manual de los datos
 .actrc                  Fija la imagen del runner para correr el CI localmente con act
 .env                    Credenciales y host locales (en el .gitignore)
 ```

@@ -279,7 +279,7 @@ docs/SESSION_PROMPT.md  Prompt to paste at the start of a session with an AI ass
 CLAUDE.md               Project rules for AI assistants
 .claude/skills/         Review skills for AI assistants (ponytail-review, ponytail-audit)
 .pre-commit-config.yaml Checks run on every commit and in CI
-.github/workflows/      CI (lint + dbt build/test)
+.github/workflows/      CI (lint, text, dbt), Pages, the manual data update
 .actrc                  Pins the runner image for local CI runs via act
 .env                    Local credentials/host config (gitignored)
 ```
@@ -313,7 +313,7 @@ CLAUDE.md               Project rules for AI assistants
    new". Run it again any time to pick up newly drawn contests (see
    [Updating the data](#updating-the-data)). Does not require PostgreSQL.
 
-3. Load them into PostgreSQL and build the bronze models:
+3. Load them into PostgreSQL and build every layer:
 
    ```bash
    ./rebuild.sh
