@@ -21,6 +21,12 @@ dependencies = [
 [project.scripts]
 lotofacil = "lotofacil.cli:app"
 
+[project.optional-dependencies]
+mcp = [
+    "mcp>=2.3,<3",
+    "pyyaml>=6.0.4",
+]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
@@ -90,3 +96,7 @@ ignore-words-list = "fpt,nd,serie"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Tests marked `database` need the built database (./rebuild.sh): CI runs them in the dbt job
+# with `uv run pytest -m database`.
+addopts = "-m 'not database'"
+markers = ["database: needs the built PostgreSQL database"]

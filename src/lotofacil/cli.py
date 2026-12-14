@@ -107,5 +107,18 @@ def report(
         typer.echo(f"Wrote {path}")
 
 
+@app.command()
+def mcp() -> None:
+    """Serve the gold and silver tables, read-only, to an MCP host over stdio."""
+    try:
+        from lotofacil.mcp_server.server import main
+    except ModuleNotFoundError as error:
+        if (error.name or "").split(".")[0] not in ("mcp", "yaml"):
+            raise
+        typer.echo("The MCP server needs its extra: uv sync --extra mcp", err=True)
+        raise typer.Exit(1) from error
+    main()
+
+
 if __name__ == "__main__":
     app()

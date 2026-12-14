@@ -20,6 +20,11 @@ clean-targets:
 on-run-start:
   - "create extension if not exists unaccent"
 
+# Read access to gold and silver for the MCP server's role, re-granted after every run
+# since dbt recreates the tables (dbt/macros/grants.sql).
+on-run-end:
+  - "{{ grant_reader() }}"
+
 models:
   lotofacil:
     +persist_docs:

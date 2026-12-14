@@ -45,6 +45,28 @@ GitHub (veja a limitação abaixo), então o workflow está desligado e os dados
 `lotofacil update` agora falha quando a API dá erro e espera os concursos publicados por
 completo, e a `main` exige as verificações do CI antes de um merge.
 
+## Planejado para a versão 1.3.0: um servidor MCP
+
+O `lotofacil mcp` serve as tabelas da gold e da silver, só para leitura, a um host MCP
+(Claude Desktop, Claude Code, uma IDE), para que se possa perguntar sobre os dados em
+linguagem natural (veja o [README](README.pt-BR.md#servidor-mcp)). A primeira parte já
+está pronta: um papel no banco que só lê a gold e a silver, sete tools fixas, as
+descrições de todas as tabelas e colunas em inglês ou em português e as regras de base
+enviadas junto. Falta:
+
+1. **Consultas livres.** Uma tool `query_sql` para consultas `select` na gold e na silver,
+   protegida pelo papel só de leitura e pelo limite de tempo, e não por uma checagem do
+   texto do SQL.
+2. **Prompts.** Dois ou três modelos: descrever um concurso, explicar uma seção do
+   relatório, olhar as vendas em relação ao prêmio acumulado.
+3. **Espanhol.** Descrições em es-419, quando os documentos ganharem a tradução para o
+   espanhol.
+
+Os textos das tools nunca chamam uma dezena de "atrasada" ou "quente" (um teste confere
+as palavras), e os únicos p-valores que elas dão vêm do relatório, já corrigidos. Com SQL
+livre, um modelo consegue calcular qualquer coisa, então ali as regras passam a ser um
+conselho ao host, e não algo que o servidor consiga garantir.
+
 ## Próximos passos
 
 1. **Comportamento das vendas.** Como o `collected_amt` varia com o prêmio acumulado, o
