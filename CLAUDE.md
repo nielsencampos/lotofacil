@@ -13,7 +13,7 @@ of a session with an AI assistant.
 ## Stack
 
 - Python 3.12+ managed by uv (`src/lotofacil/`: API client, fetch, load, CLI via typer).
-- PostgreSQL 18 in Docker (`docker-compose.yml`), the only service in a container. Python and
+- PostgreSQL 19 in Docker (`docker-compose.yml`), the only service in a container. Python and
   dbt run on the host and connect through `localhost:5432`.
 - dbt Core with dbt-postgres (`dbt/`), profiles in `dbt/profiles.yml`, settings from `.env`.
 
