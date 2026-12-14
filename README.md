@@ -101,15 +101,31 @@ What it offers:
 
 - **Tools**: `describe_tables`, `read_table` (one table, with columns, filters
   and ordering, at most 500 rows), `get_contest`, `ball_stats`,
-  `similar_contests`, `quintet_count` and `report_tests` (the report's fairness
-  tests, with Holm-adjusted p-values).
+  `similar_contests`, `quintet_count`, `report_tests` (the report's fairness
+  tests, with Holm-adjusted p-values) and `query_sql` (one `select` of the host's
+  own over gold and silver, for what the others do not answer).
+- **Prompts**, in the language of `MCP_LANGUAGE`, that a person picks in the
+  host: `describe_contest`, `explain_report_section` (one section of the
+  statistics report), `sales_vs_prize` (the money collected against the
+  accumulated prize, the weekday and holidays) and `check_a_claim` (a claim about
+  past draws, checked as a test stated up front and corrected for the number of
+  comparisons). Each asks for description or validation, never a prediction.
 - **Resources**: `lotofacil://rules` (the ground rules and the known data
   limits), `lotofacil://schema/gold` and `lotofacil://schema/silver` (every
   table and column, described).
 
 It connects as `lotofacil_reader`, a role that `lotofacil init-db` creates and
 that can only read gold and silver (dbt grants it again after every run), in
-read-only transactions with a 5-second timeout. Its password is
+read-only transactions with a 5-second timeout. `query_sql` does not check the
+SQL text; PostgreSQL holds it to the rules. The text goes into a cursor
+(`declare ... cursor for`), which takes a single query and nothing else, and the
+rows come from `fetch`, so the 500-row cap does not depend on the text. The
+timeout is set before the query starts, and the role can neither call
+`set_config()` nor change its `temp_file_limit` (256 MB of temporary disk), so a
+query cannot loosen any of it. `tests/test_mcp_server.py` tries every bypass it
+knows against the real database. With free SQL the host's model can compute
+anything, so there the ground rules are advice to the host, not something the
+server enforces. Its password is
 `MCP_POSTGRES_PASSWORD` in `.env`, and `MCP_LANGUAGE` (`en`, `pt-BR` or `es-419`) picks
 the language of the table and column descriptions. The texts the host's model
 reads carry the ground rules: frequencies and gaps describe the past and say
