@@ -152,13 +152,13 @@ Como servidor MCP, por stdio. El `-i` es obligatorio: sin él, el contenedor no
 recibe stdin y el servidor no escucha al host.
 
 ```bash
-docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.0 mcp
+docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.1 mcp
 ```
 
 En Claude Code:
 
 ```bash
-claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.0 mcp
+claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.1 mcp
 ```
 
 En Claude Desktop (`claude_desktop_config.json`):
@@ -168,7 +168,7 @@ En Claude Desktop (`claude_desktop_config.json`):
   "mcpServers": {
     "lotofacil": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.1.0", "mcp"]
+      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.1.1", "mcp"]
     }
   }
 }
@@ -184,15 +184,15 @@ públicos por defecto de `.env.example` (`lotofacil` para el dueño y
 `lotofacil_reader` para el rol de solo lectura).
 
 ```bash
-docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.1.0
+docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.1.1
 ```
 
 Etiquetas:
 
 | Etiqueta | Qué es |
 |---|---|
-| `2.1.0` | La versión 2.1.0 con los datos más recientes publicados para ella: es la de los comandos de arriba. |
-| `2.1.0-c<concurso>` | La versión 2.1.0 con los datos hasta ese concurso. Se publica una sola vez y nunca cambia: sirve para fijar también los datos. |
+| `2.1.1` | La versión 2.1.1 con los datos más recientes publicados para ella: es la de los comandos de arriba. |
+| `2.1.1-c<concurso>` | La versión 2.1.1 con los datos hasta ese concurso. Se publica una sola vez y nunca cambia: sirve para fijar también los datos. |
 | `latest` | La versión y los datos más recientes. |
 
 La [página del paquete](https://github.com/nielsencampos/lotofacil/pkgs/container/lotofacil)
@@ -716,7 +716,7 @@ creados con `GITHUB_TOKEN` no disparan otros workflows, así que CI no se ejecut
    para el final: una imagen `<versión>-c<concurso>` se publica una sola vez, así que lo
    que entre después solo tendrá una etiqueta fija con una versión nueva o un concurso
    nuevo.
-3. Espera a que el workflow `Docker image` termine en `main` (unos 25 minutos). Hasta
+3. Espera a que el workflow `Docker image` termine en `main` (de 20 a 35 minutos). Hasta
    entonces, los comandos del README apuntan a una etiqueta que todavía no existe.
 4. Verifica en la
    [página del paquete](https://github.com/nielsencampos/lotofacil/pkgs/container/lotofacil)
