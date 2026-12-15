@@ -179,8 +179,9 @@ body = """
 raro para um par, mas há {{ pairs }} pares de concursos, então alguns pares muito parecidos são
 esperados. A chance de dois sorteios terem k dezenas em comum é a mesma de uma aposta acertar k
 dezenas, o que dá o número esperado de pares.</p>
-<p>Até agora nenhum par de concursos repetiu as 15 dezenas, mas um sorteio justo produziria cerca de
-{{ expected_15 }} pares assim. Não ter nenhum é comum: acontece em {{ no_identical }} das vezes.
+<p>{% if any_identical %}Até agora, o número de pares de concursos que repetiram as 15 dezenas é
+{{ identical_15 }}; um sorteio justo produziria cerca de {{ expected_15 }} por acaso.{% else %}Até agora nenhum par de concursos repetiu as 15 dezenas, mas um sorteio justo produziria cerca de
+{{ expected_15 }} pares assim. Não ter nenhum é comum: acontece em {{ no_identical }} das vezes.{% endif %}
 Aqui também não há p-valor, porque os pares compartilham concursos e não são independentes.</p>
 """
 head = ["Dezenas em comum", "Pares observados", "Pares esperados"]

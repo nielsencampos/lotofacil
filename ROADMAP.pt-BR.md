@@ -18,8 +18,8 @@ saiu e como isso se compara com o próprio histórico) e `gold.ball_quintets` (t
 combinação possível de 5 dezenas, com quantos concursos sortearam as 5 juntas; 5 porque
 esse é o piso matemático que dois sorteios sempre têm em comum). Não há mais tabelas gold
 planejadas; o que falta é *usar* o que já existe. Além do relatório, os notebooks e um
-servidor MCP só de leitura também leem dela, e a documentação existe em inglês, português do
-Brasil e espanhol da América Latina.
+servidor MCP só de leitura também leem dela, uma imagem Docker traz o banco já montado, e a
+documentação existe em inglês, português do Brasil e espanhol da América Latina.
 
 ## Feito na versão 1.1.0: o relatório de estatísticas
 
@@ -60,7 +60,7 @@ completo, e a `main` exige as verificações do CI antes de um merge.
   [README](README.pt-BR.md#notebooks)): o relatório refeito passo a passo e, depois, uma
   consulta para cada tabela da silver e da gold.
 
-## Feito depois da versão 2.0.0: consultas livres e prompts no servidor MCP
+## Feito na versão 2.1.0: consultas livres, prompts e uma imagem Docker
 
 1. **Consultas livres.** A `query_sql` roda um `select` do próprio host na gold e na
    silver, protegida pelo PostgreSQL, e não por uma checagem do texto do SQL. Os padrões
@@ -72,6 +72,9 @@ completo, e a `main` exige as verificações do CI antes de um merge.
    todos os desvios conhecidos.
 2. **Prompts.** `describe_contest`, `explain_report_section`, `sales_vs_prize` e
    `check_a_claim`, em inglês, português ou espanhol.
+3. **Uma imagem Docker.** A `ghcr.io/nielsencampos/lotofacil` traz o PostgreSQL com o banco
+   já montado e o servidor MCP por stdio, então basta ter o Docker para usar os dados (veja
+   o [README](README.pt-BR.md#imagem-docker)).
 
 Os textos das tools e dos prompts nunca chamam uma dezena de "atrasada" ou "quente" (um
 teste confere as palavras), e os únicos p-valores que as tools fixas dão vêm do relatório,

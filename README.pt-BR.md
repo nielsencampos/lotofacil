@@ -150,13 +150,13 @@ Como servidor MCP, por stdio. O `-i` é obrigatório: sem ele o contêiner fica 
 stdin e o servidor não ouve o host.
 
 ```bash
-docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.0-c3853 mcp
+docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.0 mcp
 ```
 
 No Claude Code:
 
 ```bash
-claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.0-c3853 mcp
+claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.0 mcp
 ```
 
 No Claude Desktop (`claude_desktop_config.json`):
@@ -166,7 +166,7 @@ No Claude Desktop (`claude_desktop_config.json`):
   "mcpServers": {
     "lotofacil": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.1.0-c3853", "mcp"]
+      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.1.0", "mcp"]
     }
   }
 }
@@ -182,16 +182,20 @@ padrões públicos do `.env.example` (`lotofacil` para o dono e `lotofacil_reade
 para o papel só de leitura).
 
 ```bash
-docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.1.0-c3853
+docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.1.0
 ```
 
 Tags:
 
 | Tag | O que é |
 |---|---|
-| `2.1.0-c3853` | A versão 2.1.0 com os dados até o concurso 3853. Nunca muda: use esta. |
-| `2.1.0` | A versão 2.1.0 com os dados mais recentes publicados para ela. |
+| `2.1.0` | A versão 2.1.0 com os dados mais recentes publicados para ela: é a dos comandos acima. |
+| `2.1.0-c<concurso>` | A versão 2.1.0 com os dados até aquele concurso. É publicada uma única vez e nunca muda: serve para fixar também os dados. |
 | `latest` | A versão e os dados mais recentes. |
+
+A [página do pacote](https://github.com/nielsencampos/lotofacil/pkgs/container/lotofacil)
+lista as tags publicadas. O Docker continua usando a cópia que já baixou, então
+rode `docker pull` com a mesma tag para receber dados mais novos.
 
 O `Dockerfile` fixa todas as versões que usa (`postgres:19.0-trixie`, `uv`
 0.13.15, o `uv.lock` para o Python), e o Dependabot propõe as atualizações.
@@ -717,7 +721,27 @@ configuração, feita uma vez:
 - `Allow auto-merge` (e `Automatically delete head branches`) ligados nas
   configurações do repositório.
 - Uma regra na `main` (um `ruleset`, na tela do GitHub) exigindo as
-  verificações `lint`, `text` e `dbt`.
+  verificações `lint`, `text`, `dbt` e `docker`.
+
+### Publicando uma versão
+
+1. Num branch, troque a versão no `pyproject.toml`, no `dbt/dbt_project.yml` e nas
+   tags da seção [Imagem Docker](#imagem-docker) do README, nas três línguas (o
+   `tests/test_readme.py` falha se alguma ficar para trás). Depois rode `uv lock`,
+   que atualiza a versão do próprio projeto no `uv.lock`.
+2. Abra um pull request só com isso e faça o merge quando o CI passar. Deixe esse
+   passo por último: uma imagem `<versão>-c<concurso>` é publicada uma única vez,
+   então o que entrar depois dela só ganha uma tag fixa com uma versão nova ou um
+   concurso novo.
+3. Espere o workflow `Docker image` terminar na `main` (uns 25 minutos). Até lá, os
+   comandos do README apontam para uma tag que ainda não existe.
+4. Confira na
+   [página do pacote](https://github.com/nielsencampos/lotofacil/pkgs/container/lotofacil)
+   se `<versão>`, `<versão>-c<concurso>` e `latest` estão lá.
+5. Crie uma tag anotada `v<versão>` nesse commit da `main` e faça o push dela.
+6. Publique a release no GitHub a partir da tag, com o título `v<versão> — <resumo>` e
+   as notas em inglês, português e espanhol: as novidades, o que fazer ao atualizar e o
+   link de comparação com a versão anterior.
 
 ### Rodando localmente com o `act`
 

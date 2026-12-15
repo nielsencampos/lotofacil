@@ -78,6 +78,8 @@ def context(report: Report, lang: str, env: Environment) -> dict[str, Any]:
         "per_bet_15": fmt.money(top.per_bet, lang, 4),
         "odds_times_prize_15": fmt.money(top.probability * top.average_prize, lang, 4),
         "pairs": n(similarity.pairs),
+        "any_identical": similarity.observed[15] > 0,
+        "identical_15": n(similarity.observed[15]),
         "expected_15": n(similarity.expected[15], 1),
         "no_identical": fmt.percent(100 * similarity.chance_of_no_identical, lang, 0),
         "groups": n(SUM_GROUPS),

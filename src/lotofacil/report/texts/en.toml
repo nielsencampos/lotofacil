@@ -178,8 +178,9 @@ body = """
 but there are {{ pairs }} pairs of contests, so a few very similar pairs are expected. The chance
 that two draws share k balls is the same as a bet's chance of k hits, which gives the expected
 number of pairs.</p>
-<p>So far no two contests have repeated all 15 balls, but a fair draw would produce about
-{{ expected_15 }} such pairs. Having none is common: it happens {{ no_identical }} of the time.
+<p>{% if any_identical %}The number of pairs of contests that have repeated all 15 balls so far is
+{{ identical_15 }}; a fair draw would produce about {{ expected_15 }} by chance.{% else %}So far no two contests have repeated all 15 balls, but a fair draw would produce about
+{{ expected_15 }} such pairs. Having none is common: it happens {{ no_identical }} of the time.{% endif %}
 There is no p-value here either, because pairs share contests and are not independent.</p>
 """
 head = ["Balls in common", "Pairs observed", "Pairs expected"]
