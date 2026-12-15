@@ -185,9 +185,10 @@ body = """
 es raro para un par, pero hay {{ pairs }} pares de concursos, así que se esperan algunos pares muy
 parecidos. La probabilidad de que dos sorteos compartan k números es la misma de que una apuesta
 tenga k aciertos, y de ahí sale el número esperado de pares.</p>
-<p>Hasta ahora ningún par de concursos repitió los 15 números, pero un sorteo justo produciría
+<p>{% if any_identical %}Hasta ahora, la cantidad de pares de concursos que repitieron los 15
+números es {{ identical_15 }}; un sorteo justo produciría alrededor de {{ expected_15 }} por azar.{% else %}Hasta ahora ningún par de concursos repitió los 15 números, pero un sorteo justo produciría
 alrededor de {{ expected_15 }} pares así. No tener ninguno es común: pasa en el
-{{ no_identical }} de los casos. Aquí tampoco hay valor p, porque los pares comparten concursos y
+{{ no_identical }} de los casos.{% endif %} Aquí tampoco hay valor p, porque los pares comparten concursos y
 no son independientes.</p>
 """
 head = ["Números en común", "Pares observados", "Pares esperados"]
