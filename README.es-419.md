@@ -152,13 +152,13 @@ Como servidor MCP, por stdio. El `-i` es obligatorio: sin él, el contenedor no
 recibe stdin y el servidor no escucha al host.
 
 ```bash
-docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.0-c3853 mcp
+docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.0 mcp
 ```
 
 En Claude Code:
 
 ```bash
-claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.0-c3853 mcp
+claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.0 mcp
 ```
 
 En Claude Desktop (`claude_desktop_config.json`):
@@ -168,7 +168,7 @@ En Claude Desktop (`claude_desktop_config.json`):
   "mcpServers": {
     "lotofacil": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.1.0-c3853", "mcp"]
+      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.1.0", "mcp"]
     }
   }
 }
@@ -184,16 +184,20 @@ públicos por defecto de `.env.example` (`lotofacil` para el dueño y
 `lotofacil_reader` para el rol de solo lectura).
 
 ```bash
-docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.1.0-c3853
+docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.1.0
 ```
 
 Etiquetas:
 
 | Etiqueta | Qué es |
 |---|---|
-| `2.1.0-c3853` | La versión 2.1.0 con los datos hasta el concurso 3853. Nunca cambia: usa esta. |
-| `2.1.0` | La versión 2.1.0 con los datos más recientes publicados para ella. |
+| `2.1.0` | La versión 2.1.0 con los datos más recientes publicados para ella: es la de los comandos de arriba. |
+| `2.1.0-c<concurso>` | La versión 2.1.0 con los datos hasta ese concurso. Se publica una sola vez y nunca cambia: usa esta para fijar también los datos. |
 | `latest` | La versión y los datos más recientes. |
+
+La [página del paquete](https://github.com/nielsencampos/lotofacil/pkgs/container/lotofacil)
+muestra las etiquetas publicadas. Docker sigue usando la copia que ya descargó, así
+que ejecuta `docker pull` con la misma etiqueta para recibir datos más nuevos.
 
 El `Dockerfile` fija todas las versiones que usa (`postgres:19.0-trixie`, `uv`
 0.13.15, el `uv.lock` para Python), y Dependabot propone sus actualizaciones.
