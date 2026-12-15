@@ -147,13 +147,13 @@ As an MCP server, over stdio. The `-i` is required: without it the container
 gets no stdin and the server cannot hear the host.
 
 ```bash
-docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.0 mcp
+docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.1 mcp
 ```
 
 In Claude Code:
 
 ```bash
-claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.0 mcp
+claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.1 mcp
 ```
 
 In Claude Desktop (`claude_desktop_config.json`):
@@ -163,7 +163,7 @@ In Claude Desktop (`claude_desktop_config.json`):
   "mcpServers": {
     "lotofacil": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.1.0", "mcp"]
+      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.1.1", "mcp"]
     }
   }
 }
@@ -179,15 +179,15 @@ on the loopback interface only: the passwords are the public defaults of
 role).
 
 ```bash
-docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.1.0
+docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.1.1
 ```
 
 Tags:
 
 | Tag | What it is |
 |---|---|
-| `2.1.0` | Version 2.1.0 with the latest data published for it: the one in the commands above. |
-| `2.1.0-c<contest>` | Version 2.1.0 with the data up to that contest. Published once and never changed: use it to pin the data too. |
+| `2.1.1` | Version 2.1.1 with the latest data published for it: the one in the commands above. |
+| `2.1.1-c<contest>` | Version 2.1.1 with the data up to that contest. Published once and never changed: use it to pin the data too. |
 | `latest` | The latest version and data. |
 
 The [package page](https://github.com/nielsencampos/lotofacil/pkgs/container/lotofacil)
@@ -700,7 +700,7 @@ on it), which needs, once:
 2. Open a pull request with only that and merge it once CI passes. Do it last: a
    `<version>-c<contest>` image is published only once, so changes merged after it
    need a new version or a new contest to get a fixed tag.
-3. Wait for the `Docker image` workflow to finish on `main` (about 25 minutes). Until
+3. Wait for the `Docker image` workflow to finish on `main` (20 to 35 minutes). Until
    then the commands in the README point to a tag that does not exist yet.
 4. Check on the
    [package page](https://github.com/nielsencampos/lotofacil/pkgs/container/lotofacil)
