@@ -190,7 +190,7 @@ Tags:
 | Tag | O que é |
 |---|---|
 | `2.1.0` | A versão 2.1.0 com os dados mais recentes publicados para ela: é a dos comandos acima. |
-| `2.1.0-c<concurso>` | A versão 2.1.0 com os dados até aquele concurso. É publicada uma vez e nunca muda: use esta para fixar também os dados. |
+| `2.1.0-c<concurso>` | A versão 2.1.0 com os dados até aquele concurso. É publicada uma única vez e nunca muda: serve para fixar também os dados. |
 | `latest` | A versão e os dados mais recentes. |
 
 A [página do pacote](https://github.com/nielsencampos/lotofacil/pkgs/container/lotofacil)
@@ -721,7 +721,27 @@ configuração, feita uma vez:
 - `Allow auto-merge` (e `Automatically delete head branches`) ligados nas
   configurações do repositório.
 - Uma regra na `main` (um `ruleset`, na tela do GitHub) exigindo as
-  verificações `lint`, `text` e `dbt`.
+  verificações `lint`, `text`, `dbt` e `docker`.
+
+### Publicando uma versão
+
+1. Num branch, troque a versão no `pyproject.toml`, no `dbt/dbt_project.yml` e nas
+   tags da seção [Imagem Docker](#imagem-docker) do README, nas três línguas (o
+   `tests/test_readme.py` falha se alguma ficar para trás). Depois rode `uv lock`,
+   que atualiza a versão do próprio projeto no `uv.lock`.
+2. Abra um pull request só com isso e faça o merge quando o CI passar. Deixe esse
+   passo por último: uma imagem `<versão>-c<concurso>` é publicada uma única vez,
+   então o que entrar depois dela só ganha uma tag fixa com uma versão nova ou um
+   concurso novo.
+3. Espere o workflow `Docker image` terminar na `main` (uns 25 minutos). Até lá, os
+   comandos do README apontam para uma tag que ainda não existe.
+4. Confira na
+   [página do pacote](https://github.com/nielsencampos/lotofacil/pkgs/container/lotofacil)
+   se `<versão>`, `<versão>-c<concurso>` e `latest` estão lá.
+5. Crie uma tag anotada `v<versão>` nesse commit da `main` e faça o push dela.
+6. Publique a release no GitHub a partir da tag, com o título `v<versão> — <resumo>` e
+   as notas em inglês, português e espanhol: as novidades, o que fazer ao atualizar e o
+   link de comparação com a versão anterior.
 
 ### Rodando localmente com o `act`
 

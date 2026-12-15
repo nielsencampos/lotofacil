@@ -688,7 +688,27 @@ on it), which needs, once:
   `UPDATER_APP_PRIVATE_KEY`.
 - `Allow auto-merge` (and `Automatically delete head branches`) in the
   repository settings.
-- A branch ruleset on `main` requiring the `lint`, `text` and `dbt` checks.
+- A branch ruleset on `main` requiring the `lint`, `text`, `dbt` and `docker`
+  checks.
+
+### Releasing
+
+1. On a branch, set the new version in `pyproject.toml`, in `dbt/dbt_project.yml` and
+   in the image tags of the [Docker image](#docker-image) section of the three
+   READMEs (`tests/test_readme.py` fails if one is left behind). Then run `uv lock`,
+   which updates the project's own version in `uv.lock`.
+2. Open a pull request with only that and merge it once CI passes. Do it last: a
+   `<version>-c<contest>` image is published only once, so changes merged after it
+   need a new version or a new contest to get a fixed tag.
+3. Wait for the `Docker image` workflow to finish on `main` (about 25 minutes). Until
+   then the commands in the README point to a tag that does not exist yet.
+4. Check on the
+   [package page](https://github.com/nielsencampos/lotofacil/pkgs/container/lotofacil)
+   that `<version>`, `<version>-c<contest>` and `latest` are there.
+5. Create an annotated tag `v<version>` on that commit of `main` and push it.
+6. Publish the GitHub release from the tag, titled `v<version> — <summary>`, with the
+   notes in English, Portuguese and Spanish: what is new, what to do when upgrading
+   and the link comparing it with the previous version.
 
 ### Running it locally with `act`
 
