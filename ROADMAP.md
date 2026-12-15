@@ -17,8 +17,8 @@ last came out, and how that compares with its own history) and `gold.ball_quinte
 (every possible 5-ball combination, how many contests drew all 5 together -- 5 because
 that is the mathematical floor two draws always share). No more gold tables are planned;
 the only thing left is *using* what's already there. Besides the report, the notebooks and a
-read-only MCP server read it, and the docs come in English, Brazilian Portuguese and Latin
-American Spanish.
+read-only MCP server read it, a Docker image brings the database already built, and the docs
+come in English, Brazilian Portuguese and Latin American Spanish.
 
 ## Done in version 1.1.0: the statistics report
 
@@ -58,7 +58,7 @@ checks before a merge.
   [README](README.md#notebooks)): the report rebuilt step by step, then one query for each
   silver and gold table.
 
-## Done after version 2.0.0: free queries and prompts in the MCP server
+## Done in version 2.1.0: free queries, prompts and a Docker image
 
 1. **Free queries.** `query_sql` runs one `select` of the host's own over gold and silver,
    kept safe by PostgreSQL, not by checking the SQL text. The role's read-only and timeout
@@ -69,6 +69,9 @@ checks before a merge.
    try every known bypass against the real database.
 2. **Prompts.** `describe_contest`, `explain_report_section`, `sales_vs_prize` and
    `check_a_claim`, in English, Portuguese or Spanish.
+3. **A Docker image.** `ghcr.io/nielsencampos/lotofacil` holds PostgreSQL with the database
+   already built and the MCP server over stdio, so using the data needs only Docker (see the
+   [README](README.md#docker-image)).
 
 The tool and prompt texts never call a number "due" or "hot" (a test checks the wording),
 and the only p-values the fixed tools give come from the report, already corrected. With

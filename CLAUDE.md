@@ -44,7 +44,8 @@ yml): edit those, never the `.ipynb`.
 Data updates are manual (`./update.sh`, `./rebuild.sh`, `uv run lotofacil report`,
 `uv run python scripts/notebooks.py`, then a PR):
 the Caixa API answers GitHub's hosted runners with 403, so `.github/workflows/update-data.yml`
-is manual-only and disabled. `main` requires a PR with the `lint`, `text` and `dbt` checks.
+is manual-only and disabled. `main` requires a PR with the `lint`, `text`, `dbt` and
+`docker` checks.
 
 ## Test
 

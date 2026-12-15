@@ -18,8 +18,9 @@ desde la última vez que salió y cómo se compara eso con su propio historial) 
 `gold.ball_quintets` (cada combinación posible de 5 números, con cuántos concursos
 sortearon los 5 juntos; 5 porque ese es el piso matemático que dos sorteos siempre
 comparten). No hay más tablas gold planeadas; lo que queda es *usar* lo que ya existe.
-Además del informe, los notebooks y un servidor MCP de solo lectura también leen de ella, y la
-documentación está en inglés, portugués de Brasil y español de Latinoamérica.
+Además del informe, los notebooks y un servidor MCP de solo lectura también leen de ella, una
+imagen de Docker trae la base de datos ya construida, y la documentación está en inglés,
+portugués de Brasil y español de Latinoamérica.
 
 ## Hecho en la versión 1.1.0: el informe de estadísticas
 
@@ -63,7 +64,7 @@ publiquen completos, y `main` exige los checks del CI antes de un merge.
   [README](README.es-419.md#notebooks)): el informe rehecho paso a paso y, después, una
   consulta para cada tabla silver y gold.
 
-## Hecho después de la versión 2.0.0: consultas libres y prompts en el servidor MCP
+## Hecho en la versión 2.1.0: consultas libres, prompts y una imagen de Docker
 
 1. **Consultas libres.** `query_sql` ejecuta un `select` propio del host sobre gold y
    silver, protegida por PostgreSQL, no por una revisión del texto del SQL. Los valores por
@@ -75,6 +76,9 @@ publiquen completos, y `main` exige los checks del CI antes de un merge.
    base real todos los desvíos conocidos.
 2. **Prompts.** `describe_contest`, `explain_report_section`, `sales_vs_prize` y
    `check_a_claim`, en inglés, portugués o español.
+3. **Una imagen de Docker.** `ghcr.io/nielsencampos/lotofacil` trae PostgreSQL con la base
+   de datos ya construida y el servidor MCP por stdio, así que solo hace falta Docker para
+   usar los datos (consulta el [README](README.es-419.md#imagen-de-docker)).
 
 Los textos de las tools y de los prompts nunca dicen que un número está "atrasado" o
 "caliente" (un test revisa las palabras), y los únicos valores p que dan las tools fijas
