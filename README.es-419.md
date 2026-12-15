@@ -514,7 +514,7 @@ corte está en 13+ números en común, y no en la categoría de premio más baja
 concursos cualesquiera ya comparten unos 9 números por azar, así que 11+ ya abarca
 cerca del 11% de los ~7.4 millones de pares posibles (unos 786 mil) y no indica una
 similitud real, mientras que 13+ es una cola de unos 11 mil pares que vale la pena
-mirar (hasta el concurso 3853, 10,775 comparten 13 y 368 comparten 14; ninguno comparte
+mirar (hasta el concurso 3854, 10,779 comparten 13 y 368 comparten 14; ninguno comparte
 los 15 todavía, frente a unos 2.3 que se esperarían por azar; el informe compara ambas
 cifras). La prueba singular `similar_contests_no_identical_draws` avisa, sin hacer
 fallar el build, cuando un par comparte los 15. La fecha del sorteo, el lugar
