@@ -533,6 +533,16 @@ async def test_tools_answer_from_the_database(client):
 
 @pytest.mark.database
 @pytest.mark.anyio
+    # A small limit keeps the latest pairs, on whichever side of the pair the contest is.
+    # 1 is only ever the earlier contest; a contest in the middle is on both sides.
+    for contest_nbr in (1, 2000):
+        arguments = {"contest_nbr": contest_nbr, "min_shared": 13}
+        every = (await client.call_tool("similar_contests", arguments)).structured_content["rows"]
+        assert len(every) > 3
+        for limit in (1, 3):
+            few = await client.call_tool("similar_contests", arguments | {"limit": limit})
+            assert few.structured_content["rows"] == every[:limit]
+
 async def test_report_tests_match_the_report(client):
     from lotofacil.report.analysis import fairness
     from lotofacil.report.data import read_gold
