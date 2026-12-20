@@ -347,7 +347,9 @@ def test_reader_role_has_select_on_gold_and_silver_and_nothing_else():
         functions = conn.execute(
             "select bool_or(has_function_privilege('lotofacil_reader', f, 'EXECUTE'))"
             " from unnest(array['set_config(text, text, boolean)', 'pg_cancel_backend(integer)',"
-            " 'pg_terminate_backend(integer, bigint)']) as f"
+            " 'pg_terminate_backend(integer, bigint)',"
+            " 'pg_logical_emit_message(boolean, text, text, boolean)',"
+            " 'pg_logical_emit_message(boolean, text, bytea, boolean)']) as f"
         ).fetchone()
     *attributes, config = role
     assert not any(attributes)
@@ -660,6 +662,9 @@ def test_query_sql_refuses_every_bypass(reader_unchanged, query):
         "select count(*) from gold.cube_contest a, gold.cube_contest b, gold.cube_contest c",
     ],
 )
+        # Writing to the server's log of changes (WAL), which no read-only transaction stops.
+        "select pg_logical_emit_message(false, 'mcp_test', 'text')",
+        "select pg_logical_emit_message(false, 'mcp_test', 'bytes'::bytea)",
 def test_query_sql_times_out(monkeypatch, reader_unchanged, query):
     monkeypatch.setattr(queries, "TIMEOUT", "300ms")
     with pytest.raises(queries.QueryError, match="longer than 300ms"):
