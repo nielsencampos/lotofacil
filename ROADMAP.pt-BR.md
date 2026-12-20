@@ -87,7 +87,7 @@ regras passam a ser um conselho ao host, e não algo que o servidor consiga gara
    dia da semana, os feriados e os sorteios da Independência. É aqui que existe um efeito
    de verdade.
 2. **O resultado da frequência das dezenas.** O teste de frequência do relatório rejeita
-   um sorteio justo (p-valor corrigido de cerca de 0,001 até o concurso 3854), enquanto
+   um sorteio justo (p-valor corrigido de cerca de 0,001 até o concurso 3859), enquanto
    pares e ímpares, somas e sequências parecem justos. Olhando depois, o desvio está
    quase todo na segunda metade do histórico. Essa divisão foi escolhida depois de ver os
    dados, então é uma pista, não um resultado. Um estudo seguinte deve dizer antes o que
@@ -129,12 +129,12 @@ regras passam a ser um conselho ao host, e não algo que o servidor consiga gara
   guarda exatamente o que a Caixa mandou.
 
 - **Só existem locais para a faixa principal.** A lista de municípios ganhadores não diz
-  a faixa na fonte. Ela existe para todo concurso com ganhador de 15 acertos (3.355 de
-  3.854, até o concurso 3854) e para nenhum sem, por isso o cubo a chama de `tier_15_*`.
+  a faixa na fonte. Ela existe para todo concurso com ganhador de 15 acertos (3.360 de
+  3.859, até o concurso 3859) e para nenhum sem, por isso o cubo a chama de `tier_15_*`.
   Isso é uma inferência, não algo que a Caixa documente. As faixas de 11 a 14 não têm
   nenhum dado de local.
 - **Os ganhadores por município nem sempre fecham.** A soma deles difere do
-  `tier_15_winner_qtty` em 79 concursos (até o concurso 3854), quase sempre por poucas
+  `tier_15_winner_qtty` em 79 concursos (até o concurso 3859), quase sempre por poucas
   unidades. A maior diferença é a do concurso 2034: a fonte informa 103 ganhadores, mas
   os municípios somam 43. Os dois números ficam como a fonte mandou.
 - **O preço da aposta não vem da API.** Ele vem do seed `bet_prices`, montado a partir

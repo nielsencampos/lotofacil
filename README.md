@@ -499,8 +499,8 @@ rather than reconciled.
 another contest's, `contest_a_nbr` always the earlier one. The cut is 13+
 shared balls, not the lowest prize tier (11): two random contests already
 share ~9 balls by chance, so 11+ is already ~11% of the ~7.4M possible pairs
-(about 786k of them) and not meaningfully similar, while 13+ is a tail of
-about 11k pairs worth looking at (as of contest 3854, 10,779 share 13 and 368
+(about 788k of them) and not meaningfully similar, while 13+ is a tail of
+about 11k pairs worth looking at (as of contest 3859, 10,809 share 13 and 369
 share 14; none share all 15 yet, against about 2.3 expected by chance -- the
 report compares them). The singular test `similar_contests_no_identical_draws`
 warns, without failing the build, when a pair shares all 15. Draw date,

@@ -521,9 +521,9 @@ quase ou totalmente com as de outro concurso, com `contest_a_nbr` sempre o
 mais antigo. O corte é de 13+ dezenas em comum, e não a faixa mais baixa de
 prêmio (11): dois concursos quaisquer já têm cerca de 9 dezenas em comum por
 acaso, então 11+ já são cerca de 11% dos ~7,4 milhões de pares possíveis
-(cerca de 786 mil deles), o que não é parecido de verdade, enquanto 13+ é uma
-cauda de cerca de 11 mil pares que vale a pena olhar (até o concurso 3854,
-10.779 têm 13 em comum e 368 têm 14; nenhum tem as 15 por enquanto, contra
+(cerca de 788 mil deles), o que não é parecido de verdade, enquanto 13+ é uma
+cauda de cerca de 11 mil pares que vale a pena olhar (até o concurso 3859,
+10.809 têm 13 em comum e 369 têm 14; nenhum tem as 15 por enquanto, contra
 cerca de 2,3 esperados por acaso, e o relatório compara os dois). O teste
 singular `similar_contests_no_identical_draws` avisa, sem quebrar o build,
 quando um par tiver as 15 iguais. A data do sorteio, o local
