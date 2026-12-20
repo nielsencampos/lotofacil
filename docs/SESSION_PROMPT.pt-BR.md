@@ -85,8 +85,8 @@ Regras fáceis de quebrar:
   arquivos yml do dbt, em inglês, em português (`config.meta.description_pt_br`) e em espanhol
   (`config.meta.description_es_419`); depois de mudar uma, gere de novo o dicionário de dados: `uv run python scripts/data_dictionary.py`.
 - Toda mudança num documento traduzido (README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY,
-  este prompt, o relatório de estatísticas, os notebooks do relatório) atualiza as três versões (inglês, português do Brasil
-  e espanhol da América Latina) no mesmo PR.
+  este prompt, o relatório de estatísticas, os notebooks do relatório, os prompts do MCP) atualiza
+  as três versões (inglês, português do Brasil e espanhol da América Latina) no mesmo PR.
 
 Trabalho em aberto: o ROADMAP.md e as issues abertas no GitHub (`gh issue list`). Confira os dois
 antes de se apoiar em qualquer outra coisa.

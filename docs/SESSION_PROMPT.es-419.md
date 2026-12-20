@@ -12,9 +12,9 @@ Consulta [CONTRIBUTING.es-419.md](../CONTRIBUTING.es-419.md) para saber cómo co
 ```text
 Antes de escribir cualquier código, ubícate en el proyecto lotofacil. No cambies nada todavía.
 
-1. Antes que nada, pregúntame en qué idioma conversar conmigo (por ejemplo, español
-   latinoamericano) y úsalo desde ese momento. El código, los comentarios, los commits, los
-   issues y los pull requests van en inglés, sea cual sea el idioma de la conversación.
+1. Antes que nada, pregúntame en qué idioma conversar conmigo y úsalo desde ese momento.
+   El código, los comentarios, los commits, los issues y los pull requests van en inglés, sea
+   cual sea el idioma de la conversación.
 
 2. Lee CLAUDE.md, README.md y ROADMAP.md. Si contradicen el código o este prompt, o si un pedido
    es ambiguo, pregúntame en lugar de inventar.
@@ -89,8 +89,9 @@ Reglas que es fácil romper:
   (`config.meta.description_es_419`); después de cambiar una, vuelve a generar el diccionario de
   datos: `uv run python scripts/data_dictionary.py`.
 - Todo cambio en un documento trilingüe (README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT,
-  SECURITY, este prompt, el informe de estadísticas, los notebooks del informe) actualiza las versiones en inglés, en
-  portugués de Brasil y en español latinoamericano en el mismo PR.
+  SECURITY, este prompt, el informe de estadísticas, los notebooks del informe, los
+  prompts del MCP) actualiza las versiones en inglés, en portugués de Brasil y en español
+  latinoamericano en el mismo PR.
 
 Trabajo pendiente: ROADMAP.md y los issues abiertos en GitHub (`gh issue list`). Revísalos antes
 de apoyarte en cualquier otra cosa.

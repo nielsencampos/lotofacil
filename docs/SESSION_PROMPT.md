@@ -82,8 +82,8 @@ Rules that are easy to break:
   American Spanish (`config.meta.description_es_419`); after changing one, regenerate the data
   dictionary: `uv run python scripts/data_dictionary.py`.
 - Every change to a translated doc (README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, this
-  prompt, the statistics report, the report notebooks) updates all three versions (English, Brazilian Portuguese, Latin
-  American Spanish) in the same PR.
+  prompt, the statistics report, the report notebooks, the MCP prompts) updates all three versions
+  (English, Brazilian Portuguese, Latin American Spanish) in the same PR.
 
 Open work: ROADMAP.md and the open issues on GitHub (`gh issue list`). Check them before relying on
 anything else.
