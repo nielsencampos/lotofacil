@@ -11,8 +11,9 @@ from __future__ import annotations
 import inspect
 import os
 import re
-from datetime import date
+from datetime import date, time, timedelta
 from decimal import Decimal
+from uuid import UUID
 
 import pytest
 
@@ -24,6 +25,7 @@ else:
 import psycopg
 from mcp import Client
 from psycopg import sql
+from psycopg.types.range import Range
 
 from lotofacil.db import get_connection
 from lotofacil.mcp_server import catalog, prompts, queries, server
@@ -186,6 +188,24 @@ def test_long_values_are_cut():
 def test_jsonable_turns_database_values_into_json():
     value = {"a": [Decimal("1.50"), date(2026, 12, 14)], "b": (1, None)}
     assert queries.jsonable(value) == {"a": [1.5, "2026-12-14"], "b": [1, None]}
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (timedelta(days=3, seconds=4), "3 days, 0:00:04"),
+        (time(20, 30), "20:30:00"),
+        (b"\x00\xff", "\\x00ff"),
+        (UUID(int=1), "00000000-0000-0000-0000-000000000001"),
+        (Range(1, 5), "[1, 5)"),
+        # Python's json would write these three as Infinity and NaN, which is not JSON.
+        (Decimal("NaN"), "NaN"),
+        (Decimal("-Infinity"), "-Infinity"),
+        (float("inf"), "Infinity"),
+    ],
+)
+def test_jsonable_turns_what_json_has_no_type_for_into_text(value, expected):
+    assert queries.jsonable([value]) == [expected]
 
 
 @pytest.mark.parametrize("limit", [0, -1, queries.MAX_ROWS + 1])
@@ -513,6 +533,16 @@ async def test_tools_answer_from_the_database(client):
     assert one_pair.structured_content["row_count"] == 1
     assert one_pair.structured_content["truncated"] is (len(keys) > 1)
 
+    # A small limit keeps the latest pairs, on whichever side of the pair the contest is.
+    # 1 is only ever the earlier contest; a contest in the middle is on both sides.
+    for contest_nbr in (1, 2000):
+        arguments = {"contest_nbr": contest_nbr, "min_shared": 13}
+        every = (await client.call_tool("similar_contests", arguments)).structured_content["rows"]
+        assert len(every) > 3
+        for limit in (1, 3):
+            few = await client.call_tool("similar_contests", arguments | {"limit": limit})
+            assert few.structured_content["rows"] == every[:limit]
+
     rows = await client.call_tool(
         "read_table",
         {
@@ -535,16 +565,6 @@ async def test_tools_answer_from_the_database(client):
 
 @pytest.mark.database
 @pytest.mark.anyio
-    # A small limit keeps the latest pairs, on whichever side of the pair the contest is.
-    # 1 is only ever the earlier contest; a contest in the middle is on both sides.
-    for contest_nbr in (1, 2000):
-        arguments = {"contest_nbr": contest_nbr, "min_shared": 13}
-        every = (await client.call_tool("similar_contests", arguments)).structured_content["rows"]
-        assert len(every) > 3
-        for limit in (1, 3):
-            few = await client.call_tool("similar_contests", arguments | {"limit": limit})
-            assert few.structured_content["rows"] == every[:limit]
-
 async def test_report_tests_match_the_report(client):
     from lotofacil.report.analysis import fairness
     from lotofacil.report.data import read_gold
@@ -642,6 +662,9 @@ def reader_unchanged():
         "select current_setting('data_directory')",
         "select pg_terminate_backend(pg_backend_pid())",
         "select pg_cancel_backend(pg_backend_pid())",
+        # Writing to the server's log of changes (WAL), which no read-only transaction stops.
+        "select pg_logical_emit_message(false, 'mcp_test', 'text')",
+        "select pg_logical_emit_message(false, 'mcp_test', 'bytes'::bytea)",
         # Closing the server's wrapper to escape the row cap: there is no wrapper to close.
         "select 1 as a) as q union all select 2 --",
         "select * from gold.cube_contest) as q --",
@@ -662,9 +685,6 @@ def test_query_sql_refuses_every_bypass(reader_unchanged, query):
         "select count(*) from gold.cube_contest a, gold.cube_contest b, gold.cube_contest c",
     ],
 )
-        # Writing to the server's log of changes (WAL), which no read-only transaction stops.
-        "select pg_logical_emit_message(false, 'mcp_test', 'text')",
-        "select pg_logical_emit_message(false, 'mcp_test', 'bytes'::bytea)",
 def test_query_sql_times_out(monkeypatch, reader_unchanged, query):
     monkeypatch.setattr(queries, "TIMEOUT", "300ms")
     with pytest.raises(queries.QueryError, match="longer than 300ms"):
@@ -722,6 +742,18 @@ def test_query_sql_answers_queries_and_caps_the_answer(reader_unchanged):
     long = queries.query_sql("select repeat('x', 100000) as x")
     assert long["values_cut"] is True
     assert len(long["rows"][0][0]) == queries.MAX_VALUE_CHARS + 3
+
+    # Values JSON has no type for come as text; an interval as PostgreSQL writes it.
+    typed = queries.query_sql(
+        "select interval '1 year 2 mons 3 days', time '20:30', '\\x00ff'::bytea,"
+        " 'infinity'::float8, 'nan'::numeric, int4range(1, 5), array[interval '1 mon']"
+    )
+    assert typed["rows"] == [
+        ["1 year 2 mons 3 days", "20:30:00", "\\x00ff", "Infinity", "NaN", "[1, 5)", ["1 mon"]]
+    ]
+    # A date Python cannot hold is a readable error.
+    with pytest.raises(queries.QueryError, match="date too large"):
+        queries.query_sql("select 'infinity'::date")
 
     big = queries.query_sql("select repeat('y', 1900) from generate_series(1, 500)", limit=500)
     assert big["truncated"] is True and 0 < big["row_count"] < 500

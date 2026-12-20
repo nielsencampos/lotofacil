@@ -17,6 +17,7 @@ change temp_file_limit (sql/schema.sql), so the query cannot loosen any of it.
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from datetime import date, datetime
@@ -25,6 +26,7 @@ from typing import Any, Literal
 
 import psycopg
 from psycopg import sql
+from psycopg.types.string import TextLoader
 from pydantic import BaseModel, Field
 
 from lotofacil.settings import settings
@@ -77,16 +79,19 @@ def reader() -> Iterator[psycopg.Connection]:
 
 
 def jsonable(value: Any) -> Any:
-    """A database value as JSON: numbers, text, ISO dates, lists and objects."""
-    if isinstance(value, Decimal):
-        return float(value)
+    """A database value as JSON: numbers, text, ISO dates, lists and objects. What JSON has no
+    type for (infinity, NaN, times, bytes, ranges, UUIDs) becomes text."""
+    if isinstance(value, Decimal | float):
+        return float(value) if math.isfinite(float(value)) else str(Decimal(value))
     if isinstance(value, datetime | date):
         return value.isoformat()
     if isinstance(value, list | tuple):
         return [jsonable(v) for v in value]
     if isinstance(value, Mapping):
         return {str(k): jsonable(v) for k, v in value.items()}
-    return value
+    if isinstance(value, bytes):
+        return "\\x" + value.hex()
+    return value if isinstance(value, str | int | None) else str(value)
 
 
 def check_limit(limit: int) -> int:
@@ -191,12 +196,17 @@ def query_sql(text: str, limit: int = DEFAULT_ROWS) -> dict[str, Any]:
     if not text.strip():
         raise QueryError("Give a query: select ... from gold.<table>")
     with reader() as conn:
+        # An interval as PostgreSQL writes it: as a timedelta, months and years would turn into
+        # 30 and 365 days.
+        conn.adapters.register_loader("interval", TextLoader)
         try:
             # prepare=True sends it over the extended protocol: PostgreSQL then refuses more
             # than one statement (psycopg sends a query without parameters as a simple query,
             # which runs everything after a `;`).
             conn.execute("declare q no scroll cursor for " + text, prepare=True)
             cursor = conn.execute(sql.SQL("fetch forward {} from q").format(sql.Literal(limit + 1)))
+            # Inside the try: a date Python cannot hold (infinity, BC) fails here.
+            fetched = cursor.fetchall()
         except psycopg.errors.QueryCanceled as error:
             raise QueryError(f"The query took longer than {TIMEOUT}; narrow it down") from error
         except psycopg.errors.ConfigurationLimitExceeded as error:
@@ -207,7 +217,6 @@ def query_sql(text: str, limit: int = DEFAULT_ROWS) -> dict[str, Any]:
             message = error.diag.message_primary or str(error)
             raise QueryError(f"PostgreSQL refused the query: {message}") from error
         columns = [d.name for d in cursor.description or []]
-        fetched = cursor.fetchall()
     rows, size, cut_any, truncated = [], 0, False, len(fetched) > limit
     for row in fetched[:limit]:
         values = []
