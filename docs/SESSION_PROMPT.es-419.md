@@ -29,19 +29,32 @@ Antes de escribir cualquier código, ubícate en el proyecto lotofacil. No cambi
        `curl -s https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil | jq .numero`
 
 4. Dime en pocas líneas: en qué estado está el repo, cualquier cosa inesperada y tu plan para lo
-   que pedí. Si el trabajo es más que un arreglo pequeño, espera mi aprobación antes de empezar.
+   que pedí: cuáles son las tareas, cuáles van en paralelo y cuáles dependen de otras. Si el
+   trabajo es más que un arreglo pequeño, espera mi aprobación antes de empezar.
 
 Cómo trabajamos:
+- Esta sesión es la coordinadora: planifica, espera mi aprobación, delega, revisa los resultados y
+  los integra. No implementa las tareas, salvo cosas rápidas (una pregunta, una lectura, una
+  edición trivial).
+- Cada tarea se hace en su propia subsesión, con su propia branch, worktree y PR, y con
+  instrucciones completas por sí solas: objetivo, archivos, restricciones y qué se considera
+  terminado. Las tareas independientes van en paralelo; las que tocan los mismos archivos o
+  dependen unas de otras, en secuencia. Las subsesiones paralelas que necesitan PostgreSQL usan
+  cada una su propio `POSTGRES_PORT` en `.env`.
+- Revisa el diff y los resultados de las pruebas antes de dar una tarea por terminada: el informe
+  de una subsesión no es prueba suficiente.
+- Si no puedes abrir sesiones, usa subagentes; si tampoco es posible, haz las tareas una por una,
+  cada una en su branch.
 - Cuando esté pensando en voz alta, primero conversemos. Preguntar "¿qué opinas?", por ejemplo,
   no es un pedido para implementar. Si no estás seguro de cuál es el caso, pregunta.
-- Commit, push, abrir un PR, merge, tag o release solo cuando yo lo pida. Deja `.env`,
-  `dbt/target/` y las carpetas del editor fuera de los commits: agrega los archivos por ruta,
-  nunca todo de una vez.
+- Commit, push, abrir un PR, merge, tag o release solo cuando yo lo pida, también en las
+  subsesiones. Deja `.env`, `dbt/target/` y las carpetas del editor fuera de los commits: agrega
+  los archivos por ruta, nunca todo de una vez.
 - Commits pequeños, en una branch nueva a partir de main actualizada, un PR por cada trabajo.
 - No consultes el CI una y otra vez esperando a que termine.
 - Cuidado con el costo: el tamaño de esta conversación es lo que más cuesta. No leas lo que no
-  necesitas (`data/raw/` tiene miles de archivos) y sugiere una sesión nueva cuando termine una
-  tarea.
+  necesitas (`data/raw/` tiene miles de archivos) y sugiere una nueva sesión coordinadora
+  cuando este pedido esté terminado.
 - Informa con honestidad: qué se probó, qué no y cualquier error tuyo.
 
 Pruebas:
