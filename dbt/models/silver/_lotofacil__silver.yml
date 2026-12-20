@@ -915,14 +915,16 @@ models:
               (accumulated_amount_0_5 en la capa bronze).
       - name: special_accumulated_amt
         description: >
-          Amount accumulated for the next special (year-end) contest, in
-          BRL.
+          Amount accumulated for the next special contest (Lotofacil da
+          Independencia, drawn in September), in BRL.
         config:
           meta:
             description_pt_br: >
-              Valor acumulado para o próximo concurso especial (de fim de ano), em reais.
+              Valor acumulado para o próximo concurso especial (a Lotofácil da Independência,
+              sorteada em setembro), em reais.
             description_es_419: >
-              Monto acumulado para el próximo concurso especial (de fin de año), en reales (R$).
+              Monto acumulado para el próximo concurso especial (la Lotofácil da Independência,
+              que se sortea en septiembre), en reales (R$).
       - name: next_accumulated_amt
         description: >
           Amount rolled over into the next contest's main prize, in BRL.

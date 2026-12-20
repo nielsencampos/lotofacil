@@ -224,9 +224,9 @@ A consulta põe as dezenas do concurso mais recente na ordem em que saíram, com
 `silver.dim_draw_position` e da `silver.dim_ball`.
 """
 fact_prize_tiers = """
-A consulta soma os ganhadores de cada faixa e o prêmio médio por ganhador, a partir do primeiro
-concurso com valores em dinheiro (o mesmo corte do relatório). Os valores estão em reais de cada
-data, sem correção pela inflação.
+A consulta soma os ganhadores de cada faixa e calcula o prêmio médio por ganhador, a partir
+do primeiro concurso com valores em dinheiro (o mesmo corte do relatório). Os valores estão em
+reais de cada data, sem correção pela inflação.
 """
 fact_contest_summary = """
 A consulta lista os dez concursos que mais arrecadaram, com o equivalente em apostas simples
