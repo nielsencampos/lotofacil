@@ -26,6 +26,10 @@ _INSERT_SQL = """
 """
 
 
+class NoContestsError(RuntimeError):
+    """The data directory has no JSON file to load."""
+
+
 def _row(path: Path) -> dict:
     """The parameters of one JSON file's row in `transient.raw`."""
     payload = _strip_null_bytes(json.loads(path.read_text(encoding="utf-8")))
@@ -38,11 +42,16 @@ def load_directory(data_dir: Path | None = None) -> list[int]:
     One transaction empties the table and inserts every file, so the table always holds
     exactly what `data_dir` holds: a file removed from it does not survive in the database,
     and a failure halfway leaves the previous contents. Returns the contest numbers loaded.
+
+    Raises NoContestsError, and leaves the table as it was, when `data_dir` has no JSON file: a
+    mistyped or relative path, not a request to empty the table.
     """
     data_dir = data_dir or settings.lotofacil_data_dir
-    init_schema()
-
     rows = [_row(path) for path in sorted(data_dir.glob("*.json"))]
+    if not rows:
+        raise NoContestsError(f"No JSON files in {data_dir.resolve()}; nothing was loaded")
+
+    init_schema()
     with get_connection() as conn:
         conn.execute("TRUNCATE transient.raw")
         with conn.cursor() as cursor:
