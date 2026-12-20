@@ -16,6 +16,7 @@ def payload(number: int, **changes: object) -> dict:
         "numero": number,
         "tipoPublicacao": 3,
         "listaDezenas": [f"{b:02d}" for b in range(1, 16)],
+        "dezenasSorteadasOrdemSorteio": [f"{b:02d}" for b in range(15, 0, -1)],
         "listaRateioPremio": [{"faixa": f} for f in range(1, 6)],
         "valorArrecadado": 1000.0,
     } | changes
@@ -71,7 +72,13 @@ def test_an_incomplete_contest_waits(api, tmp_path):
 
 @pytest.mark.parametrize(
     "changes",
-    [{"tipoPublicacao": 1}, {"listaDezenas": []}, {"valorArrecadado": 0.0}],
+    [
+        {"tipoPublicacao": 1},
+        {"listaDezenas": []},
+        {"dezenasSorteadasOrdemSorteio": None},
+        {"dezenasSorteadasOrdemSorteio": ["01"] * 14},
+        {"valorArrecadado": 0.0},
+    ],
 )
 def test_incomplete_payloads(changes):
     assert fetch.is_complete(payload(3000))
