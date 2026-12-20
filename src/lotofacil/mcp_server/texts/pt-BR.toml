@@ -29,9 +29,9 @@ Explique a seção "{{ section }}" do relatório de estatísticas da Lotofácil
 ferramentas do lotofacil. Leia antes o recurso `lotofacil://rules`. {{ hint }}
 
 Quando der um p-valor, dê o ajustado, diga qual é a correção (Holm) e quantos testes ela cobre.
-Um p-valor grande quer dizer que as contagens são compatíveis com um sorteio justo, não que o
-sorteio está provado justo; um pequeno descreve contagens do passado. Nenhum dos dois diz algo
-sobre o próximo sorteio, então não chame nenhuma dezena de atrasada, quente, fria ou com
+Um p-valor grande quer dizer que as contagens são compatíveis com um sorteio justo, não que
+esteja provado que o sorteio é justo; um pequeno descreve contagens do passado. Nenhum dos dois
+diz algo sobre o próximo sorteio, então não chame nenhuma dezena de atrasada, quente, fria ou com
 mais chance de sair, e não sugira dezenas para apostar.
 """
 

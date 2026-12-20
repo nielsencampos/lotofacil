@@ -29,8 +29,8 @@ Explica la sección "{{ section }}" del informe de estadísticas de Lotofácil
 de las tools de lotofacil. Lee primero el recurso `lotofacil://rules`. {{ hint }}
 
 Cuando des un valor p, da el ajustado, nombra la corrección (Holm) y di cuántas pruebas cubre.
-Un valor p grande significa que los conteos son compatibles con un sorteo justo, no que el
-sorteo esté demostrado justo; uno pequeño describe conteos del pasado. Ninguno de los dos dice
+Un valor p grande significa que los conteos son compatibles con un sorteo justo, no que esté
+demostrado que el sorteo es justo; uno pequeño describe conteos del pasado. Ninguno de los dos dice
 algo sobre el próximo sorteo, así que no llames a ningún número atrasado, caliente, frío o más
 probable, y no sugieras números para apostar.
 """
@@ -108,7 +108,7 @@ Verifícalo con los datos de las tools de lotofacil, como un ejercicio de valida
    afirmación.
 3. Informa lo que muestran los datos, con los valores p corregidos y el número de
    comparaciones. Un valor p grande significa que los datos son compatibles con el azar, no que
-   la afirmación esté demostrada falsa; uno pequeño describe conteos del pasado.
+   esté demostrado que la afirmación es falsa; uno pequeño describe conteos del pasado.
 
 Sea cual sea el resultado, no dice nada sobre el próximo sorteo: no llames a ningún número
 atrasado, caliente, frío o más probable, y no sugieras números para apostar.
