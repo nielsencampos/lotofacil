@@ -51,7 +51,7 @@ El [informe de estadísticas](https://nielsencampos.github.io/lotofacil/es-419/)
 ([in English](https://nielsencampos.github.io/lotofacil/),
 [em português](https://nielsencampos.github.io/lotofacil/pt-br/)) está escrito para
 quienes no programan. Revisa si los sorteos parecen justos (frecuencia de los números,
-pares e impares, suma de los números y secuencias, con la corrección de Holm), compara
+pares e impares, suma de los números y rachas, con la corrección de Holm), compara
 las probabilidades con los ganadores informados en cada categoría, muestra qué parte del
 dinero recaudado vuelve en premios y cuánto devuelve una apuesta, y compara los
 concursos parecidos con lo que se esperaría por azar.
@@ -108,7 +108,7 @@ adentro.
 Lo que ofrece:
 
 - **Tools**: `describe_tables`, `read_table` (una tabla, con columnas, filtros y orden,
-  hasta 500 filas), `get_contest`, `ball_stats`, `similar_contests`, `quintet_count` y
+  hasta 500 filas), `get_contest`, `ball_stats`, `similar_contests`, `quintet_count`,
   `report_tests` (las pruebas de imparcialidad del informe, con los valores p ajustados
   por Holm) y `query_sql` (un `select` propio del host sobre gold y silver, para lo que
   las otras no responden).
@@ -259,10 +259,10 @@ Caixa API  -->  data/raw/*.json  -->  transient.raw (Postgres)  -->  bronze  -->
   Bronze no tiene claves foráneas; silver sí (ver más abajo).
   Cada tabla y cada columna tiene una descripción en inglés en los archivos yml de dbt
   (además de una en portugués de Brasil en `config.meta.description_pt_br` y otra en
-  español de Latinoamérica en `config.meta.description_es_419`), y `persist_docs` las
-  escribe en PostgreSQL como `COMMENT ON TABLE`/`COMMENT ON COLUMN` reales (visibles con
-  `\d+` en psql). `transient.raw` no la administra dbt, así que sus comentarios se
-  definen directamente en `sql/schema.sql`.
+  español de Latinoamérica en `config.meta.description_es_419`), y `persist_docs`
+  escribe la descripción en inglés en PostgreSQL como `COMMENT ON TABLE`/`COMMENT ON COLUMN`
+  de verdad (visible con `\d+` en psql). `transient.raw` no la administra dbt, así que
+  sus comentarios se definen directamente en `sql/schema.sql`.
 
 - **dbt (capa silver)**: un esquema estrella construido a partir de bronze, limpio y
   con los nombres del glosario de más abajo.
@@ -614,29 +614,29 @@ día:
   que no puede formatear quedan encerrados entre `-- noqa: disable=...`; `dbt/macros/`
   no pasa por el lint.
 
-Los documentos en portugués de Brasil y en español de Latinoamérica pasan, en cambio,
-por una revisión de gramática y ortografía con [LanguageTool](https://languagetool.org),
-ya que codespell solo conoce el inglés. Necesita Java 17 o posterior, así que se ejecuta
-en CI y cuando se necesita, no en cada commit:
+Los textos en portugués de Brasil y en español de Latinoamérica (`*.pt-BR.md`,
+`*.es-419.md`, `*pt-BR.toml` y `*es-419.toml`) pasan, en cambio, por una revisión de gramática y
+ortografía con [LanguageTool](https://languagetool.org), ya que codespell solo conoce
+el inglés. Necesita Java 17 o posterior, así que se ejecuta en CI y cuando se necesita, no en cada commit:
 
 ```bash
 scripts/languagetool.sh --background   # descarga LanguageTool 6.6 en .cache/ una vez y levanta el servidor
-uv run python scripts/check_text.py    # revisa todos los *.pt-BR.md y *.es-419.md
+uv run python scripts/check_text.py    # revisa todos los .md y .toml en pt-BR y es-419
 ```
 
 `scripts/text_check.toml` lista lo que LanguageTool marca mal en este proyecto (nombres
 de herramientas, jerga de desarrollo como `commit` y `join`), cada caso con su motivo,
-ya sea común a ambos idiomas o propio de uno. El español se revisa con la variante `es`
-de LanguageTool, que no tiene una variante latinoamericana. Ahí solo se agregan falsos positivos, nunca un error real. Si el puerto 8081 está
-ocupado, define `LANGUAGETOOL_PORT` para el servidor y `LANGUAGETOOL_URL` para la
-revisión.
+ya sea común a ambos idiomas o propio de uno. El español se revisa con el `es` genérico
+de LanguageTool, que no tiene variante latinoamericana. Ahí solo se agregan falsos
+positivos, nunca un error real. Si el puerto 8081 está ocupado, define
+`LANGUAGETOOL_PORT` para el servidor y `LANGUAGETOOL_URL` para la revisión.
 
 ## CI
 
 `.github/workflows/ci.yml` se ejecuta en cada pull request y en cada push a `main`.
-Todos los jobs instalan con `uv sync --locked` (`lint` y `dbt` agregan el extra `mcp`, y `dbt`, el grupo `notebook`),
-así que un cambio en `pyproject.toml` sin el `uv.lock` correspondiente falla de
-inmediato.
+Todos los jobs, salvo `docker`, instalan con `uv sync --locked` (`lint` y `dbt` agregan
+el extra `mcp`, y `dbt`, el grupo `notebook`), así que un cambio en `pyproject.toml` sin
+el `uv.lock` correspondiente falla de inmediato.
 
 - **`lint`**: `uv run pre-commit run --all-files` (codespell, Ruff, sqlfluff, la
   revisión del diccionario de datos y la de los notebooks: sus celdas coinciden con
@@ -675,7 +675,7 @@ uv run lotofacil report          # vuelve a generar docs/report/
 uv run python scripts/notebooks.py   # vuelve a ejecutar notebooks/
 ```
 
-Después hay que hacer commit de `data/raw/`, `docs/report/` y `notebooks/` en un branch y abrir un
+Después hay que hacer commit de `data/raw/`, `docs/report/` y `notebooks/` en una branch y abrir un
 pull request; Pages publica el informe una vez que se hace el merge.
 
 > [!NOTE]
@@ -708,7 +708,7 @@ creados con `GITHUB_TOKEN` no disparan otros workflows, así que CI no se ejecut
 
 ### Cómo publicar una versión
 
-1. En un branch, cambia la versión en `pyproject.toml`, en `dbt/dbt_project.yml` y en
+1. En una branch, cambia la versión en `pyproject.toml`, en `dbt/dbt_project.yml` y en
    las etiquetas de la sección [Imagen de Docker](#imagen-de-docker) de los tres README
    (`tests/test_readme.py` falla si alguna queda sin cambiar). Después ejecuta
    `uv lock`, que actualiza la versión del propio proyecto en `uv.lock`.

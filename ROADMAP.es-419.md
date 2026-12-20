@@ -29,7 +29,7 @@ Las tres primeras ideas del roadmap anterior ahora son el
 (`uv run lotofacil report`; consulta el [README](README.es-419.md#informe-de-estadísticas)):
 
 1. **¿Los sorteos parecen justos?** Frecuencia de los números (con la varianza de sorteos
-   sin reposición), pares e impares, la suma de los números y las secuencias, con la
+   sin reposición), pares e impares, la suma de los números y las rachas, con la
    corrección de Holm.
 2. **Lo que predice la teoría frente a lo observado.** Las probabilidades hipergeométricas
    de cada categoría comparadas con los ganadores informados, usando las apuestas que se
@@ -93,7 +93,7 @@ imponer.
    existe un efecto real.
 2. **El resultado de la frecuencia de los números.** El test de frecuencia del informe
    rechaza un sorteo justo (valor p ajustado de alrededor de 0.001 hasta el concurso
-   3859), mientras que pares e impares, sumas y secuencias parecen justos. Mirando
+   3859), mientras que pares e impares, sumas y rachas parecen justos. Mirando
    después, la desviación está casi toda en la segunda mitad del historial. Esa división
    se eligió después de ver los datos, así que es una pista, no un resultado. Un estudio
    posterior debería decir de antemano qué va a probar (por ejemplo, cambios de equipo o

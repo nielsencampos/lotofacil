@@ -10,8 +10,8 @@ Todas las tablas y columnas de la base de datos PostgreSQL, por schema. Las capa
 el [README](../README.es-419.md#arquitectura).
 
 Este archivo se genera a partir de los yml de dbt con `scripts/data_dictionary.py`: no lo edites
-a mano. Cambia la `description` (inglés) o la `config.meta.description_es_419` (español) del
-modelo y ejecuta `uv run python scripts/data_dictionary.py`. El texto en inglés también queda en
+a mano. Cambia la `description` (inglés), la `config.meta.description_pt_br` (portugués) o la
+`config.meta.description_es_419` (español) del modelo y ejecuta `uv run python scripts/data_dictionary.py`. El texto en inglés también queda en
 PostgreSQL como comentarios: `\\d+ gold.cube_contest` en psql los muestra, con los tipos de las
 columnas.
 """

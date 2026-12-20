@@ -96,7 +96,7 @@ One row per contest with every scalar attribute from the raw API payload, typed 
 | `remarks` | Free-text remarks about the contest, usually blank (source: `observacao`). |
 | `collected_amount` | Total amount collected from ticket sales for this contest, in BRL (source: `valorArrecadado`). |
 | `accumulated_amount_0_5` | Amount accumulated for the current progressive `"0-5"` cycle, in BRL (source: `valorAcumuladoConcurso_0_5`). |
-| `special_accumulated_amount` | Amount accumulated for the next special (year-end) contest, in BRL (source: `valorAcumuladoConcursoEspecial`). |
+| `special_accumulated_amount` | Amount accumulated for the next special contest (Lotofacil da Independencia, drawn in September), in BRL (source: `valorAcumuladoConcursoEspecial`). |
 | `next_accumulated_amount` | Amount rolled over into the next contest's main prize, in BRL (source: `valorAcumuladoProximoConcurso`). |
 | `next_estimated_prize` | Estimated main prize for the next contest, in BRL (source: `valorEstimadoProximoConcurso`). |
 | `guarantee_fund_balance` | Balance of Caixa's prize guarantee fund, in BRL (source: `valorSaldoReservaGarantidora`). |
@@ -126,7 +126,7 @@ One row per (contest, prize tier) from `listaRateioPremio`, typed and renamed to
 
 ### `bronze.winning_municipalities`
 
-One row per (contest, winning municipality) from `listaMunicipioUFGanhadores`, typed and renamed to English. Most contests have no winners at the top prize tier. Primary key: (`contest_number`, `winner_index`), enforced in PostgreSQL via a post-hook.
+One row per (contest, winning municipality) from `listaMunicipioUFGanhadores`, typed and renamed to English. Contests with no winner at the top prize tier have no rows. Primary key: (`contest_number`, `winner_index`), enforced in PostgreSQL via a post-hook.
 
 | Column | Description |
 |---|---|
@@ -301,7 +301,7 @@ One row per contest — the numeric measures split out of `dim_contest`. Primary
 | `dim_contest_id` | Contest dimension key (unique, FK to `dim_contest`). |
 | `collected_amt` | Total amount collected from ticket sales for this contest, in BRL. |
 | `accumulated_amt` | Amount accumulated for the current progressive `"0-5"` cycle, in BRL (bronze `accumulated_amount_0_5`). |
-| `special_accumulated_amt` | Amount accumulated for the next special (year-end) contest, in BRL. |
+| `special_accumulated_amt` | Amount accumulated for the next special contest (Lotofacil da Independencia, drawn in September), in BRL. |
 | `next_accumulated_amt` | Amount rolled over into the next contest's main prize, in BRL. |
 | `next_estimated_prize_amt` | Estimated main prize for the next contest, in BRL. |
 | `guarantee_fund_balance_amt` | Balance of Caixa's prize guarantee fund, in BRL. |
@@ -456,7 +456,7 @@ Gold cube: one row per ball (1-25), how many contests since it last came out (`c
 
 ### `gold.ball_quintets`
 
-Gold cube: one row per possible 5-ball combination (C(25,5) = 53,130), how many contests drew all 5 of them together. 5 is the mathematical floor two 15-of-25 draws always share (15 + 15 - 25), which is why the grain is 5-ball combinations, not pairs. Includes every combination, not just the ones observed -- expected count is ~214 per combination, so a value far from that is the interesting case. Built directly from silver, independent of the other gold tables. Primary key: (`ball_1_nbr` .. `ball_5_nbr`), enforced in PostgreSQL via a post-hook.
+Gold cube: one row per possible 5-ball combination (C(25,5) = 53,130), how many contests drew all 5 of them together. 5 is the mathematical floor two 15-of-25 draws always share (15 + 15 - 25), which is why the grain is 5-ball combinations, not pairs. Includes every combination, not just the ones observed. In a fair draw each one comes out in about 5.65% of contests, and with 53,130 combinations some land far from that by chance alone. Built directly from silver, independent of the other gold tables. Primary key: (`ball_1_nbr` .. `ball_5_nbr`), enforced in PostgreSQL via a post-hook.
 
 | Column | Description |
 |---|---|

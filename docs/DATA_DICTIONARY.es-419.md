@@ -6,7 +6,7 @@
 
 Todas las tablas y columnas de la base de datos PostgreSQL, por schema. Las capas se explican en el [README](../README.es-419.md#arquitectura).
 
-Este archivo se genera a partir de los yml de dbt con `scripts/data_dictionary.py`: no lo edites a mano. Cambia la `description` (inglés) o la `config.meta.description_es_419` (español) del modelo y ejecuta `uv run python scripts/data_dictionary.py`. El texto en inglés también queda en PostgreSQL como comentarios: `\d+ gold.cube_contest` en psql los muestra, con los tipos de las columnas.
+Este archivo se genera a partir de los yml de dbt con `scripts/data_dictionary.py`: no lo edites a mano. Cambia la `description` (inglés), la `config.meta.description_pt_br` (portugués) o la `config.meta.description_es_419` (español) del modelo y ejecuta `uv run python scripts/data_dictionary.py`. El texto en inglés también queda en PostgreSQL como comentarios: `\d+ gold.cube_contest` en psql los muestra, con los tipos de las columnas.
 
 ## Contenido
 
@@ -96,7 +96,7 @@ Una fila por concurso con todos los atributos escalares del JSON de la API, tipa
 | `remarks` | Observaciones en texto libre sobre el concurso, casi siempre vacías (fuente: `observacao`). |
 | `collected_amount` | Total recaudado con las apuestas de este concurso, en reales (fuente: `valorArrecadado`). |
 | `accumulated_amount_0_5` | Monto acumulado en el ciclo progresivo `"0-5"` actual, en reales (fuente: `valorAcumuladoConcurso_0_5`). |
-| `special_accumulated_amount` | Monto acumulado para el próximo concurso especial (de fin de año), en reales (fuente: `valorAcumuladoConcursoEspecial`). |
+| `special_accumulated_amount` | Monto acumulado para el próximo concurso especial (la Lotofácil da Independência, que se sortea en septiembre), en reales (fuente: `valorAcumuladoConcursoEspecial`). |
 | `next_accumulated_amount` | Monto que pasa al premio principal del próximo concurso, en reales (fuente: `valorAcumuladoProximoConcurso`). |
 | `next_estimated_prize` | Premio principal estimado para el próximo concurso, en reales (fuente: `valorEstimadoProximoConcurso`). |
 | `guarantee_fund_balance` | Saldo de la reserva de garantía de premios de Caixa, en reales (fuente: `valorSaldoReservaGarantidora`). |
@@ -126,7 +126,7 @@ Una fila por concurso y categoría de premio, a partir de `listaRateioPremio`, t
 
 ### `bronze.winning_municipalities`
 
-Una fila por concurso y municipio ganador, a partir de `listaMunicipioUFGanhadores`, tipada y renombrada al inglés. La mayoría de los concursos no tiene ganadores en la categoría principal. Clave primaria: (`contest_number`, `winner_index`), garantizada en PostgreSQL mediante un post-hook.
+Una fila por concurso y municipio ganador, a partir de `listaMunicipioUFGanhadores`, tipada y renombrada al inglés. Los concursos sin ganadores en la categoría principal no tienen ninguna fila. Clave primaria: (`contest_number`, `winner_index`), garantizada en PostgreSQL mediante un post-hook.
 
 | Columna | Descripción |
 |---|---|
@@ -301,7 +301,7 @@ Una fila por concurso, con las medidas numéricas separadas de `dim_contest`. Cl
 | `dim_contest_id` | Clave de la dimensión de concursos (única, clave foránea hacia `dim_contest`). |
 | `collected_amt` | Recaudación total por la venta de apuestas de este concurso, en reales (R$). |
 | `accumulated_amt` | Monto acumulado en el ciclo progresivo `"0-5"` actual, en reales (R$) (`accumulated_amount_0_5` en la capa bronze). |
-| `special_accumulated_amt` | Monto acumulado para el próximo concurso especial (de fin de año), en reales (R$). |
+| `special_accumulated_amt` | Monto acumulado para el próximo concurso especial (la Lotofácil da Independência, que se sortea en septiembre), en reales (R$). |
 | `next_accumulated_amt` | Monto que pasa al premio principal del próximo concurso, en reales (R$). |
 | `next_estimated_prize_amt` | Premio principal estimado para el próximo concurso, en reales (R$). |
 | `guarantee_fund_balance_amt` | Saldo del fondo de garantía de premios de la Caixa, en reales (R$). |
@@ -456,7 +456,7 @@ Cubo de la gold: una fila por número (1-25), con cuántos concursos pasaron des
 
 ### `gold.ball_quintets`
 
-Cubo de la gold: una fila por cada combinación posible de 5 números (C(25,5) = 53,130), con cuántos concursos sortearon los 5 juntos. 5 es el mínimo matemático que dos sorteos de 15 entre 25 siempre tienen en común (15 + 15 - 25), por eso el grano son combinaciones de 5 números y no pares. Incluye todas las combinaciones, no solo las observadas: el conteo esperado es de unos 214 por combinación, así que el caso interesante es un valor lejos de eso. Construido directamente a partir de la silver, sin depender de las demás tablas de la gold. Clave primaria: (`ball_1_nbr` a `ball_5_nbr`), garantizada en PostgreSQL por un post-hook.
+Cubo de la gold: una fila por cada combinación posible de 5 números (C(25,5) = 53,130), con cuántos concursos sortearon los 5 juntos. 5 es el mínimo matemático que dos sorteos de 15 entre 25 siempre tienen en común (15 + 15 - 25), por eso la granularidad es la combinación de 5 números y no el par. Incluye todas las combinaciones, no solo las observadas. En un sorteo justo, cada una sale en cerca del 5.65% de los concursos y, con 53,130 combinaciones, algunas quedan lejos de eso solo por azar. Construido directamente a partir de la silver, sin depender de las demás tablas de la gold. Clave primaria: (`ball_1_nbr` a `ball_5_nbr`), garantizada en PostgreSQL por un post-hook.
 
 | Columna | Descripción |
 |---|---|

@@ -58,8 +58,8 @@ Testing:
 - All static checks, the same as CI: `uv run pre-commit run --all-files`
   (codespell, ruff check, ruff format, sqlfluff, and that the data dictionary and the notebooks
   match their generators)
-- Brazilian Portuguese and Latin American Spanish docs, after changing a *.pt-BR.md or a
-  *.es-419.md (needs Java 17+):
+- Brazilian Portuguese and Latin American Spanish texts, after changing a *.pt-BR.md,
+  *.es-419.md, *pt-BR.toml or *es-419.toml (needs Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`
 - The report's statistics and the MCP server: `uv run pytest` (after `uv sync --extra mcp`),
   and `uv run pytest -m database` against the built database. After a change to the data, the
@@ -82,8 +82,8 @@ Rules that are easy to break:
   American Spanish (`config.meta.description_es_419`); after changing one, regenerate the data
   dictionary: `uv run python scripts/data_dictionary.py`.
 - Every change to a translated doc (README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, this
-  prompt, the statistics report, the report notebooks) updates all three versions (English, Brazilian Portuguese, Latin
-  American Spanish) in the same PR.
+  prompt, the statistics report, the report notebooks, the MCP prompts) updates all three versions
+  (English, Brazilian Portuguese, Latin American Spanish) in the same PR.
 
 Open work: ROADMAP.md and the open issues on GitHub (`gh issue list`). Check them before relying on
 anything else.

@@ -96,7 +96,7 @@ Uma linha por concurso com todos os atributos escalares do JSON da API, tipados 
 | `remarks` | Observações em texto livre sobre o concurso, quase sempre vazias (fonte: `observacao`). |
 | `collected_amount` | Total arrecadado com as apostas deste concurso, em reais (fonte: `valorArrecadado`). |
 | `accumulated_amount_0_5` | Valor acumulado no ciclo progressivo `"0-5"` atual, em reais (fonte: `valorAcumuladoConcurso_0_5`). |
-| `special_accumulated_amount` | Valor acumulado para o próximo concurso especial (de fim de ano), em reais (fonte: `valorAcumuladoConcursoEspecial`). |
+| `special_accumulated_amount` | Valor acumulado para o próximo concurso especial (a Lotofácil da Independência, sorteada em setembro), em reais (fonte: `valorAcumuladoConcursoEspecial`). |
 | `next_accumulated_amount` | Valor que passa para o prêmio principal do próximo concurso, em reais (fonte: `valorAcumuladoProximoConcurso`). |
 | `next_estimated_prize` | Prêmio principal estimado para o próximo concurso, em reais (fonte: `valorEstimadoProximoConcurso`). |
 | `guarantee_fund_balance` | Saldo da reserva garantidora de prêmios da Caixa, em reais (fonte: `valorSaldoReservaGarantidora`). |
@@ -126,7 +126,7 @@ Uma linha por concurso e faixa de premiação, vinda de `listaRateioPremio`, tip
 
 ### `bronze.winning_municipalities`
 
-Uma linha por concurso e município ganhador, vinda de `listaMunicipioUFGanhadores`, tipada e renomeada para inglês. A maioria dos concursos não tem ganhador na faixa principal. Chave primária: (`contest_number`, `winner_index`), garantida no PostgreSQL por um post-hook.
+Uma linha por concurso e município ganhador, vinda de `listaMunicipioUFGanhadores`, tipada e renomeada para inglês. Concursos sem ganhador na faixa principal não têm nenhuma linha. Chave primária: (`contest_number`, `winner_index`), garantida no PostgreSQL por um post-hook.
 
 | Coluna | Descrição |
 |---|---|
@@ -301,7 +301,7 @@ Uma linha por concurso, com as medidas numéricas separadas da `dim_contest`. Ch
 | `dim_contest_id` | Chave da dimensão de concursos (única, chave estrangeira para `dim_contest`). |
 | `collected_amt` | Total arrecadado com as apostas deste concurso, em reais. |
 | `accumulated_amt` | Valor acumulado no ciclo progressivo `"0-5"` atual, em reais (`accumulated_amount_0_5` na camada bronze). |
-| `special_accumulated_amt` | Valor acumulado para o próximo concurso especial (de fim de ano), em reais. |
+| `special_accumulated_amt` | Valor acumulado para o próximo concurso especial (a Lotofácil da Independência, sorteada em setembro), em reais. |
 | `next_accumulated_amt` | Valor que passa para o prêmio principal do próximo concurso, em reais. |
 | `next_estimated_prize_amt` | Prêmio principal estimado para o próximo concurso, em reais. |
 | `guarantee_fund_balance_amt` | Saldo da reserva garantidora de prêmios da Caixa, em reais. |
@@ -456,7 +456,7 @@ Cubo da gold: uma linha por dezena (1 a 25), com quantos concursos se passaram d
 
 ### `gold.ball_quintets`
 
-Cubo da gold: uma linha por combinação possível de 5 dezenas (C(25,5) = 53.130), com quantos concursos sortearam as 5 juntas. 5 é o mínimo matemático que dois sorteios de 15 entre 25 sempre têm em comum (15 + 15 - 25), por isso o grão são combinações de 5 dezenas, e não pares. Inclui todas as combinações, não só as observadas: a contagem esperada é de cerca de 214 por combinação, então o caso interessante é um valor longe disso. Construído direto da silver, sem depender das outras tabelas da gold. Chave primária: (`ball_1_nbr` a `ball_5_nbr`), garantida no PostgreSQL por um post-hook.
+Cubo da gold: uma linha por combinação possível de 5 dezenas (C(25,5) = 53.130), com quantos concursos sortearam as 5 juntas. 5 é o mínimo matemático que dois sorteios de 15 entre 25 sempre têm em comum (15 + 15 - 25), por isso o grão são combinações de 5 dezenas, e não pares. Inclui todas as combinações, não só as observadas. Num sorteio justo, cada uma sai em cerca de 5,65% dos concursos e, com 53.130 combinações, algumas ficam longe disso só por acaso. Construído direto da silver, sem depender das outras tabelas da gold. Chave primária: (`ball_1_nbr` a `ball_5_nbr`), garantida no PostgreSQL por um post-hook.
 
 | Coluna | Descrição |
 |---|---|

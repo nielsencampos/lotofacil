@@ -31,11 +31,13 @@ Obrigado pelo interesse em contribuir com o projeto!
 ## Trabalhando com um assistente de IA
 
 Se você usa um assistente de IA para programar (Claude Code ou outro), cole o bloco do
-[docs/SESSION_PROMPT.pt-BR.md](docs/SESSION_PROMPT.pt-BR.md) no começo de cada sessão. Ele
-pergunta em que idioma você quer conversar, confere o estado real do repositório e lista as
-regras fáceis de quebrar. O [CLAUDE.md](CLAUDE.md) reúne as regras do projeto que o
-assistente segue. Para revisões, as skills `ponytail-review` e `ponytail-audit`, em
-`.claude/skills/`, estão ajustadas para este pipeline.
+[docs/SESSION_PROMPT.pt-BR.md](docs/SESSION_PROMPT.pt-BR.md) ao começar um trabalho novo. Essa
+sessão vira a gerente: pergunta em que idioma você quer conversar, confere o estado real do
+repositório, planeja e passa cada tarefa para uma subsessão com branch e PR próprios. Não cole o
+bloco nas subsessões: quem escreve o briefing delas é a gerente. O bloco também lista as regras
+fáceis de quebrar. O [CLAUDE.md](CLAUDE.md) reúne as regras do projeto que o assistente segue.
+Para revisões, as skills `ponytail-review` e `ponytail-audit`, em `.claude/skills/`, estão
+ajustadas para este pipeline.
 
 ## Fazendo mudanças
 
@@ -45,7 +47,8 @@ assistente segue. Para revisões, as skills `ponytail-review` e `ponytail-audit`
   formatação), sqlfluff (modelos e testes do dbt) e duas checagens de que o dicionário de dados
   e os notebooks batem com os geradores deles. Para rodar em tudo, use
   `uv run pre-commit run --all-files`. O CI roda os mesmos hooks.
-- Se mudar um arquivo `*.pt-BR.md` ou `*.es-419.md`, confira com o LanguageTool (precisa de Java 17+):
+- Se mudar um texto em português ou espanhol (`*.pt-BR.md`, `*.es-419.md`, `*pt-BR.toml` ou
+  `*es-419.toml`), confira com o LanguageTool (precisa de Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.
   O CI também roda essa checagem.
 - Se mexer no relatório (`src/lotofacil/report/`) ou no servidor MCP, rode `uv run pytest` e,
@@ -67,9 +70,10 @@ assistente segue. Para revisões, as skills `ponytail-review` e `ponytail-audit`
   hook do pre-commit falha se você esquecer.
 - A documentação existe em três línguas: `README.md` (inglês, a principal), `README.pt-BR.md`
   e `README.es-419.md`, e o mesmo vale para ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, o
-  prompt de sessão, os textos do relatório e os dos notebooks (`scripts/notebooks.*.toml`); o
-  dicionário de dados e as descrições do MCP saem das descrições dos yml citadas acima. Altere
-  as três versões no mesmo pull request.
+  prompt de sessão, os textos do relatório, os prompts do MCP
+  (`src/lotofacil/mcp_server/texts/*.toml`) e os textos dos notebooks
+  (`scripts/notebooks.*.toml`); o dicionário de dados e as descrições do MCP saem das descrições
+  dos yml citadas acima. Altere as três versões no mesmo pull request.
 - Se quiser, valide o CI localmente com o [`act`](https://github.com/nektos/act) (veja a
   seção "Rodando localmente com o act" do README). Pare o contêiner `db` antes
   (`docker compose stop db`) para que o Postgres do próprio `act` consiga usar a porta 5432,
@@ -79,8 +83,7 @@ assistente segue. Para revisões, as skills `ponytail-review` e `ponytail-audit`
 
 1. Faça push da sua branch e abra um pull request contra a `main`.
 2. Descreva o que mudou, o motivo e como você testou.
-3. O CI (hooks do pre-commit, a checagem do LanguageTool e o build e os testes do dbt)
-   precisa passar antes do merge.
+3. O CI (as verificações `lint`, `text`, `dbt` e `docker`) precisa passar antes do merge.
 
 Código, comentários, commits, issues e pull requests ficam em inglês. A conversa nas issues
 e nos PRs pode ser em português, sem problema.

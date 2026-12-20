@@ -980,29 +980,30 @@ models:
       how many contests drew all 5 of them together. 5 is the mathematical
       floor two 15-of-25 draws always share (15 + 15 - 25), which is why the
       grain is 5-ball combinations, not pairs. Includes every combination,
-      not just the ones observed -- expected count is ~214 per combination,
-      so a value far from that is the interesting case. Built directly from
-      silver, independent of the other gold tables. Primary key: (ball_1_nbr
-      .. ball_5_nbr), enforced in PostgreSQL via a post-hook.
+      not just the ones observed. In a fair draw each one comes out in about
+      5.65% of contests, and with 53,130 combinations some land far from that
+      by chance alone. Built directly from silver, independent of the other
+      gold tables. Primary key: (ball_1_nbr .. ball_5_nbr), enforced in
+      PostgreSQL via a post-hook.
     config:
       meta:
         description_pt_br: >
           Cubo da gold: uma linha por combinação possível de 5 dezenas (C(25,5) = 53.130), com
           quantos concursos sortearam as 5 juntas. 5 é o mínimo matemático que dois sorteios de 15
           entre 25 sempre têm em comum (15 + 15 - 25), por isso o grão são combinações de 5 dezenas,
-          e não pares. Inclui todas as combinações, não só as observadas: a contagem esperada é de
-          cerca de 214 por combinação, então o caso interessante é um valor longe disso. Construído
-          direto da silver, sem depender das outras tabelas da gold. Chave primária: (ball_1_nbr a
-          ball_5_nbr), garantida no PostgreSQL por um post-hook.
+          e não pares. Inclui todas as combinações, não só as observadas. Num sorteio justo, cada uma
+          sai em cerca de 5,65% dos concursos e, com 53.130 combinações, algumas ficam longe disso
+          só por acaso. Construído direto da silver, sem depender das outras tabelas da gold. Chave
+          primária: (ball_1_nbr a ball_5_nbr), garantida no PostgreSQL por um post-hook.
         description_es_419: >
           Cubo de la gold: una fila por cada combinación posible de 5 números (C(25,5) = 53,130),
           con cuántos concursos sortearon los 5 juntos. 5 es el mínimo matemático que dos sorteos de
-          15 entre 25 siempre tienen en común (15 + 15 - 25), por eso el grano son combinaciones de
-          5 números y no pares. Incluye todas las combinaciones, no solo las observadas: el conteo
-          esperado es de unos 214 por combinación, así que el caso interesante es un valor lejos de
-          eso. Construido directamente a partir de la silver, sin depender de las demás tablas de la
-          gold. Clave primaria: (ball_1_nbr a ball_5_nbr), garantizada en PostgreSQL por un
-          post-hook.
+          15 entre 25 siempre tienen en común (15 + 15 - 25), por eso la granularidad es la
+          combinación de 5 números y no el par. Incluye todas las combinaciones, no solo las
+          observadas. En un sorteo justo, cada una sale en cerca del 5.65% de los concursos y, con
+          53,130 combinaciones, algunas quedan lejos de eso solo por azar. Construido directamente a
+          partir de la silver, sin depender de las demás tablas de la gold. Clave primaria:
+          (ball_1_nbr a ball_5_nbr), garantizada en PostgreSQL por un post-hook.
     tests:
       - unique_combination_of_columns:
           arguments:

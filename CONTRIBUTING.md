@@ -31,11 +31,13 @@ Thanks for your interest in contributing to this project!
 ## Working with an AI assistant
 
 If you use an AI coding assistant (Claude Code or another), paste the block in
-[docs/SESSION_PROMPT.md](docs/SESSION_PROMPT.md) at the start of each session. It asks which
-language you want to talk in, checks the real state of the repo, and lists the rules that are
-easy to break. [CLAUDE.md](CLAUDE.md) holds the project rules the assistant follows. For a
-review, the `ponytail-review` and `ponytail-audit` skills in `.claude/skills/` are tuned for
-this pipeline.
+[docs/SESSION_PROMPT.md](docs/SESSION_PROMPT.md) when you start a new piece of work. That
+session becomes the manager: it asks which language you want to talk in, checks the real state of
+the repo, plans, and hands each task to a subsession with its own branch and PR. Do not paste the
+block into those subsessions: the manager writes their briefs. The block also lists the rules that
+are easy to break. [CLAUDE.md](CLAUDE.md) holds the project rules the assistant follows. For a
+review, the `ponytail-review` and `ponytail-audit` skills in `.claude/skills/` are tuned for this
+pipeline.
 
 ## Making Changes
 
@@ -44,7 +46,8 @@ this pipeline.
   format), sqlfluff (dbt models and tests), and two checks that the data dictionary and the
   notebooks match their generators. Run them on everything with
   `uv run pre-commit run --all-files`. CI runs the same hooks.
-- If you change a `*.pt-BR.md` or `*.es-419.md` file, check it with LanguageTool (needs Java 17+):
+- If you change a Portuguese or Spanish text (`*.pt-BR.md`, `*.es-419.md`, `*pt-BR.toml` or
+  `*es-419.toml`), check it with LanguageTool (needs Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.
   CI runs it too.
 - If you touch the report (`src/lotofacil/report/`) or the MCP server, run `uv run pytest`,
@@ -64,9 +67,10 @@ this pipeline.
   pre-commit hook fails if you forget.
 - Docs are in three languages: `README.md` (English, the main one), `README.pt-BR.md` and
   `README.es-419.md`, and the same for ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, the
-  session prompt, the report's texts and the notebooks' (`scripts/notebooks.*.toml`); the data
-  dictionary and the MCP descriptions come from the yml descriptions above. Change all three
-  versions in the same pull request.
+  session prompt, the report's texts, the MCP prompts (`src/lotofacil/mcp_server/texts/*.toml`)
+  and the notebooks' texts (`scripts/notebooks.*.toml`); the data dictionary and the MCP
+  descriptions come from the yml descriptions above. Change all three versions in the same pull
+  request.
 - Optionally, validate CI locally with [`act`](https://github.com/nektos/act) (see the README's
   "Running it locally with act" section). Stop the `db` container first
   (`docker compose stop db`) so `act`'s own Postgres service can bind port 5432, and bring it
@@ -76,8 +80,7 @@ this pipeline.
 
 1. Push your branch and open a pull request against `main`.
 2. Describe what changed, why, and how you tested it.
-3. CI (pre-commit hooks, the LanguageTool check and dbt build/test) must pass before a PR is
-   merged.
+3. CI (the `lint`, `text`, `dbt` and `docker` checks) must pass before a PR is merged.
 
 ## Reporting Bugs or Suggesting Features
 

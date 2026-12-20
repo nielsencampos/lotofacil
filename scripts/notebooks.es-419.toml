@@ -147,7 +147,7 @@ agrupa de cinco en cinco.
 """
 
 runs = """
-### Secuencias
+### Rachas
 
 La cantidad de bloques de números consecutivos en cada sorteo ordenado (`stats.count_runs`)
 frente a su distribución exacta (`stats.runs_pmf`), con los extremos agrupados como en pares e
@@ -227,9 +227,9 @@ La consulta pone los números del concurso más reciente en el orden en que sali
 nombres de `silver.dim_draw_position` y `silver.dim_ball`.
 """
 fact_prize_tiers = """
-La consulta suma los ganadores de cada categoría y el premio promedio por ganador, desde el primer
-concurso con montos en dinero (el mismo corte que el informe). Los montos están en reales de cada
-fecha, sin ajustar por inflación.
+La consulta suma los ganadores de cada categoría y calcula el premio promedio por ganador,
+desde el primer concurso con montos en dinero (el mismo corte que el informe). Los montos están en
+reales de cada fecha, sin ajustar por inflación.
 """
 fact_contest_summary = """
 La consulta muestra los diez concursos que más recaudaron, con su equivalente en apuestas simples

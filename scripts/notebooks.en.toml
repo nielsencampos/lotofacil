@@ -220,9 +220,9 @@ The query puts the latest contest's balls in the order they came out, with the n
 `silver.dim_draw_position` and `silver.dim_ball`.
 """
 fact_prize_tiers = """
-The query adds up the winners of each tier and the average prize per winner, from the first
-contest with money figures on (the same cut as the report). Amounts are in reais of each date,
-not adjusted for inflation.
+The query adds up the winners of each tier and works out the average prize per winner,
+from the first contest with money figures on (the same cut as the report). Amounts are in reais of
+each date, not adjusted for inflation.
 """
 fact_contest_summary = """
 The query lists the ten contests that collected the most money, with the simple-bet equivalents

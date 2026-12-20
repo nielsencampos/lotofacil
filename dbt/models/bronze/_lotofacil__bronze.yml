@@ -171,16 +171,17 @@ models:
               valorAcumuladoConcurso_0_5).
       - name: special_accumulated_amount
         description: >
-          Amount accumulated for the next special (year-end) contest, in BRL
-          (source: valorAcumuladoConcursoEspecial).
+          Amount accumulated for the next special contest (Lotofacil da
+          Independencia, drawn in September), in BRL (source:
+          valorAcumuladoConcursoEspecial).
         config:
           meta:
             description_pt_br: >
-              Valor acumulado para o próximo concurso especial (de fim de ano), em reais (fonte:
-              valorAcumuladoConcursoEspecial).
+              Valor acumulado para o próximo concurso especial (a Lotofácil da Independência,
+              sorteada em setembro), em reais (fonte: valorAcumuladoConcursoEspecial).
             description_es_419: >
-              Monto acumulado para el próximo concurso especial (de fin de año), en reales (fuente:
-              valorAcumuladoConcursoEspecial).
+              Monto acumulado para el próximo concurso especial (la Lotofácil da Independência,
+              que se sortea en septiembre), en reales (fuente: valorAcumuladoConcursoEspecial).
       - name: next_accumulated_amount
         description: >
           Amount rolled over into the next contest's main prize, in BRL
@@ -376,20 +377,20 @@ models:
   - name: winning_municipalities
     description: >
       One row per (contest, winning municipality) from
-      listaMunicipioUFGanhadores, typed and renamed to English. Most
-      contests have no winners at the top prize tier. Primary key:
-      (contest_number, winner_index), enforced in PostgreSQL via a
+      listaMunicipioUFGanhadores, typed and renamed to English.
+      Contests with no winner at the top prize tier have no rows. Primary
+      key: (contest_number, winner_index), enforced in PostgreSQL via a
       post-hook.
     config:
       meta:
         description_pt_br: >
           Uma linha por concurso e município ganhador, vinda de listaMunicipioUFGanhadores, tipada e
-          renomeada para inglês. A maioria dos concursos não tem ganhador na faixa principal. Chave
-          primária: (contest_number, winner_index), garantida no PostgreSQL por um post-hook.
+          renomeada para inglês. Concursos sem ganhador na faixa principal não têm nenhuma linha.
+          Chave primária: (contest_number, winner_index), garantida no PostgreSQL por um post-hook.
         description_es_419: >
           Una fila por concurso y municipio ganador, a partir de listaMunicipioUFGanhadores, tipada
-          y renombrada al inglés. La mayoría de los concursos no tiene ganadores en la categoría
-          principal. Clave primaria: (contest_number, winner_index), garantizada en PostgreSQL
+          y renombrada al inglés. Los concursos sin ganadores en la categoría principal no tienen
+          ninguna fila. Clave primaria: (contest_number, winner_index), garantizada en PostgreSQL
           mediante un post-hook.
     tests:
       - unique_combination_of_columns:
