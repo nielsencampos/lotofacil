@@ -24,6 +24,7 @@ words = [
     "MCP", "stdio", "tool", "tools", "Tools", "Resources",
     # Git and GitHub.
     "commit", "Commit", "commits", "Commits", "branch", "branches",
+    "diff", "worktree",
     "merge", "push", "fork", "main", "repo", "release", "issue", "issues", "Issues", "PRs",
     "requests",
     # File names in prose and the language links.
@@ -53,6 +54,8 @@ ignore = [
 
 [pt-BR.allow]
 words = [
+    # A session opened from another one (the session prompt): a regular sub- compound.
+    "subsessão", "subsessões", "Subsessões",
     # "en español", the link to the Spanish report.
     "español",
     # Brazilian dev jargon built on English verbs.
@@ -90,6 +93,8 @@ ignore = [
 
 [es-419.allow]
 words = [
+    # A session opened from another one (the session prompt): a regular sub- compound.
+    "subsesión", "subsesiones",
     # Dev jargon that Latin American developers write in English.
     "build", "Build", "pull", "PR", "workflow", "workflows", "job", "jobs", "checks", "tag",
     "Tags", "ruleset", "refactor", "endpoint", "client", "proxy", "IDE", "fact", "factless",

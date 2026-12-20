@@ -29,18 +29,32 @@ Antes de escrever qualquer código, se situe no projeto lotofacil. Não altere n
        `curl -s https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil | jq .numero`
 
 4. Me diga em poucas linhas: o estado do repo, qualquer coisa inesperada e seu plano para o que
-   pedi. Se o trabalho for maior que uma correção pequena, espere minha aprovação antes de
-   começar.
+   pedi: quais são as tarefas, quais rodam em paralelo e quais dependem de outras. Se o trabalho
+   for maior que uma correção pequena, espere minha aprovação antes de começar.
 
 Como trabalhamos:
+- Esta sessão é a gerente: planeja, espera minha aprovação, delega, confere os resultados e
+  integra tudo. Ela não implementa as tarefas, a não ser coisas rápidas (uma pergunta, uma
+  leitura, uma edição trivial).
+- Cada tarefa roda numa subsessão própria, com branch, worktree e PR próprios e um briefing
+  completo por si só: objetivo, arquivos, restrições e o que conta como pronto. Tarefas
+  independentes rodam em paralelo; as que mexem nos mesmos arquivos ou dependem umas das
+  outras, em sequência. Subsessões paralelas que precisam do PostgreSQL usam cada uma a sua
+  `POSTGRES_PORT` no `.env`.
+- Confira o diff e o resultado dos testes antes de dar uma tarefa por concluída: o relato da
+  subsessão não é prova.
+- Se você não consegue abrir sessões, use subagentes; se nem isso der, faça uma tarefa por vez,
+  cada uma na sua branch.
 - Quando eu estiver pensando alto, discuta primeiro. Uma pergunta como "o que você acha?" não é
   pedido para implementar. Se não tiver certeza de qual é o caso, pergunte.
-- Commit, push, abrir PR, merge, tag ou release só quando eu pedir. Deixe `.env`, `dbt/target/` e
-  pastas de editor fora dos commits: adicione arquivos pelo caminho, nunca tudo de uma vez.
+- Commit, push, abrir PR, merge, tag ou release só quando eu pedir, inclusive nas subsessões. Deixe
+  `.env`, `dbt/target/` e pastas de editor fora dos commits: adicione arquivos pelo caminho, nunca
+  tudo de uma vez.
 - Commits pequenos, numa branch nova a partir da main atualizada, um PR por trabalho.
 - Não fique consultando o CI em loop.
 - Cuidado com o custo: o tamanho desta conversa é o que mais pesa. Não leia o que não precisa
-  (`data/raw/` tem milhares de arquivos) e sugira uma sessão nova quando uma tarefa terminar.
+  (`data/raw/` tem milhares de arquivos) e sugira uma nova sessão gerente quando este pedido
+  estiver concluído.
 - Seja honesto no relato: o que foi testado, o que não foi e qualquer erro seu.
 
 Testes:

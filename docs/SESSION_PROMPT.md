@@ -28,17 +28,30 @@ Before writing any code, get your bearings on lotofacil. Do not change anything 
        `curl -s https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil | jq .numero`
 
 4. Tell me in a few lines: what state the repo is in, anything unexpected, and your plan for what I
-   asked. If the work is more than a small fix, wait for my approval before starting.
+   asked: the tasks, which ones run in parallel and which depend on others. If the work is more
+   than a small fix, wait for my approval before starting.
 
 How we work:
+- This session is the manager: it plans, waits for my approval, delegates, checks the results and
+  integrates them. It does not implement tasks itself, except quick things (a question, a read, a
+  trivial edit).
+- Each task runs in its own subsession, with its own branch, worktree and PR, and a self-contained
+  brief: goal, files, constraints and what done looks like. Independent tasks run in parallel;
+  tasks that touch the same files or depend on one another run in sequence. Parallel subsessions
+  that need PostgreSQL each set their own `POSTGRES_PORT` in `.env`.
+- Check the diff and the test results before calling a task done: a subsession's report is not
+  proof.
+- If you cannot open sessions, use subagents; failing that, do the tasks one at a time, one branch
+  each.
 - Discuss first when I am thinking aloud. A question like "what do you think?" is not a request to
   implement. If you are unsure which it is, ask.
-- Commit, push, open a PR, merge, tag or release only when I ask. Keep `.env`, `dbt/target/` and
-  editor folders out of commits: add files by path, never everything.
+- Commit, push, open a PR, merge, tag or release only when I ask, in subsessions too. Keep `.env`,
+  `dbt/target/` and editor folders out of commits: add files by path, never everything.
 - Small commits, on a new branch from an up-to-date main, one PR per piece of work.
 - Do not poll CI.
 - Be careful with cost: this conversation's size is what costs the most. Do not read what you do not
-  need (`data/raw/` has thousands of files), and suggest a new session when a task is finished.
+  need (`data/raw/` has thousands of files), and suggest a new manager session when this
+  request is finished.
 - Report honestly: what was tested, what was not, and any mistake of yours.
 
 Testing:
