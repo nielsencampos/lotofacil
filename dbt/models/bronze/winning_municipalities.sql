@@ -1,8 +1,7 @@
 -- Bronze layer: one row per (contest, winning municipality), straight from
 -- listaMunicipioUFGanhadores, with proper types and English column names.
--- Most contests have no winners at the top prize tier, so this table has
--- far fewer rows than there are contests. Dropped because they carry no
--- information (verified across all 10,652 rows as of contest 3853): `serie` and
+-- A contest with no 15-hit winner has an empty list, so it has no row here.
+-- Dropped because they carry no information (the same in every row): `serie` and
 -- `nomeFatansiaUL` (always an empty string) and `posicao` (always 1).
 -- `winner_index` is the entry's position in the source array; it is what
 -- makes a row unique, since `posicao` can't tell rows apart.

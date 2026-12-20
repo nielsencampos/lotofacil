@@ -1,8 +1,8 @@
 -- Gold bridge: one row per pair of contests that drew at least 13 of the
 -- same 15 balls. Two random contests already share ~9 balls by chance (each
--- draws 15 of 25), so 11+ is already ~786k of the ~7.4M possible pairs
--- (11% of them, as of contest 3853) and not a meaningfully "similar" draw --
--- 13+ is the tail worth looking at (about 11.1k pairs).
+-- draws 15 of 25), so 11+ is already about 11% of all the
+-- possible pairs and not a meaningfully "similar" draw --
+-- 13+ is the tail worth looking at (about 0.15% of them).
 -- - contest_a_nbr is always the earlier contest, contest_b_nbr the later one
 --   (contest numbers increase over time), so each pair appears once, never
 --   as both (a, b) and (b, a).
