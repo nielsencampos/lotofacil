@@ -619,7 +619,7 @@ only false positives there, never a real error. If port 8081 is taken, set
 ## CI
 
 `.github/workflows/ci.yml` runs on every pull request and on every push to
-`main`. Every job installs with `uv sync --locked` (`lint` and `dbt` add the
+`main`. Every job except `docker` installs with `uv sync --locked` (`lint` and `dbt` add the
 `mcp` extra, and `dbt` the `notebook` group), so a `pyproject.toml` change without the matching `uv.lock`
 fails fast.
 

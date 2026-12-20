@@ -106,9 +106,10 @@ O que ele oferece:
 
 - **Tools**: `describe_tables`, `read_table` (uma tabela, com colunas, filtros
   e ordenação, no máximo 500 linhas), `get_contest`, `ball_stats`,
-  `similar_contests`, `quintet_count`, `report_tests` (os testes de justiça do
-  relatório, com os p-valores corrigidos por Holm) e `query_sql` (um `select` do
-  próprio host na gold e na silver, para o que as outras não respondem).
+  `similar_contests`, `quintet_count`, `report_tests` (os testes do relatório
+  que conferem se os sorteios parecem justos, com os p-valores corrigidos por
+  Holm) e `query_sql` (um `select` do próprio host na gold e na silver, para o
+  que as outras não respondem).
 - **Prompts**, na língua da `MCP_LANGUAGE`, que a pessoa escolhe no host:
   `describe_contest`, `explain_report_section` (uma seção do relatório de
   estatísticas), `sales_vs_prize` (a arrecadação em relação ao prêmio acumulado,
@@ -648,7 +649,7 @@ porta 8081 estiver ocupada, defina `LANGUAGETOOL_PORT` para o servidor e
 ## CI
 
 O `.github/workflows/ci.yml` roda em todo pull request e em todo push na
-`main`. Todos os jobs instalam com `uv sync --locked` (o `lint` e o `dbt`
+`main`. Todos os jobs, menos o `docker`, instalam com `uv sync --locked` (o `lint` e o `dbt`
 acrescentam o extra `mcp`, e o `dbt`, o grupo `notebook`), então uma mudança no `pyproject.toml` sem o
 `uv.lock` correspondente falha logo de cara.
 
@@ -689,7 +690,7 @@ uv run lotofacil report          # gera o docs/report/ de novo
 uv run python scripts/notebooks.py   # roda os notebooks/ de novo
 ```
 
-Depois, faça commit de `data/raw/`, `docs/report/` e `notebooks/` num branch e abra um pull
+Depois, faça commit de `data/raw/`, `docs/report/` e `notebooks/` numa branch e abra um pull
 request; o Pages publica o relatório quando o pull request entrar na `main`.
 
 > [!NOTE]
@@ -725,7 +726,7 @@ configuração, feita uma vez:
 
 ### Publicando uma versão
 
-1. Num branch, troque a versão no `pyproject.toml`, no `dbt/dbt_project.yml` e nas
+1. Numa branch, troque a versão no `pyproject.toml`, no `dbt/dbt_project.yml` e nas
    tags da seção [Imagem Docker](#imagem-docker) do README, nas três línguas (o
    `tests/test_readme.py` falha se alguma ficar para trás). Depois rode `uv lock`,
    que atualiza a versão do próprio projeto no `uv.lock`.
