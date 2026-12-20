@@ -147,13 +147,13 @@ As an MCP server, over stdio. The `-i` is required: without it the container
 gets no stdin and the server cannot hear the host.
 
 ```bash
-docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.1 mcp
+docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.2 mcp
 ```
 
 In Claude Code:
 
 ```bash
-claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.1 mcp
+claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.2 mcp
 ```
 
 In Claude Desktop (`claude_desktop_config.json`):
@@ -163,7 +163,7 @@ In Claude Desktop (`claude_desktop_config.json`):
   "mcpServers": {
     "lotofacil": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.1.1", "mcp"]
+      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.1.2", "mcp"]
     }
   }
 }
@@ -179,15 +179,15 @@ on the loopback interface only: the passwords are the public defaults of
 role).
 
 ```bash
-docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.1.1
+docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.1.2
 ```
 
 Tags:
 
 | Tag | What it is |
 |---|---|
-| `2.1.1` | Version 2.1.1 with the latest data published for it: the one in the commands above. |
-| `2.1.1-c<contest>` | Version 2.1.1 with the data up to that contest. Published once and never changed: use it to pin the data too. |
+| `2.1.2` | Version 2.1.2 with the latest data published for it: the one in the commands above. |
+| `2.1.2-c<contest>` | Version 2.1.2 with the data up to that contest. Published once and never changed: use it to pin the data too. |
 | `latest` | The latest version and data. |
 
 The [package page](https://github.com/nielsencampos/lotofacil/pkgs/container/lotofacil)
