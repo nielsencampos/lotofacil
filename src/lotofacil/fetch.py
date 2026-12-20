@@ -92,13 +92,16 @@ def is_complete(payload: dict) -> bool:
     """Whether a contest payload is the final one, with the balls, the prizes and the sales.
 
     Right after a draw the API may already list the contest while the prize split is still being
-    worked out. Every contest saved so far has tipoPublicacao 3, five prize tiers, 15 balls and,
-    from contest 429 on, the money collected, so anything short of that waits for the next run.
+    worked out. Every contest saved so far has tipoPublicacao 3, five prize tiers, 15 balls (both
+    sorted and in draw order) and, from contest 429 on, the money collected, so anything short of
+    that waits for the next run.
     """
     return (
         payload.get("tipoPublicacao") == 3
         and len(payload.get("listaRateioPremio") or []) == 5
         and len(payload.get("listaDezenas") or []) == 15
+        # The same balls in the order they came out: bronze.ball_draws reads this list.
+        and len(payload.get("dezenasSorteadasOrdemSorteio") or []) == 15
         and (
             payload.get("numero", 0) < FIRST_CONTEST_WITH_MONEY
             or (payload.get("valorArrecadado") or 0) > 0

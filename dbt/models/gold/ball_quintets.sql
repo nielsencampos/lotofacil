@@ -10,8 +10,8 @@
 -- - together_qtty can be 0: every one of the 53,130 combinations is
 --   included, not just the ones observed, the same "complete grain"
 --   guarantee ball_frequency/ball_gap give their 25 rows. Expected count is
---   about 218 as of contest 3853 (3,853 contests * ~5.65%), so a 0 or a count
---   far from that is the interesting case.
+--   ~5.65% of the contests (over 200 of them); with 53,130 combinations,
+--   some land far from it by chance alone.
 -- - Built with two one-time combinatorics CTEs (no native "combinations"
 --   function in Postgres): `universe`, every 5-ball combination out of the
 --   25 balls (the row set), and `position_combos`, every 5-position

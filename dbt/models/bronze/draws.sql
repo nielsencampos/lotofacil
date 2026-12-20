@@ -1,7 +1,7 @@
 -- Bronze layer: every scalar (non-list, non-nested) attribute from the raw
 -- API payload, with its proper type and an English column name — but no
 -- business logic, joins, or derived columns. Dropped because they carry no
--- information (verified across every contest up to 3853): `numero` (always equal to
+-- information (the same in every contest): `numero` (always equal to
 -- `contest_number`); `id` and `premiacaoContingencia` (always null);
 -- `nomeTimeCoracaoMesSorte` (always blank), `numeroJogo` (always 8),
 -- `tipoJogo` (always LOTOFACIL), `tipoPublicacao` (one value) and

@@ -204,11 +204,15 @@ def build_server(language: str | None = None) -> MCPServer:
                 )
             )
         rows, truncated = [], False
-        for side in ("contest_a_nbr", "contest_b_nbr"):
+        for side, other in (
+            ("contest_a_nbr", "contest_b_nbr"),
+            ("contest_b_nbr", "contest_a_nbr"),
+        ):
             side_filter = [*filters, Filter(column=side, value=contest_nbr)]
+            # Ordered, so that a small limit keeps the latest pairs of each side.
             found = run(
-                lambda f=side_filter: queries.read_table(
-                    "gold.similar_contests", filters=f, limit=limit
+                lambda f=side_filter, o=other: queries.read_table(
+                    "gold.similar_contests", filters=f, order_by=o, descending=True, limit=limit
                 )
             )
             rows += found["rows"]

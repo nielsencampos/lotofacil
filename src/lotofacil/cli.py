@@ -55,7 +55,11 @@ def load(
     data_dir: Path | None = typer.Option(None, help="Directory to read JSON files from."),
 ) -> None:
     """Load every JSON file in the data directory into PostgreSQL."""
-    loaded = load_module.load_directory(data_dir)
+    try:
+        loaded = load_module.load_directory(data_dir)
+    except load_module.NoContestsError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(1) from error
     typer.echo(f"Loaded {len(loaded)} contest(s) into transient.raw")
 
 

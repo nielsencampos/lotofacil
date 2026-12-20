@@ -38,9 +38,10 @@ ALTER ROLE lotofacil_reader SET search_path = gold, silver;
 ALTER ROLE lotofacil_reader SET temp_file_limit = '256MB';
 
 -- query_sql runs one SELECT that the host's model writes. A SELECT cannot hold a SET, but it
--- can call set_config() (to raise work_mem, say) and signal other sessions of its own role.
--- Neither is needed by anyone but the owner, so take both away from PUBLIC: then no query can
--- change a setting at all. The owner keeps them (a superuser does anyway).
+-- can call set_config() (to raise work_mem, say), signal other sessions of its own role and
+-- write messages to the WAL, which a read-only transaction does not stop. None of it is needed
+-- by anyone but the owner, so take it away from PUBLIC: then no query can change a setting at
+-- all. The owner keeps them (a superuser does anyway).
 DO $$
 DECLARE
     fn regprocedure;
@@ -48,7 +49,9 @@ BEGIN
     FOREACH fn IN ARRAY ARRAY[
         'pg_catalog.set_config(text, text, boolean)',
         'pg_catalog.pg_cancel_backend(integer)',
-        'pg_catalog.pg_terminate_backend(integer, bigint)'
+        'pg_catalog.pg_terminate_backend(integer, bigint)',
+        'pg_catalog.pg_logical_emit_message(boolean, text, text, boolean)',
+        'pg_catalog.pg_logical_emit_message(boolean, text, bytea, boolean)'
     ]::regprocedure[] LOOP
         EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC', fn);
         EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO %I', fn, current_user);
