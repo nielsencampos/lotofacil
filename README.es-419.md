@@ -614,14 +614,14 @@ día:
   que no puede formatear quedan encerrados entre `-- noqa: disable=...`; `dbt/macros/`
   no pasa por el lint.
 
-Los documentos en portugués de Brasil y en español de Latinoamérica pasan, en cambio,
-por una revisión de gramática y ortografía con [LanguageTool](https://languagetool.org),
-ya que codespell solo conoce el inglés. Necesita Java 17 o posterior, así que se ejecuta
-en CI y cuando se necesita, no en cada commit:
+Los textos en portugués de Brasil y en español de Latinoamérica (`*.pt-BR.md`,
+`*.es-419.md`, `*pt-BR.toml` y `*es-419.toml`) pasan, en cambio, por una revisión de gramática y
+ortografía con [LanguageTool](https://languagetool.org), ya que codespell solo conoce
+el inglés. Necesita Java 17 o posterior, así que se ejecuta en CI y cuando se necesita, no en cada commit:
 
 ```bash
 scripts/languagetool.sh --background   # descarga LanguageTool 6.6 en .cache/ una vez y levanta el servidor
-uv run python scripts/check_text.py    # revisa todos los *.pt-BR.md y *.es-419.md
+uv run python scripts/check_text.py    # revisa todos los .md y .toml en pt-BR y es-419
 ```
 
 `scripts/text_check.toml` lista lo que LanguageTool marca mal en este proyecto (nombres

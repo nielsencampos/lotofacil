@@ -599,14 +599,15 @@ current:
   most findings. Jinja loops it cannot lay out are fenced with
   `-- noqa: disable=...`; `dbt/macros/` is not linted.
 
-The Brazilian Portuguese and Latin American Spanish docs get a grammar and
-spelling check with [LanguageTool](https://languagetool.org) instead, since codespell is
+The Brazilian Portuguese and Latin American Spanish texts (`*.pt-BR.md`,
+`*.es-419.md`, `*pt-BR.toml` and `*es-419.toml`) get a grammar and spelling check
+with [LanguageTool](https://languagetool.org) instead, since codespell is
 English-only. It needs Java 17 or newer, so it runs in CI and on demand, not
 on every commit:
 
 ```bash
 scripts/languagetool.sh --background   # downloads LanguageTool 6.6 into .cache/ once, starts it
-uv run python scripts/check_text.py    # checks every *.pt-BR.md and *.es-419.md
+uv run python scripts/check_text.py    # checks every pt-BR and es-419 .md and .toml
 ```
 
 `scripts/text_check.toml` lists what LanguageTool gets wrong here (tool

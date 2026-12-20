@@ -629,14 +629,15 @@ atualizadas:
   ele não consegue formatar ficam cercados por `-- noqa: disable=...`;
   `dbt/macros/` não passa pelo lint.
 
-Os documentos em português e em espanhol passam por uma checagem de gramática e ortografia
+Os textos em português e em espanhol (`*.pt-BR.md`, `*.es-419.md`,
+`*pt-BR.toml` e `*es-419.toml`) passam por uma checagem de gramática e ortografia
 com o [LanguageTool](https://languagetool.org), já que o codespell só
 conhece inglês. Ele precisa de Java 17 ou mais recente, então roda no CI e
 sob demanda, não a cada commit:
 
 ```bash
 scripts/languagetool.sh --background   # baixa o LanguageTool 6.6 em .cache/ uma vez e sobe o servidor
-uv run python scripts/check_text.py    # confere todos os *.pt-BR.md e *.es-419.md
+uv run python scripts/check_text.py    # confere todos os .md e .toml em pt-BR e es-419
 ```
 
 O `scripts/text_check.toml` lista o que o LanguageTool erra aqui (nomes de

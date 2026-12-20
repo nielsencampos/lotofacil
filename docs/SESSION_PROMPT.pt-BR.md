@@ -61,8 +61,8 @@ Testes:
 - Todas as checagens estáticas, as mesmas do CI: `uv run pre-commit run --all-files`
   (codespell, ruff check, ruff format, sqlfluff e a checagem de que o dicionário de dados e os
   notebooks batem com os geradores deles)
-- Documentos em português e em espanhol, depois de mudar um *.pt-BR.md ou um *.es-419.md
-  (precisa de Java 17+):
+- Textos em português e em espanhol, depois de mudar um *.pt-BR.md, *.es-419.md,
+  *pt-BR.toml ou *es-419.toml (precisa de Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`
 - As estatísticas do relatório e o servidor MCP: `uv run pytest` (depois de
   `uv sync --extra mcp`) e, com o banco construído, `uv run pytest -m database`. Depois de mudar

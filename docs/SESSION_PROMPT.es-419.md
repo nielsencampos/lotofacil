@@ -61,8 +61,8 @@ Pruebas:
 - Todas las revisiones estáticas, las mismas del CI: `uv run pre-commit run --all-files`
   (codespell, ruff check, ruff format, sqlfluff y la revisión de que el diccionario de datos y
   los notebooks coinciden con sus generadores)
-- Documentos en portugués de Brasil o en español latinoamericano, después de cambiar un
-  *.pt-BR.md o un *.es-419.md (requiere Java 17+):
+- Textos en portugués de Brasil o en español latinoamericano, después de cambiar un
+  *.pt-BR.md, *.es-419.md, *pt-BR.toml o *es-419.toml (requiere Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`
 - Las estadísticas del informe y el servidor MCP: `uv run pytest` (después de
   `uv sync --extra mcp`) y, con la base de datos construida, `uv run pytest -m database`.
