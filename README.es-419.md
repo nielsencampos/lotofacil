@@ -152,13 +152,13 @@ Como servidor MCP, por stdio. El `-i` es obligatorio: sin él, el contenedor no
 recibe stdin y el servidor no escucha al host.
 
 ```bash
-docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.1 mcp
+docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.2 mcp
 ```
 
 En Claude Code:
 
 ```bash
-claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.1 mcp
+claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.2 mcp
 ```
 
 En Claude Desktop (`claude_desktop_config.json`):
@@ -168,7 +168,7 @@ En Claude Desktop (`claude_desktop_config.json`):
   "mcpServers": {
     "lotofacil": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.1.1", "mcp"]
+      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.1.2", "mcp"]
     }
   }
 }
@@ -184,15 +184,15 @@ públicos por defecto de `.env.example` (`lotofacil` para el dueño y
 `lotofacil_reader` para el rol de solo lectura).
 
 ```bash
-docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.1.1
+docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.1.2
 ```
 
 Etiquetas:
 
 | Etiqueta | Qué es |
 |---|---|
-| `2.1.1` | La versión 2.1.1 con los datos más recientes publicados para ella: es la de los comandos de arriba. |
-| `2.1.1-c<concurso>` | La versión 2.1.1 con los datos hasta ese concurso. Se publica una sola vez y nunca cambia: sirve para fijar también los datos. |
+| `2.1.2` | La versión 2.1.2 con los datos más recientes publicados para ella: es la de los comandos de arriba. |
+| `2.1.2-c<concurso>` | La versión 2.1.2 con los datos hasta ese concurso. Se publica una sola vez y nunca cambia: sirve para fijar también los datos. |
 | `latest` | La versión y los datos más recientes. |
 
 La [página del paquete](https://github.com/nielsencampos/lotofacil/pkgs/container/lotofacil)
