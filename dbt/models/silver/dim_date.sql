@@ -15,15 +15,7 @@
 --   holiday_flg says whether the day is one; holiday_nm names it, or is
 --   ---NAO SE APLICA--- on any other day. Only the years present in the seed are
 --   covered, which the dim_date_years_have_holidays test enforces.
--- Constraints are left unnamed where they create an index — see the note in
--- dim_location.sql on why.
-{{ config(
-    tags=["dim"],
-    post_hook=[
-    "alter table {{ this }} drop constraint if exists {{ this.identifier }}_pkey",
-    "alter table {{ this }} add primary key (dim_date_id)",
-    "alter table {{ this }} add unique (date_dt)"
-]) }}
+{{ config(tags=["dim"]) }}
 {%- set month_names = [
     'JANEIRO', 'FEVEREIRO', 'MARCO', 'ABRIL', 'MAIO', 'JUNHO',
     'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'
@@ -57,7 +49,7 @@ bounds as (
 ),
 
 calendar as (
-    select generate_series(start_dt, end_dt, interval '1 day')::date as date_dt
+    select unnest(generate_series(start_dt, end_dt, interval '1 day'))::date as date_dt
     from bounds
 ),
 
@@ -85,9 +77,9 @@ enriched as (
 )
 
 select
-    to_char(date_dt, 'YYYYMMDD')::integer as dim_date_id,
+    strftime(date_dt, '%Y%m%d')::integer as dim_date_id,
     date_dt,
-    to_char(date_dt, 'DD/MM/YYYY') as date_desc,
+    strftime(date_dt, '%d/%m/%Y') as date_desc,
     -- The name arrays below render as one long line, which sqlfluff would split.
     -- noqa: disable=LT01,LT02,LT05
     (array['{{ weekday_names | join("', '") }}'])[day_of_week_nbr]

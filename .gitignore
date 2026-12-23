@@ -17,6 +17,10 @@ dbt/logs/
 dbt/.user.yml
 .dbt/
 
+# DuckDB: what a build or a publish that was stopped halfway leaves behind
+*.duckdb.wal
+*.duckdb.new
+
 # Jupyter
 .ipynb_checkpoints/
 

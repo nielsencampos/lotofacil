@@ -1,16 +1,16 @@
-"""Load raw JSON draw files from disk into the PostgreSQL `transient.raw` table."""
+"""Load raw JSON draw files from disk into the `transient.raw` table."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-from lotofacil.db import get_connection, init_schema
+from lotofacil.db import build_connection
 from lotofacil.settings import settings
 
 
 def _strip_null_bytes(value):
-    """Remove NUL characters, which PostgreSQL's JSONB type rejects, from a JSON value.
+    """Remove NUL characters, which DuckDB's JSON functions reject, from a JSON value.
 
     Args:
         value: Any parsed JSON value. Objects and lists are searched to any depth.
@@ -28,8 +28,8 @@ def _strip_null_bytes(value):
 
 
 _INSERT_SQL = """
-    INSERT INTO transient.raw (contest_number, payload)
-    VALUES (%(contest_number)s, %(payload)s)
+    insert into transient.raw (contest_number, payload)
+    select unnest($contest_numbers), unnest($payloads)::json
 """
 
 
@@ -38,7 +38,7 @@ class NoContestsError(RuntimeError):
 
 
 def _row(path: Path) -> dict:
-    """Read one JSON file as the parameters of `_INSERT_SQL`.
+    """Read one JSON file as a row of `transient.raw`.
 
     The contest number comes from the payload's `numero`, not from the file's name.
     """
@@ -64,7 +64,7 @@ def load_directory(data_dir: Path | None = None) -> list[int]:
             to empty the table, which is left as it was.
         json.JSONDecodeError: A file is not valid JSON. The table is left as it was.
         KeyError: A file has no `numero`. The table is left as it was.
-        psycopg.Error: PostgreSQL cannot be reached or refuses a row, such as a contest that two
+        duckdb.Error: The database file is in use, or refuses a row, such as a contest that two
             files hold.
     """
     data_dir = data_dir or settings.lotofacil_data_dir
@@ -72,11 +72,16 @@ def load_directory(data_dir: Path | None = None) -> list[int]:
     if not rows:
         raise NoContestsError(f"No JSON files in {data_dir.resolve()}; nothing was loaded")
 
-    init_schema()
-    with get_connection() as conn:
-        conn.execute("TRUNCATE transient.raw")
-        with conn.cursor() as cursor:
-            cursor.executemany(_INSERT_SQL, rows)
+    with build_connection() as conn:
+        conn.begin()
+        conn.execute("truncate transient.raw")
+        conn.execute(
+            _INSERT_SQL,
+            {
+                "contest_numbers": [row["contest_number"] for row in rows],
+                "payloads": [row["payload"] for row in rows],
+            },
+        )
         conn.commit()
 
     return [row["contest_number"] for row in rows]

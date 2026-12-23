@@ -6,10 +6,9 @@
     fact_winning_municipalities all run these same macros, so the joins
     between them keep matching — never inline the expressions instead.
 
-    - normalize_text(): upper + trim + strip accents. Accents go through
-      Postgres's `unaccent` extension (see the on-run-start hook in
-      dbt_project.yml) so e.g. "MACEIO" and "MACEIÓ" collapse — a regex would
-      need a hand-rolled list of every accented character.
+    - normalize_text(): upper + trim + strip accents. DuckDB's
+      strip_accents() leaves ordinals, dashes and curly quotes alone, so translate()
+      turns them into plain characters: "MACEIO" and "MACEIÓ" collapse, "nº" gives "No".
     - A blank location/city is filled in as '---NAO INFORMADO---'
       (not_informed()): the value exists but is missing.
     - Winning tickets have no venue at all — nothing is missing — so their
@@ -29,7 +28,7 @@
       'GO'.
 #}
 
-{% macro normalize_text(col) %}unaccent(upper(trim({{ col }}))){% endmacro %}
+{% macro normalize_text(col) %}translate(strip_accents(upper(trim({{ col }}))), 'ºª–—‘’“”', 'oa--''''""'){% endmacro %}
 
 {% macro not_informed() %}'---NAO INFORMADO---'{% endmacro %}
 

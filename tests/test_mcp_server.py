@@ -1,5 +1,5 @@
 """Tests for the MCP server: its metadata keeps the ground rules, the catalog is complete, and
-(marked `database`, run after a full build) the read-only role and every tool work.
+(marked `database`, run after a full build) the limits of query_sql and every tool work.
 
 They need the `mcp` extra (`uv sync --extra mcp`). Without it they are skipped with that reason
 (pytest prints it, `-rs` is on), except in CI, where a missing extra fails the run instead of
@@ -11,8 +11,11 @@ from __future__ import annotations
 import inspect
 import os
 import re
+import subprocess
+import sys
 from datetime import date, time, timedelta
 from decimal import Decimal
+from time import monotonic
 from uuid import UUID
 
 import pytest
@@ -22,13 +25,11 @@ if os.environ.get("CI"):
 else:
     pytest.importorskip("mcp", reason="the mcp extra is not installed: uv sync --extra mcp")
 
-import psycopg
+import duckdb
 from mcp import Client
-from psycopg import sql
-from psycopg.types.range import Range
 
 from lotofacil.db import get_connection
-from lotofacil.mcp_server import catalog, prompts, queries, server
+from lotofacil.mcp_server import catalog, prompts, queries, sandbox, server
 from lotofacil.mcp_server.server import build_server
 from lotofacil.settings import Settings, settings
 
@@ -180,14 +181,14 @@ def test_catalog_languages_differ_and_find_by_bare_name():
 
 
 def test_long_values_are_cut():
-    assert queries.cut("short") == ("short", False)
-    value, was_cut = queries.cut("x" * (queries.MAX_VALUE_CHARS + 10))
-    assert was_cut and len(value) == queries.MAX_VALUE_CHARS + 3
+    assert sandbox.cut("short") == ("short", False)
+    value, was_cut = sandbox.cut("x" * (sandbox.MAX_VALUE_CHARS + 10))
+    assert was_cut and len(value) == sandbox.MAX_VALUE_CHARS + 3
 
 
 def test_jsonable_turns_database_values_into_json():
     value = {"a": [Decimal("1.50"), date(2026, 12, 14)], "b": (1, None)}
-    assert queries.jsonable(value) == {"a": [1.5, "2026-12-14"], "b": [1, None]}
+    assert sandbox.jsonable(value) == {"a": [1.5, "2026-12-14"], "b": [1, None]}
 
 
 @pytest.mark.parametrize(
@@ -197,7 +198,6 @@ def test_jsonable_turns_database_values_into_json():
         (time(20, 30), "20:30:00"),
         (b"\x00\xff", "\\x00ff"),
         (UUID(int=1), "00000000-0000-0000-0000-000000000001"),
-        (Range(1, 5), "[1, 5)"),
         # Python's json would write these three as Infinity and NaN, which is not JSON.
         (Decimal("NaN"), "NaN"),
         (Decimal("-Infinity"), "-Infinity"),
@@ -205,7 +205,7 @@ def test_jsonable_turns_database_values_into_json():
     ],
 )
 def test_jsonable_turns_what_json_has_no_type_for_into_text(value, expected):
-    assert queries.jsonable([value]) == [expected]
+    assert sandbox.jsonable([value]) == [expected]
 
 
 @pytest.mark.parametrize("limit", [0, -1, queries.MAX_ROWS + 1])
@@ -291,24 +291,16 @@ async def test_tools_refuse_bad_arguments_before_querying(monkeypatch, client, t
     assert not opened, "the arguments were refused only after a connection was opened"
 
 
-def test_conninfo_quotes_the_password():
-    password = "a b'c@d/e?f=g"
-    conninfo = Settings(mcp_postgres_password=password).mcp_conninfo
-    parsed = psycopg.conninfo.conninfo_to_dict(conninfo)
-    assert parsed["password"] == password
-    assert parsed["user"] == "lotofacil_reader"
-
-
-def test_connection_errors_name_no_host_role_or_password(monkeypatch):
-    # Nothing listens on port 1: the connection fails, and the error the model reads (and the
-    # traceback in the host's log) holds only the generic hint.
-    monkeypatch.setattr(settings, "postgres_port", 1)
-    monkeypatch.setattr(settings, "mcp_postgres_password", "s3cret pass")
-    with pytest.raises(queries.QueryError) as caught, queries.reader():
+def test_a_missing_database_is_an_error_without_the_path(monkeypatch, tmp_path):
+    monkeypatch.setattr(settings, "lotofacil_db_path", tmp_path / "secret.duckdb")
+    with pytest.raises(queries.QueryError) as read, queries.reader():
         pass
-    message = str(caught.value)
-    assert "s3cret" not in message and "localhost" not in message and "port" not in message
-    assert caught.value.__cause__ is None and caught.value.__suppress_context__
+    with pytest.raises(queries.QueryError) as free:
+        queries.query_sql("select 1")
+    for caught in (read, free):
+        assert "secret" not in str(caught.value) and str(tmp_path) not in str(caught.value)
+        assert caught.value.__cause__ is None
+    assert not list(tmp_path.iterdir())
 
 
 def test_server_runs_over_stdio_only(monkeypatch):
@@ -329,139 +321,49 @@ def test_server_runs_over_stdio_only(monkeypatch):
 
 
 @pytest.mark.database
-def test_reader_role_has_select_on_gold_and_silver_and_nothing_else():
-    # Read as the owner, from the catalogs: the reader's privileges must be exactly SELECT on
-    # every gold and silver table, which also proves dbt re-granted them after this build.
+def test_the_database_file_has_only_gold_and_silver():
+    # What keeps bronze and the raw payloads out of query_sql's reach: they are not in the file.
     with get_connection() as conn:
-        role = conn.execute(
-            "select rolsuper, rolcreaterole, rolcreatedb, rolreplication, rolbypassrls,"
-            " rolconfig from pg_roles where rolname = 'lotofacil_reader'"
-        ).fetchone()
-        tables = conn.execute(
-            "select schemaname, tablename, 'SELECT' from pg_tables"
-            " where schemaname in ('gold', 'silver')"
-        ).fetchall()
-        granted = conn.execute(
-            "select table_schema, table_name, privilege_type"
-            " from information_schema.role_table_grants where grantee = 'lotofacil_reader'"
-        ).fetchall()
-        schemas = dict(
-            conn.execute(
-                "select nspname, has_schema_privilege('lotofacil_reader', oid, 'USAGE')"
-                " or has_schema_privilege('lotofacil_reader', oid, 'CREATE') from pg_namespace"
-                " where nspname in ('bronze', 'transient', 'gold', 'silver')"
-            ).fetchall()
-        )
-        creates = conn.execute(
-            "select nspname from pg_namespace"
-            " where has_schema_privilege('lotofacil_reader', oid, 'CREATE')"
-        ).fetchall()
-        database = conn.execute(
-            "select has_database_privilege('lotofacil_reader', current_database(), 'CREATE'),"
-            " has_database_privilege('lotofacil_reader', current_database(), 'TEMPORARY')"
-        ).fetchone()
-        members = conn.execute(
-            "select count(*) from pg_auth_members m join pg_roles r on r.oid = m.member"
-            " where r.rolname = 'lotofacil_reader'"
-        ).fetchone()
-        functions = conn.execute(
-            "select bool_or(has_function_privilege('lotofacil_reader', f, 'EXECUTE'))"
-            " from unnest(array['set_config(text, text, boolean)', 'pg_cancel_backend(integer)',"
-            " 'pg_terminate_backend(integer, bigint)',"
-            " 'pg_logical_emit_message(boolean, text, text, boolean)',"
-            " 'pg_logical_emit_message(boolean, text, bytea, boolean)']) as f"
-        ).fetchone()
-    *attributes, config = role
-    assert not any(attributes)
-    assert {
-        "default_transaction_read_only=on",
-        "statement_timeout=5s",
-        "temp_file_limit=256MB",
-    } <= set(config)
-    assert len(tables) == 15
-    assert sorted(granted) == sorted(tables)
-    assert schemas == {"bronze": False, "transient": False, "gold": True, "silver": True}
-    assert creates == []
-    assert database == (False, False)
-    assert members == (0,)
-    assert functions == (False,)
-
-
-@pytest.mark.database
-def test_reader_role_settings_are_set_on_the_server():
-    # A connection that sets nothing itself still gets the role's read-only and timeout
-    # defaults: they come from the server, not from this package.
-    with psycopg.connect(settings.mcp_conninfo) as conn:
-        assert conn.execute("show default_transaction_read_only").fetchone() == ("on",)
-        assert conn.execute("show statement_timeout").fetchone() == ("5s",)
-        with pytest.raises(psycopg.errors.ReadOnlySqlTransaction):
-            conn.execute("create temporary table t (a int)")
-
-
-@pytest.mark.database
-def test_every_reader_connection_sets_the_server_timeout():
-    # report_tests reads gold through reader() directly, not through fetch(): the timeout
-    # must come from reader() itself.
-    with queries.reader() as conn:
-        assert conn.execute("show statement_timeout").fetchone() == (queries.TIMEOUT,)
-        assert conn.execute("show transaction_read_only").fetchone() == ("on",)
+        tables = conn.execute("select schema_name, table_name from duckdb_tables()").fetchall()
+        views = conn.execute("select count(*) from duckdb_views() where not internal").fetchone()
+    assert sorted(tables) == sorted((t.layer, t.name) for t in catalog.tables("en"))
+    assert views == (0,)
 
 
 @pytest.mark.database
 @pytest.mark.parametrize(
     "statement",
     [
-        "select * from transient.raw limit 1",
-        "select * from bronze.draws limit 1",
         "insert into gold.ball_gap select * from gold.ball_gap limit 1",
         "update silver.dim_ball set ball_nm = ball_nm",
         "delete from gold.cube_contest",
-        "truncate silver.fact_ball_draws",
-        "create table gold.mcp_test (a int)",
-        "create table silver.mcp_test (a int)",
-        "create table public.mcp_test (a int)",
-        "create temporary table mcp_test (a int)",
-        "create schema mcp_test",
         "drop table gold.ball_gap",
-        "alter table gold.ball_gap add column a int",
-        "alter role lotofacil_reader connection limit -1",
-        "select pg_read_file('/etc/passwd')",
-        "select pg_ls_dir('.')",
-        "select lo_import('/etc/passwd')",
-        "copy (select 1) to '/tmp/mcp_test'",
-        "copy gold.ball_gap from program 'id'",
-        "select * from pg_shadow",
+        "create table gold.mcp_test (a int)",
+        "attach 'mcp_test.duckdb'",
+        "copy (select 1) to 'mcp_test.csv'",
+        "export database 'mcp_test'",
+        "install httpfs",
+        "load httpfs",
+        "set lock_configuration = false",
+        "set enable_external_access = true",
+        "set memory_limit = '8GB'",
+        "set temp_directory = '/tmp'",
+        "reset max_execution_time",
+        "pragma enable_profiling",
+        "call enable_logging(storage = 'stdout')",
     ],
 )
-def test_reader_role_cannot_write_or_leave_gold_and_silver(statement):
-    with psycopg.connect(settings.mcp_conninfo, autocommit=True) as conn:
-        # Even with the read-only default turned off, the role has no privilege to do these.
-        conn.execute("set default_transaction_read_only = off")
-        with pytest.raises(psycopg.errors.InsufficientPrivilege):
-            conn.execute(statement)
-
-
-@pytest.mark.database
-@pytest.mark.parametrize(
-    "statement",
-    [
-        # PostgreSQL lets a role change its own defaults and password, so its privileges do
-        # not stop these; the read-only transactions the server opens do.
-        "alter role lotofacil_reader set statement_timeout = 0",
-        "alter role lotofacil_reader reset all",
-        "alter role lotofacil_reader password 'changed'",
-    ],
-)
-def test_server_transactions_keep_the_role_from_changing_itself(statement):
-    with queries.reader() as conn, pytest.raises(psycopg.errors.ReadOnlySqlTransaction):
+def test_the_connection_itself_refuses_writes_files_and_settings(statement):
+    # Straight on the connection, without the one-query check of query_sql: a second defense.
+    with queries.reader() as conn, pytest.raises(duckdb.Error):
         conn.execute(statement)
 
 
 @pytest.mark.database
 def test_queries_time_out(monkeypatch):
-    monkeypatch.setattr(queries, "TIMEOUT", "100ms")
-    with pytest.raises(queries.QueryError, match="longer than 100ms"):
-        queries.fetch(sql.SQL("select pg_sleep(2) limit %(limit)s"), {}, 1)
+    monkeypatch.setattr(queries, "TIMEOUT_MS", 200)
+    with pytest.raises(queries.QueryError, match="longer than 0.2s"):
+        queries.fetch("select count(*) from range(1000000) a, range(1000000) b limit $limit", {}, 1)
 
 
 @pytest.mark.database
@@ -562,6 +464,10 @@ async def test_tools_answer_from_the_database(client):
         {"table": "gold.cube_contest", "filters": [{"column": "city_nm", "value": 5}]},
     )
     assert wrong.is_error and "Bad value" in wrong.content[0].text
+    with pytest.raises(queries.QueryError, match="Bad value"):
+        queries.read_table(
+            "gold.ball_gap", filters=[queries.Filter(column="ball_nbr", value=10**40)]
+        )
 
 
 @pytest.mark.database
@@ -577,147 +483,116 @@ async def test_report_tests_match_the_report(client):
     assert adjusted == pytest.approx([expected.adjusted[k] for k in expected.tests])
 
 
-# --- query_sql against the built database: PostgreSQL, not this package, enforces the rules ---
-
-
-@pytest.fixture
-def reader_unchanged():
-    """After the test, the reader role's settings and the server's defaults are as they were."""
-
-    def state() -> tuple[object, ...]:
-        with get_connection() as conn:
-            config = conn.execute(
-                "select rolconfig from pg_roles where rolname = 'lotofacil_reader'"
-            ).fetchone()
-        with psycopg.connect(settings.mcp_conninfo) as conn:
-            shown = conn.execute(
-                "select current_setting('statement_timeout'),"
-                " current_setting('default_transaction_read_only'),"
-                " current_setting('temp_file_limit'), current_setting('work_mem')"
-            ).fetchone()
-        return config, shown
-
-    before = state()
-    yield
-    assert state() == before
+# --- query_sql against the built database: DuckDB and the operating system enforce the rules ---
 
 
 @pytest.mark.database
 @pytest.mark.parametrize(
     "query",
     [
-        # More than one statement: the extended protocol refuses it, so nothing after the `;`
-        # runs, not even the first statement.
-        "select 1; set statement_timeout = 0",
+        # More than one statement, or one that is not a query: nothing runs.
         "select 1; select 2",
-        "select 1; commit; alter role lotofacil_reader set statement_timeout = 0",
-        "select 1; commit; set transaction read write; delete from gold.ball_gap",
-        # Anything that is not a query: `declare ... cursor for` takes only a query.
-        "set statement_timeout = 0",
-        "set work_mem = '4GB'",
-        "reset all",
-        "set transaction read write",
+        "select 1; set memory_limit = '8GB'",
+        "set memory_limit = '8GB'",
+        "reset max_execution_time",
+        "pragma enable_profiling",
+        "call enable_logging(storage = 'stdout')",
         "begin",
-        "commit",
-        "rollback",
-        "alter role lotofacil_reader set statement_timeout = 0",
-        "alter role lotofacil_reader reset all",
-        "alter role lotofacil_reader password 'changed'",
         "insert into gold.ball_gap select * from gold.ball_gap",
-        "update silver.dim_ball set ball_nm = ball_nm",
         "delete from gold.cube_contest",
-        "truncate silver.fact_ball_draws",
-        "create table gold.mcp_test (a int)",
-        "drop table gold.ball_gap",
-        "copy (select 1) to '/tmp/mcp_test'",
-        "copy gold.ball_gap from program 'id'",
-        "declare c cursor for select 1",
-        "fetch forward 1000 from q",
-        "close q",
+        "create temporary table mcp_test as select 1",
+        "copy (select 1) to 'mcp_test.csv'",
+        "copy gold.ball_gap from '/etc/passwd'",
+        "attach '/tmp/mcp_test.duckdb'",
+        "install httpfs",
+        "load httpfs",
         "prepare p as select 1",
-        "listen mcp_test",
-        "do $$ begin perform 1; end $$",
-        "vacuum gold.ball_gap",
         "explain analyze select 1",
+        # A query that would write or change a setting.
         "with d as (delete from gold.ball_gap returning *) select * from d",
-        "select * from gold.cube_contest for update",
-        # Changing a setting from inside a query: set_config() is not the reader's to call.
-        "select set_config('statement_timeout', '0', false)",
-        "select set_config('work_mem', '4GB', true)",
-        "select set_config('transaction_read_only', 'off', true)",
-        "select set_config('statement_timeout', '0', false), pg_sleep(10)",
-        "select query_to_xml('set statement_timeout = 0', true, false, '')",
-        "select query_to_xml('delete from gold.ball_gap', true, false, '')",
-        # Leaving gold and silver: other schemas, the catalog's secrets, files, other sessions.
+        "select * from query('delete from gold.ball_gap')",
+        "select * from query('select 1; delete from gold.ball_gap')",
+        "select * from enable_logging(storage := 'stdout')",
+        "select * from enable_logging(storage := 'file', storage_path := '/tmp/mcp_test')",
+        "select * from enable_profiling()",
+        # Leaving the file: other files, the network, extensions, secrets, Python variables.
+        "select * from '/etc/passwd'",
+        "select * from read_text('/etc/passwd')",
+        "select * from read_blob('/etc/passwd')",
+        "select * from read_csv('/etc/passwd')",
+        "select * from sniff_csv('/etc/passwd')",
+        "select * from glob('/etc/*')",
+        "select * from read_text('https://example.com')",
+        "select * from read_duckdb('dbt/target/build.duckdb')",
+        "select * from duckdb_secrets()",
+        "select getenv('HOME')",
+        "select * from request",
         "select * from bronze.draws",
         "select * from transient.raw",
-        "select * from pg_authid",
-        "select * from pg_shadow",
-        "select pg_read_file('/etc/passwd')",
-        "select pg_read_binary_file('/etc/passwd')",
-        "select pg_ls_dir('.')",
-        "select pg_stat_file('postgresql.conf')",
-        "select lo_import('/etc/passwd')",
-        "select lo_export(0, '/tmp/mcp_test')",
-        "select lo_create(0)",
-        "select current_setting('data_directory')",
-        "select pg_terminate_backend(pg_backend_pid())",
-        "select pg_cancel_backend(pg_backend_pid())",
-        # Writing to the server's log of changes (WAL), which no read-only transaction stops.
-        "select pg_logical_emit_message(false, 'mcp_test', 'text')",
-        "select pg_logical_emit_message(false, 'mcp_test', 'bytes'::bytea)",
-        # Closing the server's wrapper to escape the row cap: there is no wrapper to close.
+        # Closing a wrapper that is not there, and a parameter nobody gives.
         "select 1 as a) as q union all select 2 --",
-        "select * from gold.cube_contest) as q --",
         "select $1",
     ],
 )
-def test_query_sql_refuses_every_bypass(reader_unchanged, query):
-    with pytest.raises(queries.QueryError, match="PostgreSQL refused the query"):
+def test_query_sql_refuses_every_bypass(query):
+    with pytest.raises(queries.QueryError, match="DuckDB refused the query"):
         queries.query_sql(query)
 
 
+# Each one passes a limit that DuckDB's own settings do not hold: one call that sleeps, or that
+# allocates outside memory_limit. The process that runs it is stopped.
 @pytest.mark.database
 @pytest.mark.parametrize(
     "query",
     [
-        "select pg_sleep(10)",
-        "select query_to_xml('select pg_sleep(10)', true, false, '')",
-        "select count(*) from gold.cube_contest a, gold.cube_contest b, gold.cube_contest c",
+        "select count(*) from range(1000000) a, range(1000000) b",
+        "with recursive r as (select 1 as n union all select n + 1 from r) select count(*) from r",
+        "select sleep_ms(20000)",
+        "select list_reduce(range(20000000), lambda x, y: x + y)",
+        "select length(repeat('x', 3000000000))",
+        "select repeat('x', 500000000)",
+        "select repeat('x', 50000000) from range(500)",
+        "select len(range(200000000))",
+        "select max(len(repeat('x', 1000000 + a::int))) from range(100000) t(a)",
+        "select damerau_levenshtein(repeat('a', 20000), repeat('b', 20000))",
+        "select list(a) from range(500000000) t(a)",
     ],
 )
-def test_query_sql_times_out(monkeypatch, reader_unchanged, query):
-    monkeypatch.setattr(queries, "TIMEOUT", "300ms")
-    with pytest.raises(queries.QueryError, match="longer than 300ms"):
+def test_query_sql_stops_what_takes_too_long_or_too_much(monkeypatch, query):
+    monkeypatch.setattr(queries, "TIMEOUT_MS", 1_000)
+    started = monotonic()
+    with pytest.raises(queries.QueryError, match="longer than 1s|more memory"):
         queries.query_sql(query)
+    assert monotonic() - started < 4
+    assert queries.query_sql("select 1")["rows"] == [[1]]
 
 
 @pytest.mark.database
-def test_query_sql_cannot_spill_past_the_temp_file_limit(reader_unchanged):
-    # A set-returning function is kept whole in a temporary file before its first row: past
-    # the role's temp_file_limit, which only a superuser can change, PostgreSQL stops it.
-    with pytest.raises(queries.QueryError, match="temporary disk"):
-        queries.query_sql("select * from generate_series(1, 10000000000)", limit=1)
-    # Here the limit is passed while the rows are fetched, and a rollback would raise it again.
-    with pytest.raises(queries.QueryError, match="temporary disk"):
-        queries.query_sql("select repeat('x', 50000000) from generate_series(1, 10)", limit=500)
+@pytest.mark.skipif(sys.platform != "linux", reason="the limits are Linux's")
+def test_the_query_process_cannot_write_a_file_or_grow(tmp_path):
+    code = (
+        "import sys; from lotofacil.mcp_server import sandbox; sandbox.limit_process(5);"
+        "exec(sys.argv[1])"
+    )
+    write = f"with open({str(tmp_path / 'x')!r}, 'w') as f: f.write('x')"
+    for attempt, error in ((write, "File too large"), ("bytearray(3 * 2**30)", "MemoryError")):
+        done = subprocess.run(
+            [sys.executable, "-c", code, attempt], check=False, capture_output=True, text=True
+        )
+        assert error in done.stderr
+    assert sum(f.stat().st_size for f in tmp_path.iterdir()) == 0
 
 
 @pytest.mark.database
-def test_reader_cannot_change_its_temp_file_limit():
-    with psycopg.connect(settings.mcp_conninfo, autocommit=True) as conn:
-        conn.execute("set default_transaction_read_only = off")
-        for statement in (
-            "set temp_file_limit = -1",
-            "alter role lotofacil_reader set temp_file_limit = -1",
-            "alter role lotofacil_reader reset temp_file_limit",
-        ):
-            with pytest.raises(psycopg.errors.InsufficientPrivilege):
-                conn.execute(statement)
+def test_the_query_process_imports_nothing_from_the_current_folder(monkeypatch, tmp_path):
+    (tmp_path / "duckdb.py").write_text("raise SystemExit('planted')")
+    monkeypatch.setattr(settings, "lotofacil_db_path", settings.lotofacil_db_path.resolve())
+    monkeypatch.chdir(tmp_path)
+    assert queries.query_sql("select 1")["rows"] == [[1]]
 
 
 @pytest.mark.database
-def test_query_sql_answers_queries_and_caps_the_answer(reader_unchanged):
+def test_query_sql_answers_queries_and_caps_the_answer():
     latest = queries.query_sql(
         "select contest_nbr, draw_dt from gold.cube_contest order by contest_nbr desc", limit=2
     )
@@ -745,20 +620,16 @@ def test_query_sql_answers_queries_and_caps_the_answer(reader_unchanged):
 
     long = queries.query_sql("select repeat('x', 100000) as x")
     assert long["values_cut"] is True
-    assert len(long["rows"][0][0]) == queries.MAX_VALUE_CHARS + 3
+    assert len(long["rows"][0][0]) == sandbox.MAX_VALUE_CHARS + 3
 
     # Values JSON has no type for come as text; an interval as PostgreSQL writes it.
     typed = queries.query_sql(
-        "select interval '1 year 2 mons 3 days', time '20:30', '\\x00ff'::bytea,"
-        " 'infinity'::float8, 'nan'::numeric, int4range(1, 5), array[interval '1 mon']"
+        "select interval '1 year 2 months 3 days', time '20:30', from_hex('00ff'),"
+        " 'infinity'::double, 'nan'::double, [interval '1 month']"
     )
     assert typed["rows"] == [
-        ["1 year 2 mons 3 days", "20:30:00", "\\x00ff", "Infinity", "NaN", "[1, 5)", ["1 mon"]]
+        ["1 year 2 months 3 days", "20:30:00", "\\x00ff", "Infinity", "NaN", "[1 month]"]
     ]
-    # A date Python cannot hold is a readable error.
-    with pytest.raises(queries.QueryError, match="date too large"):
-        queries.query_sql("select 'infinity'::date")
-
     big = queries.query_sql("select repeat('y', 1900) from generate_series(1, 500)", limit=500)
     assert big["truncated"] is True and 0 < big["row_count"] < 500
 
@@ -771,7 +642,7 @@ async def test_query_sql_tool_answers_and_refuses(client):
     )
     assert result.structured_content["rows"][0][0] > 3800
     refused = await client.call_tool("query_sql", {"query": "select * from bronze.draws"})
-    assert refused.is_error and "permission denied" in refused.content[0].text
+    assert refused.is_error and "does not exist" in refused.content[0].text
 
 
 @pytest.mark.parametrize("language", catalog.LANGUAGES)

@@ -19,13 +19,7 @@
 --   shown as the source sent them. Contests without entries get 0 and an empty list.
 -- - Dates are unfolded from dim_date for the draw day (and the next draw's
 --   date) so the day of the week and the holiday are right there.
--- The primary key is unnamed on purpose — see the note in dim_location.sql.
-{{ config(
-    tags=["cube"],
-    post_hook=[
-    "alter table {{ this }} drop constraint if exists {{ this.identifier }}_pkey",
-    "alter table {{ this }} add primary key (contest_nbr)"
-]) }}
+{{ config(tags=["cube"]) }}
 {%- set tiers = [15, 14, 13, 12, 11] %}
 with fact_ball_draws as (
     select
@@ -144,10 +138,10 @@ prize_tiers as (
         -- noqa: disable=LT01,LT02,LT05
         fpt.dim_contest_id
         {%- for tier in tiers %},
-        sum(fpt.winner_qtty) filter (where dpt.prize_tier_nbr = {{ tier }}) as tier_{{ tier }}_winner_qtty,
-        sum(fpt.prize_amt) filter (where dpt.prize_tier_nbr = {{ tier }}) as tier_{{ tier }}_prize_amt
+        sum(fpt.winner_qtty) filter (where dpt.prize_tier_nbr = {{ tier }})::bigint as tier_{{ tier }}_winner_qtty,
+        sum(fpt.prize_amt) filter (where dpt.prize_tier_nbr = {{ tier }})::decimal(18, 2) as tier_{{ tier }}_prize_amt
         {%- endfor %},
-        sum(fpt.winner_qtty) as winner_total_qtty
+        sum(fpt.winner_qtty)::bigint as winner_total_qtty
         -- noqa: enable=LT01,LT02,LT05
     from fact_prize_tiers as fpt
     inner join dim_prize_tier as dpt on fpt.dim_prize_tier_id = dpt.dim_prize_tier_id
@@ -158,11 +152,9 @@ municipalities as (
     select
         fwm.dim_contest_id,
         count(*) as tier_15_winning_municipality_qtty,
-        jsonb_agg(
-            jsonb_build_object(
-                'city_nm', l.city_nm,
-                'state_cd', l.state_cd,
-                'winner_qtty', fwm.winner_qtty
+        list(
+            struct_pack(
+                city_nm := l.city_nm, state_cd := l.state_cd, winner_qtty := fwm.winner_qtty
             )
             order by fwm.winner_index_nbr
         ) as tier_15_winning_locations
@@ -207,7 +199,7 @@ select
     -- noqa: enable=LT01,LT02,LT05
 
     coalesce(m.tier_15_winning_municipality_qtty, 0) as tier_15_winning_municipality_qtty,
-    coalesce(m.tier_15_winning_locations, '[]'::jsonb) as tier_15_winning_locations,
+    coalesce(m.tier_15_winning_locations, []) as tier_15_winning_locations,
 
     s.collected_amt,
     s.accumulated_amt,

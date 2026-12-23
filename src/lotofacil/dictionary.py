@@ -1,7 +1,7 @@
 """The table and column descriptions in the dbt yml files, in every language.
 
 Every source, model and seed is described in English (`description`, which `persist_docs` also
-writes to PostgreSQL as comments), Brazilian Portuguese (`config.meta.description_pt_br`) and
+writes to the database as comments), Brazilian Portuguese (`config.meta.description_pt_br`) and
 Latin American Spanish (`config.meta.description_es_419`). The data dictionary
 (scripts/data_dictionary.py), the report notebooks (scripts/notebooks.py) and the MCP server
 (lotofacil.mcp_server.catalog) all read them through this module.

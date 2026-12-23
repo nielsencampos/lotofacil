@@ -9,9 +9,8 @@
 -- - shared_ball_qtty is 13 to 15; 15 means the two contests drew the exact
 --   same 15 balls -- an identical repeat. shared_balls lists which balls, in
 --   ascending order.
--- - Built directly from silver (fact_ball_draws self-joined on the ball,
---   across contests), not from cube_contest, matching the rule that gold
---   tables are independent of each other.
+-- - Built directly from silver (fact_ball_draws), not from cube_contest, matching
+--   the rule that gold tables are independent of each other.
 -- - Date, venue and the tier-15 winner info are unfolded per contest (a/b),
 --   the same convenience cube_contest gives its reader, and the winning
 --   municipalities are handled exactly like cube_contest does: winner_qtty
@@ -20,14 +19,8 @@
 --   (a contest can have none, so left join + coalesce to 0 / '[]'). Only
 --   tier 15 (the top prize) is unfolded -- the other tiers aren't about the
 --   pair's similarity.
--- The primary key is the pair (contest_a_nbr, contest_b_nbr); left unnamed
--- for the same reason noted in dim_location.sql.
-{{ config(
-    tags=["similarity"],
-    post_hook=[
-    "alter table {{ this }} drop constraint if exists {{ this.identifier }}_pkey",
-    "alter table {{ this }} add primary key (contest_a_nbr, contest_b_nbr)"
-]) }}
+-- The primary key is the pair (contest_a_nbr, contest_b_nbr).
+{{ config(tags=["similarity"]) }}
 {%- set min_shared_balls = 13 %}
 with fact_ball_draws as (
     select
@@ -92,20 +85,37 @@ fact_winning_municipalities as (
     from {{ ref('fact_winning_municipalities') }}
 ),
 
-pairs as (
+-- Each contest's 15 balls as one 25-bit number: ball n is bit n - 1. The balls two contests
+-- share are the bits set in both numbers, so a pair is one `&` and one bit_count(), not a
+-- join of 15 rows with 15 rows.
+contest_masks as (
+    select
+        fbd.dim_contest_id,
+        bit_or(1 << (dbl.ball_nbr - 1)) as ball_mask
+    from fact_ball_draws as fbd
+    inner join dim_ball as dbl on fbd.dim_ball_id = dbl.dim_ball_id
+    group by fbd.dim_contest_id
+),
+
+pair_masks as (
     select
         a.dim_contest_id as dim_contest_a_id,
         b.dim_contest_id as dim_contest_b_id,
+        a.ball_mask & b.ball_mask as shared_mask
+    from contest_masks as a
+    inner join contest_masks as b on a.dim_contest_id < b.dim_contest_id
+    where bit_count(a.ball_mask & b.ball_mask) >= {{ min_shared_balls }}
+),
+
+pairs as (
+    select
+        pm.dim_contest_a_id,
+        pm.dim_contest_b_id,
         count(*) as shared_ball_qtty,
         array_agg(dbl.ball_nbr order by dbl.ball_nbr) as shared_balls
-    from fact_ball_draws as a
-    inner join fact_ball_draws as b
-        on
-            a.dim_ball_id = b.dim_ball_id
-            and a.dim_contest_id < b.dim_contest_id
-    inner join dim_ball as dbl on a.dim_ball_id = dbl.dim_ball_id
-    group by a.dim_contest_id, b.dim_contest_id
-    having count(*) >= {{ min_shared_balls }}
+    from pair_masks as pm
+    inner join dim_ball as dbl on (pm.shared_mask & (1 << (dbl.ball_nbr - 1))) <> 0
+    group by pm.dim_contest_a_id, pm.dim_contest_b_id
 ),
 
 tier_15_winners as (
@@ -121,11 +131,9 @@ municipalities as (
     select
         fwm.dim_contest_id,
         count(*) as tier_15_winning_municipality_qtty,
-        jsonb_agg(
-            jsonb_build_object(
-                'city_nm', l.city_nm,
-                'state_cd', l.state_cd,
-                'winner_qtty', fwm.winner_qtty
+        list(
+            struct_pack(
+                city_nm := l.city_nm, state_cd := l.state_cd, winner_qtty := fwm.winner_qtty
             )
             order by fwm.winner_index_nbr
         ) as tier_15_winning_locations
@@ -154,12 +162,12 @@ select
     t15a.tier_15_winner_qtty as contest_a_tier_15_winner_qtty,
     coalesce(ma.tier_15_winning_municipality_qtty, 0)
         as contest_a_tier_15_winning_municipality_qtty,
-    coalesce(ma.tier_15_winning_locations, '[]'::jsonb) as contest_a_tier_15_winning_locations,
+    coalesce(ma.tier_15_winning_locations, []) as contest_a_tier_15_winning_locations,
 
     t15b.tier_15_winner_qtty as contest_b_tier_15_winner_qtty,
     coalesce(mb.tier_15_winning_municipality_qtty, 0)
         as contest_b_tier_15_winning_municipality_qtty,
-    coalesce(mb.tier_15_winning_locations, '[]'::jsonb) as contest_b_tier_15_winning_locations
+    coalesce(mb.tier_15_winning_locations, []) as contest_b_tier_15_winning_locations
 from pairs as p
 inner join dim_contest as ca on p.dim_contest_a_id = ca.dim_contest_id
 inner join dim_contest as cb on p.dim_contest_b_id = cb.dim_contest_id

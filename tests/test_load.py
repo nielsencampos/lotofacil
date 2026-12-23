@@ -3,12 +3,17 @@ never empties `transient.raw`, and an update with nothing new still loads what i
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
+import duckdb
 import pytest
 from typer.testing import CliRunner
 
 from lotofacil import fetch, load
 from lotofacil.cli import app
-from lotofacil.db import get_connection
+from lotofacil.db import build_connection
+from lotofacil.settings import settings
 
 
 @pytest.mark.parametrize("folder", ["empty", "mistyped"])
@@ -18,8 +23,7 @@ def test_a_folder_without_contests_fails_before_the_database(monkeypatch, tmp_pa
     def no_database():
         raise AssertionError("the database was touched")
 
-    monkeypatch.setattr(load, "init_schema", no_database)
-    monkeypatch.setattr(load, "get_connection", no_database)
+    monkeypatch.setattr(load, "build_connection", no_database)
     result = CliRunner().invoke(app, ["load", "--data-dir", str(tmp_path / folder)])
     assert result.exit_code == 1
     assert isinstance(result.exception, SystemExit)  # a message, not a traceback
@@ -38,14 +42,25 @@ def test_an_update_with_nothing_new_still_loads(monkeypatch, tmp_path, options, 
     assert ("Loaded 2 contest(s)" in result.output) is bool(loads)
 
 
-@pytest.mark.database
-def test_a_folder_without_contests_leaves_the_table_as_it_was(tmp_path):
-    def contests() -> tuple:
-        with get_connection() as conn:
-            return conn.execute("select count(*), max(fetched_at) from transient.raw").fetchone()
+def test_a_failed_load_leaves_the_table_as_it_was(monkeypatch, tmp_path):
+    monkeypatch.setattr(settings, "lotofacil_build_path", tmp_path / "build" / "test.duckdb")
 
-    before = contests()
-    assert before[0] > 0
+    def folder(name: str, *numbers: int) -> Path:
+        (tmp_path / name).mkdir()
+        for i, number in enumerate(numbers):
+            (tmp_path / name / f"{i}.json").write_text(json.dumps({"numero": number}))
+        return tmp_path / name
+
+    def contests() -> list[tuple]:
+        with build_connection() as conn:
+            return conn.execute("select contest_number, payload from transient.raw").fetchall()
+
+    load.load_directory(folder("good", 1, 2))
+    assert contests() == [(1, '{"numero": 1}'), (2, '{"numero": 2}')]
     with pytest.raises(load.NoContestsError):
-        load.load_directory(tmp_path)
-    assert contests() == before
+        load.load_directory(folder("none"))
+    with pytest.raises(duckdb.ConstraintException):
+        load.load_directory(folder("twice", 3, 3))
+    assert len(contests()) == 2
+    load.load_directory(folder("fewer", 5))
+    assert [number for number, _ in contests()] == [5]

@@ -28,21 +28,7 @@
 -- - Bronze columns that carry no information were dropped in bronze itself
 --   (game type/number, publication type, heart team and is_last_contest have
 --   the same value on every contest).
--- Constraints are left unnamed where they create an index — see the note in
--- dim_location.sql on why.
-{{ config(
-    tags=["dim"],
-    post_hook=[
-    "alter table {{ this }} drop constraint if exists {{ this.identifier }}_pkey",
-    "alter table {{ this }} drop constraint if exists fk_dim_contest_dim_location",
-    "alter table {{ this }} drop constraint if exists fk_dim_contest_dim_date_draw",
-    "alter table {{ this }} drop constraint if exists fk_dim_contest_dim_date_next_draw",
-    "alter table {{ this }} add primary key (dim_contest_id)",
-    "alter table {{ this }} add unique (contest_nbr)",
-    "alter table {{ this }} add constraint fk_dim_contest_dim_location foreign key (dim_location_id) references {{ ref('dim_location') }} (dim_location_id)",
-    "alter table {{ this }} add constraint fk_dim_contest_dim_date_draw foreign key (draw_dim_date_id) references {{ ref('dim_date') }} (dim_date_id)",
-    "alter table {{ this }} add constraint fk_dim_contest_dim_date_next_draw foreign key (next_draw_dim_date_id) references {{ ref('dim_date') }} (dim_date_id)"
-]) }}
+{{ config(tags=["dim"]) }}
 with draws as (
     select
         contest_number,

@@ -14,9 +14,9 @@
     Usage: {{ numeric_md5(['city_nm', 'state_cd']) }} as dim_x_id
 #}
 {% macro numeric_md5(columns) %}
-    ('x' || substr(md5(concat_ws('|'
+    ('0x' || substr(md5(concat_ws('|'
         {%- for column in columns -%}
         , coalesce(cast({{ column }} as text), '<null>')
         {%- endfor -%}
-    )), 1, 13))::bit(52)::bigint
+    )), 1, 13))::bigint
 {% endmacro %}

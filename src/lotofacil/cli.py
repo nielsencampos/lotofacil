@@ -15,9 +15,9 @@ import typer
 from lotofacil import fetch as fetch_module
 from lotofacil import holidays as holidays_module
 from lotofacil import load as load_module
-from lotofacil.db import init_schema
+from lotofacil import publish as publish_module
 
-app = typer.Typer(help="Fetch Lotofacil draw results and load them into PostgreSQL.")
+app = typer.Typer(help="Fetch Lotofacil draw results and load them into DuckDB.")
 
 
 @app.command()
@@ -76,7 +76,7 @@ def _fetch(
 def load(
     data_dir: Path | None = typer.Option(None, help="Directory to read JSON files from."),
 ) -> None:
-    """Load every JSON file in the data directory into PostgreSQL."""
+    """Load every JSON file in the data directory into the work database."""
     try:
         loaded = load_module.load_directory(data_dir)
     except load_module.NoContestsError as error:
@@ -85,21 +85,26 @@ def load(
     typer.echo(f"Loaded {len(loaded)} contest(s) into transient.raw")
 
 
-@app.command("init-db")
-def init_db() -> None:
-    """Create the raw schema/table in PostgreSQL if they don't already exist."""
-    init_schema()
-    typer.echo("Schema initialized")
+@app.command()
+def publish(
+    check: bool = typer.Option(False, help="Write nothing; fail if the tables differ."),
+) -> None:
+    """Write gold and silver, as dbt built them, to the committed database file."""
+    if not check:
+        typer.echo(f"Published {len(publish_module.publish())} tables")
+    elif found := publish_module.differences():
+        typer.echo("\n".join([*found, "Out of date. Run: ./rebuild.sh"]), err=True)
+        raise typer.Exit(1)
 
 
 @app.command()
 def update(
     data_dir: Path | None = typer.Option(None, help="Directory to save/read JSON files."),
     skip_load: bool = typer.Option(
-        False, "--skip-load", help="Only fetch, don't load into PostgreSQL."
+        False, "--skip-load", help="Only fetch, don't load the database."
     ),
 ) -> None:
-    """Fetch every new contest since the last one saved and load every saved one into PostgreSQL.
+    """Fetch every new contest since the last one saved and load every saved one.
 
     The load runs even when nothing new was fetched: files already saved may not be loaded yet.
     """

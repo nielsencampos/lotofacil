@@ -9,13 +9,7 @@
 -- number when there is one.
 -- The description is normalized (upper case, unaccented) like the rest of the
 -- text in silver: bronze keeps it as the source sent it ("15 acertos").
-{{ config(
-    tags=["dim"],
-    post_hook=[
-    "alter table {{ this }} drop constraint if exists {{ this.identifier }}_pkey",
-    "alter table {{ this }} add primary key (dim_prize_tier_id)",
-    "alter table {{ this }} add unique (prize_tier_nbr)"
-]) }}
+{{ config(tags=["dim"]) }}
 with prize_tiers as (
     select
         prize_tier_number,
