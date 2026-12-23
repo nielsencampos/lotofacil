@@ -7,6 +7,7 @@ line to stderr and exits with code 1; wrong options exit with code 2.
 
 from __future__ import annotations
 
+from json import JSONDecodeError
 from pathlib import Path
 
 import httpx
@@ -19,6 +20,9 @@ from lotofacil import publish as publish_module
 from lotofacil.settings import settings
 
 app = typer.Typer(help="Fetch Lotofacil draw results and load them into DuckDB.")
+
+# A firewall's block page can come with status 200: then the answer is not JSON.
+_API_ERRORS = (httpx.HTTPError, JSONDecodeError)
 
 
 @app.command()
@@ -38,6 +42,18 @@ def fetch(
     except fetch_module.IncompleteContestError as error:
         typer.echo(str(error), err=True)
         raise typer.Exit(1) from error
+    except _API_ERRORS as error:
+        raise _api_failure(error) from error
+
+
+def _api_failure(error: Exception) -> typer.Exit:
+    """Print a Caixa API error on one line of stderr and give the exit to raise.
+
+    Only the first line of httpx's message is kept: the second is a link about the status code.
+    """
+    reason = str(error).partition("\n")[0]
+    typer.echo(f"Caixa API error, nothing was saved after it: {reason}", err=True)
+    return typer.Exit(1)
 
 
 def _fetch(
@@ -112,9 +128,8 @@ def update(
     """
     try:
         fetched, waiting = fetch_module.sync_new_contests(data_dir)
-    except httpx.HTTPError as error:
-        typer.echo(f"Caixa API error, nothing was saved after it: {error}", err=True)
-        raise typer.Exit(1) from error
+    except _API_ERRORS as error:
+        raise _api_failure(error) from error
     if waiting is not None:
         typer.echo(f"Contest {waiting} is not published in full yet; it will be fetched later")
     if fetched:

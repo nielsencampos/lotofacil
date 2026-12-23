@@ -33,3 +33,36 @@ def test_a_range_says_the_folder_it_was_saved_to(http, data_dir, tmp_path, optio
     assert result.exit_code == 0
     assert result.stdout == f"Saved 1 contest(s) (2-2) to {folder}\n"
     assert [p.name for p in folder.iterdir()] == ["2.json"]
+
+
+@pytest.mark.parametrize(
+    ("args", "url"),
+    [
+        (["fetch", "--latest"], BASE),
+        (["fetch", "--contest", "2"], f"{BASE}/2"),
+        (["fetch", "--start", "2", "--end", "3"], f"{BASE}/2"),
+        (["update", "--skip-load"], BASE),
+    ],
+    ids=["latest", "contest", "range", "update"],
+)
+@pytest.mark.parametrize(
+    ("answer", "reason"),
+    [
+        (httpx.Response(403), "403 Forbidden"),
+        (httpx.ConnectError("no route to host"), "no route to host"),
+        (httpx.Response(200, html="<html>Acesso negado</html>"), "Expecting value"),
+    ],
+    ids=["403", "unreachable", "not JSON"],
+)
+def test_an_api_error_is_one_line_on_stderr_and_exit_code_1(
+    http, data_dir, args, url, answer, reason
+):
+    http.routes[url] = answer
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 1
+    assert isinstance(result.exception, SystemExit)
+    assert result.stdout == ""
+    assert result.stderr.startswith("Caixa API error, nothing was saved after it: ")
+    assert reason in result.stderr
+    assert result.stderr.count("\n") == 1
+    assert list(data_dir.glob("*")) == []
