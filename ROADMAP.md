@@ -16,9 +16,9 @@ out, as a percentage, over several windows), `gold.ball_gap` (per ball, contests
 last came out, and how that compares with its own history) and `gold.ball_quintets`
 (every possible 5-ball combination, how many contests drew all 5 together -- 5 because
 that is the mathematical floor two draws always share). No more gold tables are planned;
-the only thing left is *using* what's already there. Besides the report, the notebooks and a
-read-only MCP server read it, a Docker image brings the database already built, and the docs
-come in English, Brazilian Portuguese and Latin American Spanish.
+what's left is *using* what's already there and, in version 3.0.0, changing the database
+under it. Besides the report, the notebooks and a read-only MCP server read it, a Docker
+image brings the database already built, and the docs come in English, Brazilian Portuguese and Latin American Spanish.
 
 ## Done in version 1.1.0: the statistics report
 
@@ -77,6 +77,21 @@ The tool and prompt texts never call a number "due" or "hot" (a test checks the 
 and the only p-values the fixed tools give come from the report, already corrected. With
 free SQL a model can compute anything, so there the rules become advice to the host, not
 something the server enforces.
+
+## Planned for version 3.0.0: DuckDB instead of PostgreSQL
+
+Decided, not started. DuckDB replaces PostgreSQL completely:
+
+- **The database becomes one file**, `data/lotofacil.duckdb`, committed and rebuilt from
+  `data/raw/`, which stays the source of truth. Everything is still rebuilt from scratch,
+  nothing incremental.
+- **No Docker needed to run the project.** The Docker image stays only for the MCP server,
+  with that file inside.
+- **A prototype comes first.** It has to prove that every table comes out identical, and to
+  settle how `query_sql` stays safe without PostgreSQL roles, how keys are enforced, and how
+  large the file is and how much it adds to the git history.
+- **A faster `gold.similar_contests`.** It takes most of the build time today (about 66 of
+  the 68 seconds of `dbt run` on one machine), so it gets a faster query in that version.
 
 ## Next
 

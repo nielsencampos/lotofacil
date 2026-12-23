@@ -17,10 +17,11 @@ porcentaje, en varias ventanas), `gold.ball_gap` (por número, cuántos concurso
 desde la última vez que salió y cómo se compara eso con su propio historial) y
 `gold.ball_quintets` (cada combinación posible de 5 números, con cuántos concursos
 sortearon los 5 juntos; 5 porque ese es el piso matemático que dos sorteos siempre
-comparten). No hay más tablas gold planeadas; lo que queda es *usar* lo que ya existe.
-Además del informe, los notebooks y un servidor MCP de solo lectura también leen de ella, una
-imagen de Docker trae la base de datos ya construida, y la documentación está en inglés,
-portugués de Brasil y español de Latinoamérica.
+comparten). No hay más tablas gold planeadas; lo que queda es *usar* lo que ya existe y,
+en la versión 3.0.0, cambiar la base de datos que está por debajo. Además del informe, los
+notebooks y un servidor MCP de solo lectura también leen de ella, una imagen de Docker trae
+la base de datos ya construida, y la documentación está en inglés, portugués de Brasil y
+español de Latinoamérica.
 
 ## Hecho en la versión 1.1.0: el informe de estadísticas
 
@@ -85,6 +86,22 @@ Los textos de las tools y de los prompts nunca dicen que un número está "atras
 vienen del informe, ya corregidos. Con SQL libre, un modelo puede calcular cualquier cosa,
 así que ahí las reglas pasan a ser un consejo para el host, no algo que el servidor pueda
 imponer.
+
+## Planeado para la versión 3.0.0: DuckDB en lugar de PostgreSQL
+
+Decidido, pero todavía sin empezar. DuckDB reemplaza a PostgreSQL por completo:
+
+- **La base de datos pasa a ser un solo archivo**, `data/lotofacil.duckdb`, guardado en el
+  repositorio y reconstruido a partir de `data/raw/`, que sigue siendo la fuente de verdad.
+  Todo se sigue reconstruyendo desde cero, nada incremental.
+- **El proyecto deja de necesitar Docker para ejecutarse.** La imagen de Docker queda solo
+  para el servidor MCP, con ese archivo adentro.
+- **Primero viene un prototipo.** Tiene que demostrar que todas las tablas salen idénticas y
+  definir cómo `query_sql` sigue siendo segura sin los roles de PostgreSQL, cómo se
+  garantizan las claves, cuánto pesa el archivo y cuánto agrega al historial del repositorio.
+- **Una `gold.similar_contests` más rápida.** Hoy ocupa la mayor parte del tiempo de
+  construcción (unos 66 de los 68 segundos de `dbt run` en una máquina), así que en esa
+  versión tendrá una consulta más rápida.
 
 ## Próximos pasos
 
