@@ -513,9 +513,9 @@ como llegaron, sin conciliarlos.
 del todo con los de otro concurso, con `contest_a_nbr` siempre como el más antiguo. El
 corte está en 13+ números en común, y no en la categoría de premio más baja (11): dos
 concursos cualesquiera ya comparten unos 9 números por azar, así que 11+ ya abarca
-cerca del 11% de los ~7.4 millones de pares posibles (unos 788 mil) y no indica una
+cerca del 11% de los ~7.5 millones de pares posibles (unos 789 mil) y no indica una
 similitud real, mientras que 13+ es una cola de unos 11 mil pares que vale la pena
-mirar (hasta el concurso 3859, 10,809 comparten 13 y 369 comparten 14; ninguno comparte
+mirar (hasta el concurso 3861, 10,819 comparten 13 y 369 comparten 14; ninguno comparte
 los 15 todavía, frente a unos 2.3 que se esperarían por azar; el informe compara ambas
 cifras). La prueba singular `similar_contests_no_identical_draws` avisa, sin hacer
 fallar el build, cuando un par comparte los 15. La fecha del sorteo, el lugar

@@ -83,7 +83,7 @@ something the server enforces.
 1. **Sales behavior.** How `collected_amt` moves with the accumulated prize, the day of
    the week, holidays and the Independence draws. This is where a real effect exists.
 2. **The ball-frequency result.** The report's frequency test rejects a fair draw
-   (adjusted p-value about 0.001 as of contest 3859), while odd/even, sums and runs look
+   (adjusted p-value about 0.001 as of contest 3861), while odd/even, sums and runs look
    fair. Looking afterwards, the deviation sits mostly in the second half of the history.
    That split was chosen after seeing the data, so it is a lead, not a result. A follow-up
    should say up front what it tests (for example, changes of equipment or venue, via
@@ -122,12 +122,12 @@ something the server enforces.
   Caixa sent.
 
 - **Locations exist only for the top tier.** The winning-municipalities list has no tier
-  in the source. It exists for every contest with a 15-hit winner (3,360 of 3,859, as of
-  contest 3859) and for none without, so the cube names it `tier_15_*`. That is an
+  in the source. It exists for every contest with a 15-hit winner (3,361 of 3,861, as of
+  contest 3861) and for none without, so the cube names it `tier_15_*`. That is an
   inference, not something the Caixa documents. Tiers 11 to 14 have no location data at
   all.
 - **Municipality winners don't always add up.** Their sum differs from
-  `tier_15_winner_qtty` in 79 contests (as of contest 3859), usually by a few units. The
+  `tier_15_winner_qtty` in 79 contests (as of contest 3861), usually by a few units. The
   largest gap is contest 2034: the source reports 103 winners, but its municipalities
   add up to 43. Both are kept as the source sent them.
 - **The price of a bet is not in the API.** It comes from the `bet_prices` seed, built
