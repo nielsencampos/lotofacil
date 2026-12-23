@@ -57,7 +57,8 @@ en `.claude/skills/`, están ajustadas para este pipeline.
   `*es-419.toml`), revísalo con LanguageTool (requiere Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.
   El CI también lo ejecuta.
-- Si tocas el informe (`src/lotofacil/report/`) o el servidor MCP, ejecuta `uv run pytest` y,
+- Si tocas el informe (`src/lotofacil/report/`), el cliente de la API o el de los feriados
+  (probados con HTTP simulado, sin red) o el servidor MCP, ejecuta `uv run pytest` y,
   con la base de datos construida, `uv run pytest -m database`. Después de
   cualquier cambio en los datos, los modelos o el informe, vuelve a generarlo con
   `uv run lotofacil report` y haz commit de `docs/report/`; el CI falla cuando está

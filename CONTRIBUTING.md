@@ -56,7 +56,8 @@ pipeline.
   `*es-419.toml`), check it with LanguageTool (needs Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.
   CI runs it too.
-- If you touch the report (`src/lotofacil/report/`) or the MCP server, run `uv run pytest`,
+- If you touch the report (`src/lotofacil/report/`), the API or holidays client (tested
+  against a fake HTTP layer, no network) or the MCP server, run `uv run pytest`,
   and `uv run pytest -m database` against the built database. After any change
   to the data, the models or the report, rebuild it with `uv run lotofacil report` and commit
   `docs/report/`; CI fails when it is out of date (`uv run lotofacil report --check`). Then rerun the report notebooks with

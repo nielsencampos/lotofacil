@@ -52,8 +52,8 @@ is manual-only and disabled. `main` requires a PR with the `lint`, `text`, `dbt`
 ```bash
 uv run pre-commit run --all-files   # codespell, ruff, sqlfluff, data dictionary, notebooks (as CI)
 scripts/languagetool.sh --background && uv run python scripts/check_text.py   # pt-BR, es-419 docs, Java 17+
-uv run pytest                       # the report's statistics and formatting, the MCP server
-uv run pytest -m database           # the MCP server against the built database
+uv run pytest                       # the report, the API and holidays clients (fake HTTP, no network), the MCP server
+uv run pytest -m database           # the same server on the built database; test_mcp_contract.py is engine-independent
 uv run lotofacil report --check     # the committed report matches the data (needs the database)
 uv run python scripts/notebooks.py  # rewrite and run the report notebooks (needs the database)
 ./rebuild.sh                        # full build and all dbt tests

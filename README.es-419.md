@@ -138,7 +138,8 @@ garantice. Su contraseña es
 el idioma de las descripciones de tablas y columnas. Los textos que lee el modelo del
 host incluyen las reglas básicas: las frecuencias y las ausencias describen el pasado y
 no dicen nada sobre el próximo sorteo. El código está en `src/lotofacil/mcp_server/` y
-las pruebas en `tests/test_mcp_server.py`; los próximos pasos están en el
+las pruebas en `tests/test_mcp_server.py` y en `tests/test_mcp_contract.py`, que revisa
+solo lo que ve un host MCP, sea cual sea el motor de base de datos; los próximos pasos están en el
 [ROADMAP](ROADMAP.es-419.md).
 
 ## Imagen de Docker
@@ -367,7 +368,7 @@ update.sh               Descarga los concursos nuevos en data/raw/ (sin Docker)
 load.sh                 Carga data/raw/ en la transient.raw de PostgreSQL
 rebuild.sh              load.sh + dbt seed/run/test: rebuild completo en un solo paso
 scripts/                Generadores del diccionario de datos y de los notebooks, revisión con LanguageTool de los documentos en pt-BR y es-419
-tests/                  Pruebas (pytest) de las estadísticas y el formato del informe y del servidor MCP
+tests/                  Pruebas (pytest) de las estadísticas y el formato del informe, de los clientes de la API y de los feriados (HTTP simulado, sin red) y del servidor MCP
 notebooks/              El informe de estadísticas paso a paso, un notebook de Jupyter por idioma (generados)
 docs/assets/            Identidad visual (logo)
 docs/DATA_DICTIONARY.md Todas las tablas y columnas, generado a partir de los yml de dbt
