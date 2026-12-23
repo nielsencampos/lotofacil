@@ -26,7 +26,8 @@ tested and fixed later. This is a report the user asked for, so give it in full.
 - Read CLAUDE.md for the layer rules (bronze, silver, gold) and the ground
   rules from ROADMAP.md.
 - Trace the real flow: Caixa API → `data/raw/*.json` → `transient.raw` →
-  bronze → silver → gold → report.
+  bronze → silver → gold → `data/lotofacil.duckdb` → report, notebooks and MCP
+  server.
 - A change can break code it does not touch. When a column, a grain or a
   return value changes, grep every model, test, yml and Python file that uses it.
 - The load is one person on a laptop, rebuilding everything from scratch;
@@ -42,8 +43,8 @@ tested and fixed later. This is a report the user asked for, so give it in full.
    integer division, rounding before summing, off-by-one in windows, dates and
    time zones, a statistic computed on the wrong population.
 2. **Broken rule:** bronze with logic or joins, text normalized outside the
-   `normalize_texts` macros, gold reading from bronze, a key not enforced by a
-   post-hook, an id that is not deterministic, a table or column with no
+   `normalize_texts` macros, gold reading from bronze, a key without its
+   dbt tests (nothing else enforces it), an id that is not deterministic, a table or column with no
    description, a raw JSON edited by hand.
 3. **Misleading claim:** text, a chart or a name that suggests a number is
    "due", "hot" or predictable; a p-value without a multiple-testing
@@ -62,7 +63,7 @@ tested and fixed later. This is a report the user asked for, so give it in full.
 8. **Lean:** code that should not exist or should be smaller.
    - delete: dead models, unused columns, CTEs and options, speculative features
    - reuse: the repo already has this macro or helper (name the path)
-   - native: PostgreSQL, dbt or the standard library already does it; a new
+   - native: DuckDB, dbt or the standard library already does it; a new
      dependency for a few lines
    - yagni: a macro with one caller, config nobody sets
    - merge: near-copies that must change together
