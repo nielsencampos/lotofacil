@@ -22,16 +22,7 @@ updates:
       actions:
         patterns: ["*"]
 
-  # Postgres image pinned in docker-compose.yml
-  - package-ecosystem: "docker-compose"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    groups:
-      docker:
-        patterns: ["*"]
-
-  # The Postgres and uv images pinned in the Dockerfile
+  # The Python and uv images pinned in the Dockerfile
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
