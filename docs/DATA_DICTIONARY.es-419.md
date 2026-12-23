@@ -385,7 +385,7 @@ Cubo de la gold: una fila por concurso con todo lo que se sabe de él en un solo
 | `tier_11_prize_amt` | Premio pagado a cada ganador con 11 aciertos, en reales. |
 | `winner_total_qtty` | Total de ganadores de todas las categorías de premio (de 11 a 15 aciertos). |
 | `tier_15_winning_municipality_qtty` | Cantidad de elementos en la lista de municipios ganadores (0 cuando la fuente no lista ninguno). La fuente no indica la categoría, pero la lista solo existe en concursos con un ganador de 15 aciertos. No se concilia con `tier_15_winner_qtty`. |
-| `tier_15_winning_locations` | Array JSON con un objeto por cada elemento de la lista de municipios ganadores de la categoría de 15 aciertos, en el orden de la fuente, cada uno con `city_nm`, `state_cd` y `winner_qtty`. Array vacío cuando no hay ninguno. Las categorías de 11 a 14 aciertos no tienen datos de ubicación en la fuente. |
+| `tier_15_winning_locations` | Lista con un struct por cada elemento de la lista de municipios ganadores de la categoría de 15 aciertos, en el orden de la fuente, cada uno con `city_nm`, `state_cd` y `winner_qtty`. Lista vacía cuando no hay ninguno. Las categorías de 11 a 14 aciertos no tienen datos de ubicación en la fuente. |
 | `collected_amt` | Recaudación total de las apuestas, en reales. |
 | `accumulated_amt` | Monto acumulado para el ciclo 0-5, en reales. |
 | `special_accumulated_amt` | Monto acumulado para el concurso especial, en reales. |
@@ -408,7 +408,7 @@ Puente de la gold: una fila por cada par de concursos que sortearon al menos 13 
 | `contest_a_state_cd` | Código de dos letras del estado de la ciudad del sorteo del concurso más antiguo. |
 | `contest_a_tier_15_winner_qtty` | Ganadores con los 15 aciertos (el premio principal) en el concurso más antiguo. |
 | `contest_a_tier_15_winning_municipality_qtty` | Cantidad de elementos en la lista de municipios ganadores del concurso más antiguo (0 cuando la fuente no lista ninguno). No se concilia con `contest_a_tier_15_winner_qtty`, igual que en `cube_contest`. |
-| `contest_a_tier_15_winning_locations` | Array JSON con un objeto por cada elemento de la lista de municipios ganadores de 15 aciertos del concurso más antiguo, en el orden de la fuente, cada uno con `city_nm`, `state_cd` y `winner_qtty`. Array vacío cuando no hay ninguno. |
+| `contest_a_tier_15_winning_locations` | Lista con un struct por cada elemento de la lista de municipios ganadores de 15 aciertos del concurso más antiguo, en el orden de la fuente, cada uno con `city_nm`, `state_cd` y `winner_qtty`. Lista vacía cuando no hay ninguno. |
 | `contest_b_nbr` | Número del concurso más reciente del par. |
 | `contest_b_draw_dt` | Día en que se sorteó el concurso más reciente. |
 | `contest_b_location_nm` | Lugar donde se sorteó el concurso más reciente. |
@@ -416,7 +416,7 @@ Puente de la gold: una fila por cada par de concursos que sortearon al menos 13 
 | `contest_b_state_cd` | Código de dos letras del estado de la ciudad del sorteo del concurso más reciente. |
 | `contest_b_tier_15_winner_qtty` | Ganadores con los 15 aciertos (el premio principal) en el concurso más reciente. |
 | `contest_b_tier_15_winning_municipality_qtty` | Cantidad de elementos en la lista de municipios ganadores del concurso más reciente (0 cuando la fuente no lista ninguno). No se concilia con `contest_b_tier_15_winner_qtty`, igual que en `cube_contest`. |
-| `contest_b_tier_15_winning_locations` | Array JSON con un objeto por cada elemento de la lista de municipios ganadores de 15 aciertos del concurso más reciente, en el orden de la fuente, cada uno con `city_nm`, `state_cd` y `winner_qtty`. Array vacío cuando no hay ninguno. |
+| `contest_b_tier_15_winning_locations` | Lista con un struct por cada elemento de la lista de municipios ganadores de 15 aciertos del concurso más reciente, en el orden de la fuente, cada uno con `city_nm`, `state_cd` y `winner_qtty`. Lista vacía cuando no hay ninguno. |
 | `shared_ball_qtty` | Cuántos de los 15 números tienen en común los dos concursos, de 13 a 15. |
 | `shared_balls` | Los números que los dos concursos tienen en común, en orden ascendente. |
 
@@ -443,7 +443,7 @@ Cubo de la gold: una fila por número (1-25), con la proporción que representa 
 
 ### `gold.ball_gap`
 
-Cubo de la gold: una fila por número (1-25), con cuántos concursos pasaron desde la última vez que salió (`current_gap_qtty`, 0 si salió en el concurso más reciente), junto con el intervalo máximo y el intervalo promedio entre dos apariciones consecutivas, para que el lector vea si la ausencia actual es inusual. Construido directamente a partir de la silver, sin depender de las demás tablas de la gold. Clave primaria: `ball_nbr`, garantizada por tests de dbt.
+Cubo de la gold: una fila por número (1-25), con cuántos concursos pasaron desde la última vez que salió (`current_gap_qtty`, 0 si salió en el concurso más reciente), junto con el intervalo máximo y el intervalo promedio entre dos apariciones consecutivas. Los intervalos solo describen el pasado: un intervalo largo no aumenta la probabilidad de que el número salga en el próximo concurso. Construido directamente a partir de la silver, sin depender de las demás tablas de la gold. Clave primaria: `ball_nbr`, garantizada por tests de dbt.
 
 | Columna | Descripción |
 |---|---|

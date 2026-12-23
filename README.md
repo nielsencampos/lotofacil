@@ -489,8 +489,8 @@ Every column of every table is described in the
 `cube_contest` carries the draw date and place, the drawn balls as two integer
 arrays (`balls_draw_order` in the order they came out, `balls_sorted` in numeric
 order), the winners and prize of each tier (`tier_15_*` ... `tier_11_*`), the
-winning municipalities of the 15-hit tier (`tier_15_winning_locations`, a JSON
-array; the source doesn't label the tier, but the list only exists for contests
+winning municipalities of the 15-hit tier (`tier_15_winning_locations`, a list
+of structs; the source doesn't label the tier, but the list only exists for contests
 with a 15-hit winner, and tiers 11-14 have no location data), and the money
 measures, including the price of a bet when the contest was sold
 (`bet_price_amt`). Because those municipalities' winners don't always add up to
@@ -525,8 +525,8 @@ plus the last 1/2/3/5/10 calendar years back from the most recent draw
 `ball_gap` has, per ball, `current_gap_qtty` (contests since its last
 appearance, 0 if it came out in the most recent contest) next to
 `max_gap_qtty` and `avg_gap_avg` (the longest and average gap it has ever had
-between two consecutive appearances), so a reader can tell whether the
-current dry spell is unusual for that ball. `max_gap_qtty`/`avg_gap_avg` only
+between two consecutive appearances). They describe the past only: a long gap
+does not make a ball more likely in the next contest. `max_gap_qtty`/`avg_gap_avg` only
 count closed gaps, so a ball can be mid-record (`current_gap_qtty` bigger
 than its own `max_gap_qtty`) until that gap closes.
 

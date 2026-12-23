@@ -20,6 +20,8 @@ words = [
     "bronze", "silver", "gold", "raw", "seed", "seeds", "macros", "schema", "CTE", "CTEs",
     "constraints", "lock", "aliases", "join", "joins", "array", "arrays", "hash", "hashes", "ids", "yml", "lint",
     "Lint", "format", "rebuild", "hook", "hooks", "skills", "Seed", "Array", "transient",
+    # DuckDB's type for a record with named fields.
+    "struct", "structs",
     # The Model Context Protocol and the names of its parts, as developers write them.
     "MCP", "stdio", "tool", "tools", "Tools", "Resources",
     # The text that documents a Python function or class, a term developers do not translate.

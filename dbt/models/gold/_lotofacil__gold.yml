@@ -317,20 +317,20 @@ models:
           - not_null
       - name: tier_15_winning_locations
         description: >
-          JSON array with one object per winning municipality entry of the
+          List with one struct per winning municipality entry of the
           15-hit tier, in source order, each with city_nm, state_cd and
-          winner_qtty. Empty array when there are none. Tiers 11 to 14 have no
+          winner_qtty. Empty list when there are none. Tiers 11 to 14 have no
           location data in the source.
         config:
           meta:
             description_pt_br: >
-              Array JSON com um objeto por item da lista de municípios ganhadores da faixa de 15
-              acertos, na ordem da fonte, cada um com city_nm, state_cd e winner_qtty. Array vazio
+              Lista com um struct por item da lista de municípios ganhadores da faixa de 15
+              acertos, na ordem da fonte, cada um com city_nm, state_cd e winner_qtty. Lista vazia
               quando não há nenhum. As faixas de 11 a 14 acertos não têm dados de local na fonte.
             description_es_419: >
-              Array JSON con un objeto por cada elemento de la lista de municipios ganadores de la
+              Lista con un struct por cada elemento de la lista de municipios ganadores de la
               categoría de 15 aciertos, en el orden de la fuente, cada uno con city_nm, state_cd y
-              winner_qtty. Array vacío cuando no hay ninguno. Las categorías de 11 a 14 aciertos no
+              winner_qtty. Lista vacía cuando no hay ninguno. Las categorías de 11 a 14 aciertos no
               tienen datos de ubicación en la fuente.
         tests:
           - not_null
@@ -514,19 +514,19 @@ models:
           - not_null
       - name: contest_a_tier_15_winning_locations
         description: >
-          JSON array with one object per winning municipality entry of the
+          List with one struct per winning municipality entry of the
           earlier contest's tier-15 winners, in source order, each with
-          city_nm, state_cd and winner_qtty. Empty array when there are none.
+          city_nm, state_cd and winner_qtty. Empty list when there are none.
         config:
           meta:
             description_pt_br: >
-              Array JSON com um objeto por item da lista de municípios ganhadores de 15 acertos do
+              Lista com um struct por item da lista de municípios ganhadores de 15 acertos do
               concurso mais antigo, na ordem da fonte, cada um com city_nm, state_cd e winner_qtty.
-              Array vazio quando não há nenhum.
+              Lista vazia quando não há nenhum.
             description_es_419: >
-              Array JSON con un objeto por cada elemento de la lista de municipios ganadores de 15
+              Lista con un struct por cada elemento de la lista de municipios ganadores de 15
               aciertos del concurso más antiguo, en el orden de la fuente, cada uno con city_nm,
-              state_cd y winner_qtty. Array vacío cuando no hay ninguno.
+              state_cd y winner_qtty. Lista vacía cuando no hay ninguno.
         tests:
           - not_null
       - name: contest_b_nbr
@@ -612,19 +612,19 @@ models:
           - not_null
       - name: contest_b_tier_15_winning_locations
         description: >
-          JSON array with one object per winning municipality entry of the
+          List with one struct per winning municipality entry of the
           later contest's tier-15 winners, in source order, each with
-          city_nm, state_cd and winner_qtty. Empty array when there are none.
+          city_nm, state_cd and winner_qtty. Empty list when there are none.
         config:
           meta:
             description_pt_br: >
-              Array JSON com um objeto por item da lista de municípios ganhadores de 15 acertos do
+              Lista com um struct por item da lista de municípios ganhadores de 15 acertos do
               concurso mais recente, na ordem da fonte, cada um com city_nm, state_cd e winner_qtty.
-              Array vazio quando não há nenhum.
+              Lista vazia quando não há nenhum.
             description_es_419: >
-              Array JSON con un objeto por cada elemento de la lista de municipios ganadores de 15
+              Lista con un struct por cada elemento de la lista de municipios ganadores de 15
               aciertos del concurso más reciente, en el orden de la fuente, cada uno con city_nm,
-              state_cd y winner_qtty. Array vacío cuando no hay ninguno.
+              state_cd y winner_qtty. Lista vacía cuando no hay ninguno.
         tests:
           - not_null
       - name: shared_ball_qtty
@@ -866,24 +866,26 @@ models:
       Gold cube: one row per ball (1-25), how many contests since it last
       came out (current_gap_qtty, 0 if it came out in the most recent
       contest) alongside its historical max and average gap between
-      consecutive appearances, so a reader can tell whether the current dry
-      spell is unusual. Built directly from silver, independent of the other
-      gold tables. Primary key: ball_nbr, enforced by dbt tests.
+      consecutive appearances. The gaps describe the past only: a long one
+      does not make the ball more likely in the next contest. Built directly
+      from silver, independent of the other gold tables. Primary key:
+      ball_nbr, enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
           Cubo da gold: uma linha por dezena (1 a 25), com quantos concursos se passaram desde a
           última vez que ela saiu (current_gap_qtty, 0 se saiu no concurso mais recente), ao lado do
-          maior intervalo e do intervalo médio entre duas aparições seguidas, para o leitor ver se a
-          ausência atual é incomum. Construído direto da silver, sem depender das outras tabelas da
-          gold. Chave primária: ball_nbr, garantida por testes do dbt.
+          maior intervalo e do intervalo médio entre duas aparições seguidas. Os intervalos só
+          descrevem o passado: um intervalo longo não aumenta a chance de a dezena sair no próximo
+          concurso. Construído direto da silver, sem depender das outras tabelas da gold. Chave
+          primária: ball_nbr, garantida por testes do dbt.
         description_es_419: >
           Cubo de la gold: una fila por número (1-25), con cuántos concursos pasaron desde la última
           vez que salió (current_gap_qtty, 0 si salió en el concurso más reciente), junto con el
-          intervalo máximo y el intervalo promedio entre dos apariciones consecutivas, para que el
-          lector vea si la ausencia actual es inusual. Construido directamente a partir de la
-          silver, sin depender de las demás tablas de la gold. Clave primaria: ball_nbr, garantizada
-          por tests de dbt.
+          intervalo máximo y el intervalo promedio entre dos apariciones consecutivas. Los intervalos
+          solo describen el pasado: un intervalo largo no aumenta la probabilidad de que el número
+          salga en el próximo concurso. Construido directamente a partir de la silver, sin depender
+          de las demás tablas de la gold. Clave primaria: ball_nbr, garantizada por tests de dbt.
     columns:
       - name: ball_nbr
         description: Ball number, 1 to 25 (primary key).

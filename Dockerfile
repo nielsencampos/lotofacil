@@ -5,7 +5,8 @@
 #
 # CI's dbt job checks that the file matches what data/raw/ gives, so building the image only
 # installs Python packages. Every version is pinned (no latest): the images below, and the
-# packages by uv.lock, with their hashes.
+# packages by uv.lock, with their hashes. Only wheels are installed (--only-binary): a package with
+# none for this Python stops the build, instead of being compiled here or left without its C code.
 FROM python:3.15.3-slim-trixie AS base
 
 FROM base AS build
@@ -16,7 +17,8 @@ COPY pyproject.toml uv.lock ./
 RUN uv export --quiet --frozen --no-dev --extra mcp --no-emit-project \
         --prune dbt-core --prune dbt-duckdb --prune matplotlib --output-file /tmp/requirements.txt \
     && uv venv --quiet \
-    && uv pip install --no-cache --require-hashes --compile-bytecode -r /tmp/requirements.txt
+    && uv pip install --no-cache --only-binary :all: --require-hashes --compile-bytecode \
+        -r /tmp/requirements.txt
 # What .dockerignore lets through: the code, the yml files with the descriptions, the database.
 COPY . .
 RUN python -m compileall -q src

@@ -16,10 +16,13 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
+from lotofacil.dictionary import ROOT
 from lotofacil.mcp_server import catalog, prompts, queries
 from lotofacil.mcp_server.queries import Filter, QueryError
 from lotofacil.settings import settings
 
+# From the file, not the package metadata: the Docker image has the code but does not install it.
+VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
 REPORT_TEXTS = Path(__file__).resolve().parents[1] / "report" / "texts" / "en.toml"
 
 # Attached to every answer about single balls: it is the reading people most often get wrong.
@@ -111,7 +114,7 @@ def build_server(language: str | None = None) -> MCPServer:
         FileNotFoundError: There are no prompts in that language.
     """
     language = language or settings.mcp_language
-    mcp = MCPServer("lotofacil", instructions=INSTRUCTIONS)
+    mcp = MCPServer("lotofacil", instructions=INSTRUCTIONS, version=VERSION)
     prompts.register(mcp, language)
 
     @mcp.resource("lotofacil://rules", mime_type="text/markdown")
