@@ -85,11 +85,11 @@ jobs:
       # their cells.
       - run: uv run python scripts/notebooks.py
 
-  # The Docker image builds its own database (rebuild.sh, every dbt test) and must answer as an
+  # The Docker image takes the committed database (the dbt job checks it) and must answer as an
   # MCP server over stdio. Nothing is pushed here: docker.yml publishes it after a merge.
   docker:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t lotofacil:ci .

@@ -1,13 +1,9 @@
-# Only what the image needs to build the database and run the MCP server (Dockerfile).
-.git
-.github
-.claude
-.cache
-.venv
-.env
+# Only what the image needs to run the MCP server (Dockerfile).
+*
+!pyproject.toml
+!uv.lock
+!src
+!dbt/models/*/_*.yml
+!dbt/seeds/_*.yml
+!data/lotofacil.duckdb
 **/__pycache__
-dbt/target
-dbt/logs
-dbt/dbt_packages
-docs
-notebooks
