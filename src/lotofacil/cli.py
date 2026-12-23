@@ -16,6 +16,7 @@ from lotofacil import fetch as fetch_module
 from lotofacil import holidays as holidays_module
 from lotofacil import load as load_module
 from lotofacil import publish as publish_module
+from lotofacil.settings import settings
 
 app = typer.Typer(help="Fetch Lotofacil draw results and load them into DuckDB.")
 
@@ -67,7 +68,8 @@ def _fetch(
         typer.echo(f"Saved contest {contest} to {path}")
     elif start is not None and end is not None:
         paths = fetch_module.save_range(start, end, data_dir)
-        typer.echo(f"Saved {len(paths)} contest(s) ({start}-{end}) to {data_dir or 'data/raw'}")
+        folder = data_dir or settings.lotofacil_data_dir
+        typer.echo(f"Saved {len(paths)} contest(s) ({start}-{end}) to {folder}")
     else:
         raise typer.BadParameter("Provide --latest, --contest, or both --start and --end.")
 
