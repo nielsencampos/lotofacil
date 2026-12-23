@@ -51,7 +51,8 @@ ajustadas para este pipeline.
   `*es-419.toml`), confira com o LanguageTool (precisa de Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.
   O CI também roda essa checagem.
-- Se mexer no relatório (`src/lotofacil/report/`) ou no servidor MCP, rode `uv run pytest` e,
+- Se mexer no relatório (`src/lotofacil/report/`), no cliente da API ou no dos feriados
+  (testados com HTTP simulado, sem rede) ou no servidor MCP, rode `uv run pytest` e,
   com o banco construído, `uv run pytest -m database`. Depois de qualquer
   mudança nos dados, nos modelos ou no relatório, gere-o de novo com `uv run lotofacil report`
   e faça commit do `docs/report/`; o CI falha quando ele está desatualizado

@@ -64,7 +64,8 @@ Testes:
 - Textos em português e em espanhol, depois de mudar um *.pt-BR.md, *.es-419.md,
   *pt-BR.toml ou *es-419.toml (precisa de Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`
-- As estatísticas do relatório e o servidor MCP: `uv run pytest` (depois de
+- As estatísticas do relatório, os clientes da API e dos feriados (HTTP simulado, sem rede)
+  e o servidor MCP: `uv run pytest` (depois de
   `uv sync --extra mcp`) e, com o banco construído, `uv run pytest -m database`. Depois de mudar
   os dados, os modelos ou o relatório, gere-o de novo com `uv run lotofacil report` (o CI falha
   se ele estiver velho, assim como o `uv run lotofacil report --check`) e
