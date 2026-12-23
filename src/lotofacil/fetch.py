@@ -88,13 +88,22 @@ class SyncResult(NamedTuple):
     waiting: int | None  # first contest the API has but has not published in full yet
 
 
+def _has_top_tier_winner(payload: dict) -> bool:
+    return any(
+        tier.get("faixa") == 1 and (tier.get("numeroDeGanhadores") or 0) > 0
+        for tier in payload.get("listaRateioPremio") or []
+    )
+
+
 def is_complete(payload: dict) -> bool:
-    """Whether a contest payload is the final one, with the balls, the prizes and the sales.
+    """Whether a contest payload is the final one, with the balls, the prizes, the winning cities,
+    the sales and the date of the next draw.
 
     Right after a draw the API may already list the contest while the prize split is still being
     worked out. Every contest saved so far has tipoPublicacao 3, five prize tiers, 15 balls (both
-    sorted and in draw order) and, from contest 429 on, the money collected, so anything short of
-    that waits for the next run.
+    sorted and in draw order), the date of the next contest, the winning cities when someone hit
+    all 15 and, from contest 429 on, the money collected, so anything short of that waits for the
+    next run.
     """
     return (
         payload.get("tipoPublicacao") == 3
@@ -102,6 +111,8 @@ def is_complete(payload: dict) -> bool:
         and len(payload.get("listaDezenas") or []) == 15
         # The same balls in the order they came out: bronze.ball_draws reads this list.
         and len(payload.get("dezenasSorteadasOrdemSorteio") or []) == 15
+        and bool((payload.get("dataProximoConcurso") or "").strip())
+        and (bool(payload.get("listaMunicipioUFGanhadores")) or not _has_top_tier_winner(payload))
         and (
             payload.get("numero", 0) < FIRST_CONTEST_WITH_MONEY
             or (payload.get("valorArrecadado") or 0) > 0
