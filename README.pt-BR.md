@@ -37,7 +37,7 @@ Estatística descritiva da Lotofácil, uma loteria brasileira: pipeline dbt meda
 > pode perder e procure ajuda se o jogo deixar de ser diversão.
 
 O projeto busca os resultados na API pública da Caixa, guarda as respostas
-brutas em JSON, carrega tudo no PostgreSQL e modela os dados com dbt: uma
+brutas em JSON, carrega tudo no DuckDB e modela os dados com dbt: uma
 camada `bronze` tipada, uma camada `silver` em esquema estrela (dimensões e
 fatos) e uma camada `gold` com cinco tabelas pensadas para quem vai ler os
 dados (um cubo largo por concurso, similaridade entre concursos, frequência
@@ -72,12 +72,11 @@ língua) e as contas, com testes em `tests/`, em `src/lotofacil/report/`.
 O `lotofacil mcp` deixa um host MCP (Claude Desktop, Claude Code, uma IDE)
 consultar as tabelas da gold e da silver, só para leitura, pelo protocolo
 [MCP](https://modelcontextprotocol.io). Ele conversa por
-stdio, então nenhuma porta fica aberta, e precisa do extra `mcp` e do banco já
-construído:
+stdio, então nenhuma porta fica aberta, e só precisa do extra `mcp`: o banco já
+vem no repositório.
 
 ```bash
 uv sync --extra mcp
-./rebuild.sh
 ```
 
 Depois, registre o servidor no host, com o caminho desta pasta. No Claude Code:
@@ -99,7 +98,7 @@ No Claude Desktop, o mesmo comando vai no `claude_desktop_config.json`:
 }
 ```
 
-Sem clonar o repositório nem montar nada, a [imagem Docker](#imagem-docker)
+Sem clonar o repositório, a [imagem Docker](#imagem-docker)
 roda o mesmo servidor com o banco dentro dela.
 
 O que ele oferece:
@@ -120,21 +119,27 @@ O que ele oferece:
   conhecidas dos dados), `lotofacil://schema/gold` e `lotofacil://schema/silver`
   (todas as tabelas e colunas, descritas).
 
-Ele se conecta como `lotofacil_reader`, um papel que o `lotofacil init-db` cria
-e que só lê a gold e a silver (o dbt refaz a permissão depois de cada execução),
-em transações só de leitura com limite de 5 segundos. A `query_sql` não confere
-o texto do SQL; as regras são impostas pelo PostgreSQL. O texto vai para um cursor
-(`declare ... cursor for`), que aceita uma única consulta e nada mais, e as
-linhas vêm do `fetch`, então o limite de 500 linhas não depende do texto. O
-limite de tempo é definido antes de a consulta começar, e o papel não pode
-chamar `set_config()` nem mudar o próprio `temp_file_limit` (256 MB de disco
-temporário), então uma consulta não consegue afrouxar nada disso. O
-`tests/test_mcp_server.py` tenta contra o banco real todos os desvios que
-conhece. Com SQL livre, o modelo do host consegue calcular qualquer coisa, então
-ali as regras de base são um conselho ao host, e não algo que o servidor
-garanta. A senha é a
-`MCP_POSTGRES_PASSWORD` do `.env`, e a `MCP_LANGUAGE` (`en`, `pt-BR` ou `es-419`) escolhe
-a língua das descrições de tabelas e colunas. Os textos que o modelo do host lê
+Ele abre o `data/lotofacil.duckdb`, que tem a gold e a silver e mais nada, só para
+leitura e com limite de 5 segundos por consulta. O DuckDB fica sem acesso a
+qualquer outro arquivo, à rede e a extensões, e as configurações dele ficam
+travadas, então uma consulta não consegue afrouxar nada disso.
+
+A `query_sql` não procura palavras proibidas no texto do SQL. É o DuckDB que diz se
+o texto é uma consulta só, e o limite de 500 linhas é aplicado por cima do
+resultado, seja qual for o texto. A consulta roda num processo separado, com limites
+impostos pelo sistema operacional, porque as configurações do DuckDB não seguram o
+tempo nem a memória em todos os casos: uma única chamada de função pode dormir além
+do limite de tempo ou alocar além do limite de memória. No Linux, o sistema limita o
+espaço de endereçamento do processo (2 GB), o tempo de CPU e o tamanho de qualquer
+arquivo que ele grave (zero). O macOS não aplica o limite do espaço de
+endereçamento, e o Windows não tem nenhum desses limites, então ali o limite de
+memória é mais fraco. Em todos os sistemas, o servidor encerra o processo quando o
+tempo acaba. O `tests/test_mcp_server.py` tenta contra o banco real todos os desvios
+que conhece. Com SQL livre, o modelo do host consegue calcular qualquer coisa, então
+ali as regras de base são um conselho ao host, e não algo que o servidor garanta.
+
+A `MCP_LANGUAGE` (`en`, `pt-BR` ou `es-419`), no ambiente ou no `.env`, escolhe a
+língua das descrições de tabelas e colunas. Os textos que o modelo do host lê
 trazem as regras de base: frequências e intervalos descrevem o passado e não dizem
 nada sobre o próximo sorteio. O código fica em `src/lotofacil/mcp_server/` e os
 testes em `tests/test_mcp_server.py` e em `tests/test_mcp_contract.py`, que confere só o
@@ -143,12 +148,11 @@ que um host MCP enxerga, seja qual for o banco de dados; os próximos passos est
 
 ## Imagem Docker
 
-A imagem `ghcr.io/nielsencampos/lotofacil` traz o projeto inteiro: o PostgreSQL
-19 com o banco já montado a partir do `data/raw/` (todas as camadas do dbt, com
-os testes passando, e o papel só de leitura) e o servidor MCP. Não há nada para
-instalar ou montar depois do pull; basta ter o Docker.
+A imagem `ghcr.io/nielsencampos/lotofacil` traz o servidor MCP e o arquivo do banco
+que está no repositório, o `data/lotofacil.duckdb`. Não há nada para instalar ou
+montar depois do pull; basta ter o Docker, e só esta parte do projeto usa Docker.
 
-Como servidor MCP, por stdio. O `-i` é obrigatório: sem ele o contêiner fica sem
+Ela conversa por stdio. O `-i` é obrigatório: sem ele o contêiner fica sem
 stdin e o servidor não ouve o host.
 
 ```bash
@@ -175,17 +179,11 @@ No Claude Desktop (`claude_desktop_config.json`):
 ```
 
 Um `-e MCP_LANGUAGE=pt-BR` (ou `es-419`) antes do nome da imagem escolhe a língua
-das descrições. O PostgreSQL só aceita conexões de dentro do próprio contêiner, e
-o `--rm` descarta o contêiner quando o host o fecha.
+das descrições, e o `--rm` descarta o contêiner quando o host o fecha.
 
-Como um PostgreSQL comum, para consultar as tabelas com as suas próprias
-ferramentas, publique a porta só em `127.0.0.1`: as senhas são os
-padrões públicos do `.env.example` (`lotofacil` para o dono e `lotofacil_reader`
-para o papel só de leitura).
-
-```bash
-docker run --rm -p 127.0.0.1:5432:5432 ghcr.io/nielsencampos/lotofacil:2.1.3
-```
+Para consultar as tabelas com as suas próprias ferramentas, você não precisa da
+imagem: abra o [`data/lotofacil.duckdb`](data/lotofacil.duckdb) em qualquer cliente
+do DuckDB.
 
 Tags:
 
@@ -199,22 +197,21 @@ A [página do pacote](https://github.com/nielsencampos/lotofacil/pkgs/container/
 lista as tags publicadas. O Docker continua usando a cópia que já baixou, então
 rode `docker pull` com a mesma tag para receber dados mais novos.
 
-O `Dockerfile` fixa todas as versões que usa (`postgres:19.0-trixie`, `uv`
-0.13.15, o `uv.lock` para o Python), e o Dependabot propõe as atualizações.
-Enquanto a imagem é montada, o `rebuild.sh` roda contra um PostgreSQL iniciado só
-para aquela etapa, com os testes do dbt, então uma montagem com erro nunca vira
-imagem. O CI monta a imagem em todo pull request, e o `docker/smoke_test.sh`
-conversa com ela como um host MCP faria (o job `docker`). O
-`.github/workflows/docker.yml` publica a imagem depois de cada merge na `main` que
-mude os dados, o código ou a imagem, então uma atualização dos dados volta a
-publicá-la no mesmo fluxo. A imagem tem cerca de 1,6 GB descompactada, quase tudo
-ocupado pelo PostgreSQL e pelo ambiente Python (o dbt monta o banco).
+O `Dockerfile` fixa todas as versões que usa (a imagem base, o `uv` e, pelo
+`uv.lock`, os pacotes Python), e o Dependabot propõe as atualizações. A imagem copia
+o arquivo pronto, sem montar o banco: ele só é gravado depois que todos os testes do
+dbt passam, e o CI confere se ele bate com o `data/raw/`. O CI monta a imagem em todo
+pull request, e o `docker/smoke_test.sh` conversa com ela como um host MCP faria (o
+job `docker`). A imagem é publicada pelo `.github/workflows/docker.yml` depois de cada
+merge na `main` que mude os dados, o código ou a imagem, então uma atualização dos
+dados volta a publicá-la no mesmo fluxo.
 
 ## Arquitetura
 
 ```
-Caixa API  -->  data/raw/*.json  -->  transient.raw (Postgres)  -->  bronze  -->  silver  -->  gold
-   (update.sh)                          (load.sh)                       (dbt)      (dbt)     (dbt)
+Caixa API --> data/raw/*.json --> transient.raw --> bronze --> silver --> gold --> data/lotofacil.duckdb
+       update.sh             load               dbt        dbt        dbt    publish
+                                  |-------- dbt/target/build.duckdb ---------|
 ```
 
 - **Fonte**: `https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil/{contest_number}`
@@ -226,9 +223,15 @@ Caixa API  -->  data/raw/*.json  -->  transient.raw (Postgres)  -->  bronze  -->
   atualizador pergunta à API qual é o último concurso e busca os que faltam, do
   primeiro ainda não salvo até ele. Um erro da API é uma falha, não o fim da
   lista.
-- **PostgreSQL**: roda no Docker. `transient.raw` guarda o JSON de cada
-  concurso, sem alteração, numa coluna `JSONB`, com o número do concurso como
-  chave.
+- **DuckDB**: o banco é um arquivo, sem servidor para subir. São dois:
+  - `dbt/target/build.duckdb` é o arquivo de trabalho, com todas as camadas. O
+    `rebuild.sh` o cria do zero, e o git o ignora.
+  - `data/lotofacil.duckdb` fica commitado e só tem a silver e a gold (5,8 MB). É
+    este que o relatório, os notebooks e o servidor MCP leem. O `lotofacil publish`
+    o grava a partir do arquivo de trabalho, depois que todos os testes do dbt
+    passam.
+- **`transient.raw`**: o JSON de cada concurso, numa coluna `JSON`, com o número do
+  concurso como chave. Quem carrega é o Python (`lotofacil load`), não o dbt.
 - **dbt (camada bronze)**: uma tabela por atributo do JSON que tem dado de
   verdade, com tipos e nomes em inglês, mas sem regra de negócio, joins ou
   colunas derivadas:
@@ -255,18 +258,16 @@ Caixa API  -->  data/raw/*.json  -->  transient.raw (Postgres)  -->  bronze  -->
     cada reajuste. A API não manda o preço; o relatório precisa dele para o
     valor de uma aposta.
 
-  Toda tabela e todo seed da camada bronze tem chave primária garantida no
-  PostgreSQL (um post-hook `alter table` depois de cada build; veja
-  `dbt/dbt_project.yml` e o `config(post_hook=...)` de cada modelo). As
-  chaves compostas são verificadas por um pequeno teste genérico customizado
-  (`unique_combination_of_columns`, em `dbt/macros/`), porque o teste
-  `unique` nativo do dbt só cobre uma coluna.
+  Toda tabela e todo seed da camada bronze tem chave primária, garantida por
+  testes do dbt: `not_null` com `unique` ou, nas chaves compostas, com um
+  pequeno teste genérico customizado (`unique_combination_of_columns`, em
+  `dbt/macros/`), porque o teste `unique` nativo do dbt só cobre uma coluna.
   A camada bronze não tem chaves estrangeiras; a silver tem (veja abaixo).
   Toda tabela e coluna tem descrição em inglês nos arquivos yml do dbt, e o
-  `persist_docs` grava essas descrições no PostgreSQL como `COMMENT ON
-  TABLE`/`COMMENT ON COLUMN` de verdade (visíveis com `\d+` no psql).
-  `transient.raw` não é gerenciada pelo dbt, então os comentários dela ficam
-  direto em `sql/schema.sql`.
+  `persist_docs` grava essas descrições no banco como comentários de verdade,
+  que `duckdb_tables()` e `duckdb_columns()` listam. `transient.raw` não é
+  gerenciada pelo dbt, então os comentários dela ficam direto em
+  `sql/schema.sql`.
 
 - **dbt (camada silver)**: um esquema estrela construído a partir da camada bronze,
   limpo e renomeado segundo o glossário abaixo.
@@ -286,19 +287,18 @@ Caixa API  -->  data/raw/*.json  -->  transient.raw (Postgres)  -->  bronze  -->
       fact_winning_municipalities }o--|| dim_location : dim_location_id
   ```
 
-  - **Chaves**: toda dimensão tem uma chave primária `dim_*_id` e todo fato
-    uma `fact_*_id`; os fatos só apontam para as dimensões via `dim_*_id`
-    (nada de datas soltas ou nomes repetidos). A chave natural de cada
-    tabela continua garantida como `UNIQUE`. Os ids são o próprio número
-    natural quando ele existe (`dim_contest_id` = número do concurso,
-    `dim_ball_id` = número da dezena), `yyyymmdd` para `dim_date_id`, e um
-    md5 numérico e determinístico da chave natural para `dim_location_id` e
-    os `fact_*_id` (`dbt/macros/numeric_md5.sql`). Ao contrário do
-    `row_number()`, eles não mudam entre um rebuild e outro, e ficam abaixo
-    de 2^53, então JavaScript, Excel e ferramentas de BI não arredondam.
-    Cada `fact_*_id` usa só o grão no hash (por exemplo, concurso + posição
-    no sorteio, não a dezena), então um resultado corrigido não muda o id da
-    linha.
+  - **Chaves**: toda dimensão tem uma chave primária `dim_*_id` e todo fato uma
+    `fact_*_id`; os fatos só apontam para as dimensões via `dim_*_id` (nada de
+    datas soltas ou nomes repetidos). A chave natural de cada tabela continua
+    única. Os ids são o próprio número natural quando ele existe
+    (`dim_contest_id` = número do concurso, `dim_ball_id` = número da dezena),
+    `yyyymmdd` para `dim_date_id`, e um md5 numérico e determinístico da chave
+    natural para `dim_location_id` e os `fact_*_id`
+    (`dbt/macros/numeric_md5.sql`). Ao contrário do `row_number()`, eles não
+    mudam entre um rebuild e outro, e ficam abaixo de 2^53, então JavaScript,
+    Excel e ferramentas de BI não arredondam. Cada `fact_*_id` usa só o grão no
+    hash (por exemplo, concurso + posição no sorteio, não a dezena), então um
+    resultado corrigido não muda o id da linha.
   - **CTEs de importação**: todo modelo traz cada tabela que lê numa CTE
     própria no início do `with` (com o nome da origem e só as colunas
     usadas), e faz os joins e agregações em cima dessas CTEs, nunca em cima
@@ -313,16 +313,16 @@ Caixa API  -->  data/raw/*.json  -->  transient.raw (Postgres)  -->  bronze  -->
     inclusive de feriados nacionais (do seed `holidays`).
     A `dim_contest` aponta para ela duas vezes (`draw_dim_date_id`,
     `next_draw_dim_date_id`), uma dimensão com papéis diferentes.
-  - **Normalização de texto** (`dbt/macros/normalize_texts.sql`): maiúsculas
-    + trim + unaccent (o `unaccent` do Postgres, criado por um hook
-    `on-run-start`), campos vazios preenchidos com `---NAO INFORMADO---`,
-    vendas online (`--`/`XX`, "canal eletrônico") padronizadas como `XX`,
-    siglas truncadas `C`/`G` corrigidas para `CE`/`GO`, e erros de digitação
-    e variantes conhecidas dos locais de sorteio mapeados para 5 nomes
-    canônicos (um local em branco vira `---NAO INFORMADO---`; as apostas
-    ganhadoras, que não têm local, recebem `---NAO SE APLICA---`). Um teste
-    `accepted_values` em `dim_location.location_nm` falha quando aparece um
-    local novo, ainda não mapeado, para que ele seja tratado de forma
+  - **Normalização de texto** (`dbt/macros/normalize_texts.sql`): maiúsculas +
+    trim + o `strip_accents()` do DuckDB, com ordinais, travessões e aspas
+    curvas trocados por caracteres simples, campos vazios preenchidos com
+    `---NAO INFORMADO---`, vendas online (`--`/`XX`, "canal eletrônico")
+    padronizadas como `XX`, siglas truncadas `C`/`G` corrigidas para `CE`/`GO`,
+    e erros de digitação e variantes conhecidas dos locais de sorteio mapeados
+    para 5 nomes canônicos (um local em branco vira `---NAO INFORMADO---`; as
+    apostas ganhadoras, que não têm local, recebem `---NAO SE APLICA---`). Um
+    teste `accepted_values` em `dim_location.location_nm` falha quando aparece
+    um local novo, ainda não mapeado, para que ele seja tratado de forma
     consciente. Os mesmos macros são usados por todos os modelos que mexem
     nessas colunas; senão os joins entre eles deixariam de bater sem nenhum
     aviso.
@@ -334,11 +334,11 @@ Caixa API  -->  data/raw/*.json  -->  transient.raw (Postgres)  -->  bronze  -->
     `bronze`, `silver`, `gold`, `dim`, `fact`, `cube`, `similarity`,
     `frequency`, `gap`, `quintet`, `dictionary` (os seeds); por exemplo,
     `dbt run --select tag:dim` ou `dbt build --select tag:silver,tag:fact`.
-  - Chaves primárias, chaves únicas e chaves estrangeiras são todas
-    garantidas no PostgreSQL por post-hooks. As constraints que criam índice
-    ficam sem nome de propósito: o dbt reconstrói a tabela ao lado da antiga
-    e o hook roda antes de a antiga ser apagada, então um índice com nome
-    fixo colide (nomes de índice são únicos por schema).
+  - Chaves primárias, únicas e estrangeiras (24, 10 e 11, somando todas as
+    camadas) são garantidas por testes do dbt, não por constraints no banco: os
+    índices que o DuckDB cria para elas levariam o arquivo commitado de 5,8 MB
+    para 18,9 MB. Uma chave quebrada faz o `rebuild.sh` falhar antes de o
+    arquivo ser publicado.
 
 - **dbt (camada gold)**: tabelas construídas só a partir da silver e
   pensadas para quem vai ler os dados, não para a modelagem, cada uma
@@ -352,31 +352,26 @@ Caixa API  -->  data/raw/*.json  -->  transient.raw (Postgres)  -->  bronze  -->
   `ball_quintets` tem uma linha por combinação possível de 5 dezenas, com
   quantos concursos sortearam as 5 juntas.
 
-Buscar e carregar são dois serviços independentes: o `update.sh` só fala com
-a API da Caixa e grava em `data/raw/` (sem precisar de Docker ou
-PostgreSQL); o `load.sh` só lê `data/raw/` e grava no PostgreSQL. Só o
-PostgreSQL roda no Docker. O pipeline em Python e o dbt rodam localmente
-via [uv](https://docs.astral.sh/uv/) e se conectam ao banco pela porta que
-o Docker publica em `localhost`.
+Buscar e montar são passos independentes: o `update.sh` só fala com a API da Caixa
+e grava em `data/raw/`; o `rebuild.sh` só lê `data/raw/` e grava os dois arquivos do
+banco. Tudo roda na sua máquina via [uv](https://docs.astral.sh/uv/), sem Docker e
+sem servidor.
 
-Como `data/raw/` é a fonte da verdade e nada no Postgres é incremental (toda
-tabela e todo seed da camada bronze é reconstruído do zero a cada execução), dá
-para derrubar o PostgreSQL sempre que ele não estiver em uso
-(`docker compose down -v` apaga tudo, inclusive o volume) e trazê-lo de
-volta com `./rebuild.sh`, sem perder nada.
+`data/raw/` é a fonte da verdade e nada é incremental: toda execução refaz todas as
+tabelas do zero. Dá para apagar os dois arquivos do banco quando quiser; o
+`./rebuild.sh` traz os dois de volta.
 
 ## Estrutura do projeto
 
 ```
 data/raw/               JSON brutos baixados da API (1.json, 2.json, ...)
-src/lotofacil/          Pacote Python: cliente da API, busca/carga, CLI
+data/lotofacil.duckdb   O banco: silver e gold, gravado pelo lotofacil publish
+src/lotofacil/          Pacote Python: cliente da API, busca/carga/publicação, relatório, servidor MCP, CLI
 sql/schema.sql          DDL da tabela transient.raw
 dbt/                    Projeto dbt Core (modelos bronze + silver + gold, seeds, macros)
-docker-compose.yml      Serviço do PostgreSQL
-Dockerfile              Imagem com o banco montado e o servidor MCP (docker/: ponto de entrada, smoke test)
-update.sh               Busca concursos novos para data/raw/ (sem Docker)
-load.sh                 Carrega data/raw/ na transient.raw do PostgreSQL
-rebuild.sh              load.sh + dbt seed/run/test: rebuild completo num passo só
+Dockerfile              Imagem com o servidor MCP e o arquivo do banco (docker/: os scripts dela e o smoke test)
+update.sh               Busca concursos novos para data/raw/
+rebuild.sh              lotofacil load + dbt build + lotofacil publish: rebuild completo num passo só
 scripts/                Geradores do dicionário de dados e dos notebooks, checagem dos documentos em pt-BR e es-419 com o LanguageTool
 tests/                  Testes (pytest) das estatísticas e da formatação do relatório, dos clientes da API e dos feriados (HTTP simulado, sem rede) e do servidor MCP
 notebooks/              O relatório de estatísticas passo a passo, um notebook Jupyter por língua (gerados)
@@ -389,26 +384,23 @@ CLAUDE.md               Regras do projeto para assistentes de IA
 .pre-commit-config.yaml Checagens que rodam a cada commit e no CI
 .github/workflows/      CI (lint, text, dbt, docker), Pages, a imagem Docker, a atualização manual dos dados
 .actrc                  Fixa a imagem do runner para rodar o CI localmente com act
-.env                    Credenciais e host locais (no .gitignore)
+.env                    Configurações locais, opcional (no .gitignore)
 ```
 
 ## Requisitos
 
-- Docker e Docker Compose (para o PostgreSQL)
-- [uv](https://docs.astral.sh/uv/) (roda o pipeline em Python e o dbt)
+- [uv](https://docs.astral.sh/uv/) (roda o pipeline em Python e o dbt). O DuckDB vem
+  como pacote Python, sem mais nada para instalar.
+- Docker, só para usar a [imagem Docker](#imagem-docker) ou o
+  [`act`](#rodando-localmente-com-o-act).
 
 ## Primeiros passos
 
-1. Copie o arquivo de ambiente e ajuste se precisar:
+O banco está no repositório, então, logo depois do clone, o `data/lotofacil.duckdb` já
+pode ser lido pelo relatório, pelos notebooks, pelo servidor MCP ou por qualquer
+cliente do DuckDB. Para trazer concursos novos e montar o banco de novo:
 
-   ```bash
-   cp .env.example .env
-   ```
-
-   O `.env` guarda as credenciais e o host do banco e está no `.gitignore`;
-   nunca faça commit dele.
-
-2. Busque os concursos novos:
+1. Busque os concursos novos:
 
    ```bash
    ./update.sh
@@ -420,39 +412,44 @@ CLAUDE.md               Regras do projeto para assistentes de IA
    ganhadoras ou a data do próximo sorteio, por exemplo) fica para a próxima
    execução, e um erro da API faz o comando falhar, em vez de parecer que não
    há nada novo. Rode de novo quando quiser para pegar os concursos sorteados
-   depois (veja [Atualizando os dados](#atualizando-os-dados)). Não precisa do
-   PostgreSQL.
+   depois (veja [Atualizando os dados](#atualizando-os-dados)).
 
-3. Carregue tudo no PostgreSQL e construa os modelos:
+2. Monte todas as camadas e publique o banco:
 
    ```bash
    ./rebuild.sh
    ```
 
-   Sobe o contêiner `db` (se ainda não estiver rodando), cria o schema e a
-   tabela `transient.raw`, (re)carrega todos os JSON de `data/raw/` e depois
-   roda `dbt seed`, `dbt run` e `dbt test`. Pode rodar de novo quando
-   quiser, inclusive logo depois de apagar o PostgreSQL por completo (veja
-   abaixo).
+   Carrega todos os JSON de `data/raw/` num arquivo de trabalho novo, roda o
+   `dbt build` (seeds, modelos e testes) e, só se todos os testes passarem, grava a
+   silver e a gold em `data/lotofacil.duckdb`. Se algo falhar, o arquivo publicado
+   fica como estava. Pode rodar de novo quando quiser.
+
+   Os bytes do arquivo publicado mudam a cada execução, mesmo quando as tabelas não
+   mudam. Se você não mexeu em dados, modelos nem descrições, desfaça a mudança com
+   `git restore data/lotofacil.duckdb` em vez de fazer commit dela.
+
+As configurações (caminhos, endereços das APIs, língua do servidor MCP) têm valores
+padrão que já funcionam. Para mudar alguma, copie o `.env.example` para `.env`, que
+está no `.gitignore`.
 
 > [!NOTE]
-> **Atualizando para a versão 2.0.0?** O banco agora é o PostgreSQL 19, que não consegue
-> abrir a pasta de dados que uma versão anterior deixou no volume `pgdata`, então o
-> `./rebuild.sh` para na subida do contêiner. Apague o volume com `docker compose down -v` e
-> rode o `./rebuild.sh` de novo: nada se perde, porque tudo volta a partir de `data/raw/`.
+> **Atualizando para a versão 3.0.0?** O DuckDB entrou no lugar do PostgreSQL, então o
+> projeto não usa mais contêiner nem servidor de banco. Remova o que a versão antiga
+> deixou: rode `docker compose down -v` antes de atualizar o código ou, se já atualizou,
+> apague à mão o contêiner `db` e o volume `pgdata` (`docker ps -a` e `docker volume ls`
+> mostram os nomes deles). Nada se perde: tudo vem de `data/raw/`.
 >
-> A porta agora também só é publicada em `127.0.0.1`, então o banco não pode ser acessado
-> de outra máquina. O `./rebuild.sh` (pelo `lotofacil init-db`) também cria o papel
-> `lotofacil_reader`, que o servidor MCP usa. A pasta `workspace/` e o notebook de rascunho
-> dela saíram: os notebooks do relatório, em `notebooks/`, ficam no lugar deles.
+> O `load.sh`, o `lotofacil init-db` e o papel `lotofacil_reader` não existem mais, e as
+> linhas `POSTGRES_*` e `MCP_POSTGRES_PASSWORD` do `.env` são ignoradas. A imagem Docker
+> não serve mais um PostgreSQL na porta 5432: ela só tem o servidor MCP.
 
 ## Referência da CLI
 
-O `update.sh`, o `load.sh` e o `rebuild.sh` cobrem os casos comuns, mas cada
+O `update.sh` e o `rebuild.sh` cobrem os casos comuns, mas cada
 passo também pode ser chamado direto com `uv run lotofacil <comando>`:
 
 ```bash
-uv run lotofacil init-db                        # cria o schema/tabela transient.raw
 uv run lotofacil update                         # busca concursos novos + carrega tudo o que está em data/raw/
 uv run lotofacil update --skip-load             # só busca concursos novos (o que o update.sh roda)
 
@@ -460,7 +457,9 @@ uv run lotofacil fetch --contest 3783           # busca um concurso específico
 uv run lotofacil fetch --start 3700 --end 3783  # busca um intervalo
 uv run lotofacil fetch --latest                 # busca só o concurso mais recente
 
-uv run lotofacil load                           # (re)carrega todos os JSON de data/raw/ (o que o load.sh roda)
+uv run lotofacil load                           # carrega todos os JSON de data/raw/ no arquivo de trabalho
+uv run lotofacil publish                        # grava a silver e a gold, como o dbt montou, em data/lotofacil.duckdb
+uv run lotofacil publish --check                # não grava nada; falha se as tabelas dos dois arquivos forem diferentes
 
 uv run lotofacil holidays                       # refaz dbt/seeds/holidays.csv a partir da BrasilAPI
 
@@ -473,7 +472,7 @@ uv run --extra mcp lotofacil mcp                # serve a gold e a silver a um h
 
 | Camada  | Modelo                      | Grão                                         | Chave primária                        |
 |---------|-----------------------------|----------------------------------------------|---------------------------------------|
-| raw     | `transient.raw`             | uma linha por concurso (JSONB)               | `contest_number`                      |
+| raw     | `transient.raw`             | uma linha por concurso (JSON)                | `contest_number`                      |
 | bronze  | `draws`                     | uma linha por concurso, só atributos escalares, tipados | `contest_number`           |
 | bronze  | `ball_draws`                | uma linha por concurso x posição no sorteio (1-15), tipada | `(contest_number, draw_order)` |
 | bronze  | `prize_tiers`               | uma linha por concurso x faixa de prêmio, tipada | `(contest_number, prize_tier_number)` |
@@ -585,14 +584,14 @@ uv sync --group notebook
 uv run jupyter lab               # depois abra notebooks/report.pt-BR.ipynb, .en ou .es-419
 ```
 
-As configurações de conexão vêm do `.env`. Os notebooks são escritos pelo
+Eles leem o `data/lotofacil.duckdb`. Os notebooks são escritos pelo
 `scripts/notebooks.py`: as células de código ficam nele mesmo, o Markdown no
 `scripts/notebooks.pt-BR.toml` (e no `.en` e no `.es-419`), e as descrições das
 tabelas vêm dos arquivos yml do dbt. Mude esses arquivos, não os `.ipynb`, e
-depois reescreva e rode os três contra o banco montado:
+depois reescreva e rode os três:
 
 ```bash
-uv run python scripts/notebooks.py           # precisa do banco (./rebuild.sh)
+uv run python scripts/notebooks.py           # lê o data/lotofacil.duckdb
 uv run python scripts/notebooks.py --check   # o que o pre-commit roda: não precisa de banco
 ```
 
@@ -601,12 +600,10 @@ uv run python scripts/notebooks.py --check   # o que o pre-commit roda: não pre
 
 Duas armadilhas ao explorar o banco a partir de um notebook:
 
-- O `psycopg` abre uma transação na primeira consulta, e uma transação
-  aberta mantém um lock nas tabelas que leu. Isso trava o `dbt run`, que
-  precisa de um lock exclusivo para trocar uma tabela. Use
-  `psycopg.connect(..., autocommit=True)` ou chame `conn.commit()` depois das
-  consultas.
-- O `load.sh` e o `update.sh` sincronizam com `uv sync --inexact`, então não
+- Abra o arquivo com `duckdb.connect("data/lotofacil.duckdb", read_only=True)`.
+  Vários processos podem ler ao mesmo tempo, mas uma única conexão aberta para
+  escrita bloqueia todos os outros, inclusive o servidor MCP.
+- O `update.sh` e o `rebuild.sh` sincronizam com `uv sync --inexact`, então não
   removem o grupo `notebook`; um `uv sync` puro remove.
 
 ## Lint
@@ -625,7 +622,7 @@ atualizadas:
 - **Ruff** faz o lint e a formatação do Python, com linhas de até 100
   caracteres, inclusive das células de código de `notebooks/`. `data/` (JSON
   brutos) fica de fora.
-- **sqlfluff** faz o lint dos modelos e testes do dbt (dialeto PostgreSQL,
+- **sqlfluff** faz o lint dos modelos e testes do dbt (dialeto DuckDB,
   templater jinja com as funções nativas do dbt, então não precisa de banco):
   palavras-chave em minúsculas, `as` explícito nos aliases, 100 colunas.
   `uv run sqlfluff fix <arquivo>` corrige a maioria dos casos. Os laços Jinja que
@@ -663,17 +660,15 @@ acrescentam o extra `mcp`, e o `dbt`, o grupo `notebook`), então uma mudança n
   nenhuma saída tem um caminho local), depois `uv run pytest`.
 - **`text`**: sobe o LanguageTool (guardado em cache entre as execuções) e
   confere os documentos em português e em espanhol com o `scripts/check_text.py`.
-- **`dbt`**: sobe um contêiner de serviço `postgres:19-alpine` e roda
-  `lotofacil init-db` + `lotofacil load` (carregando os JSON já commitados em
-  `data/raw/`, sem chamar a API da Caixa), seguidos de `dbt seed`,
-  `dbt run` e `dbt test`, depois `uv run pytest -m database` (o papel só de
-  leitura e as tools do servidor MCP contra o banco construído), o
-  `lotofacil report --check`, para que o relatório commitado sempre bata com
-  os dados, e, por fim, o `scripts/notebooks.py`, que roda os três notebooks
+- **`dbt`**: monta e testa todas as camadas a partir dos JSON já commitados em
+  `data/raw/` (sem chamar a API da Caixa), confere com o `lotofacil publish --check`
+  se o `data/lotofacil.duckdb` commitado tem as mesmas tabelas e depois roda o
+  `uv run pytest -m database` (as tools e os limites do servidor MCP contra o banco
+  real), o `lotofacil report --check`, para que o relatório commitado sempre bata
+  com os dados, e, por fim, o `scripts/notebooks.py`, que roda os três notebooks
   do relatório do começo ao fim e falha em qualquer erro (as saídas não são
   comparadas).
-- **`docker`**: monta a [imagem Docker](#imagem-docker) (que roda o
-  `rebuild.sh` e todos os testes do dbt dentro dela) e roda o
+- **`docker`**: monta a [imagem Docker](#imagem-docker) e roda o
   `docker/smoke_test.sh`, uma conversa MCP por stdio com o contêiner. Nada é
   publicado.
 
@@ -691,13 +686,15 @@ Os concursos novos entram à mão, a partir de uma máquina no Brasil:
 
 ```bash
 ./update.sh                      # busca os concursos novos para data/raw/
-./rebuild.sh                     # carrega, monta e testa tudo
+./rebuild.sh                     # monta, testa e publica o data/lotofacil.duckdb
 uv run lotofacil report          # gera o docs/report/ de novo
 uv run python scripts/notebooks.py   # roda os notebooks/ de novo
 ```
 
-Depois, faça commit de `data/raw/`, `docs/report/` e `notebooks/` numa branch e abra um pull
-request; o Pages publica o relatório quando o pull request entrar na `main`.
+Depois, faça commit de `data/raw/`, `data/lotofacil.duckdb`, `docs/report/` e `notebooks/`
+numa branch e abra um pull request; o Pages publica o relatório quando o pull request
+entrar na `main`. Faça commit do arquivo do banco uma vez só por atualização: cada versão
+dele soma de 0,2 a 0,35 MB ao histórico do git.
 
 > [!NOTE]
 > **A atualização agendada está desligada.** A versão 1.2.0 trouxe o
@@ -740,7 +737,7 @@ configuração, feita uma vez:
    passo por último: uma imagem `<versão>-c<concurso>` é publicada uma única vez,
    então o que entrar depois dela só ganha uma tag fixa com uma versão nova ou um
    concurso novo.
-3. Espere o workflow `Docker image` terminar na `main` (de 20 a 35 minutos). Até lá, os
+3. Espere o workflow `Docker image` terminar na `main`. Até lá, os
    comandos do README apontam para uma tag que ainda não existe.
 4. Confira na
    [página do pacote](https://github.com/nielsencampos/lotofacil/pkgs/container/lotofacil)
@@ -766,18 +763,12 @@ O `.actrc` fixa a imagem do runner (`catthehacker/ubuntu:act-latest`) para o
 maioria das GitHub Actions (como a `actions/checkout`) é escrita em JS; isso
 é esperado, não sinal de configuração errada.
 
-O Postgres do job `dbt` usa a porta 5432 do host, a mesma do nosso
-contêiner `db`. Pare o contêiner antes (`docker compose stop db`), ou o
-`act` falha com "port is already allocated". Depois, suba de novo com
-`docker compose up -d db`.
-
 ## Dependabot
 
-O `.github/dependabot.yml` mantém quatro ecossistemas atualizados toda semana:
-`uv` (`pyproject.toml` e `uv.lock` juntos), `github-actions`
-(`.github/workflows/`), `docker-compose` (a imagem do Postgres) e `docker` (as
-imagens que servem de base para o `Dockerfile`). Ele roda
-na infraestrutura do próprio GitHub, não no CI.
+O `.github/dependabot.yml` mantém três ecossistemas atualizados toda semana:
+`uv` (`pyproject.toml` e `uv.lock` juntos), `github-actions` (`.github/workflows/`)
+e `docker` (as imagens que servem de base para o `Dockerfile`). Ele roda na
+infraestrutura do próprio GitHub, não no CI.
 
 Também dá para simular uma rodada localmente com a
 [Dependabot CLI](https://github.com/dependabot/cli) (também baseada em
