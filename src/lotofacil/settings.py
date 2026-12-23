@@ -14,8 +14,8 @@ class Settings(BaseSettings):
     current folder, so the commands are meant to run from the repository's root.
 
     Attributes:
-        lotofacil_db_path: The committed DuckDB file, with gold and silver only, which the report,
-            the notebooks and the MCP server read.
+        lotofacil_db_path: The committed DuckDB file, with gold and silver only, which the report
+            and the MCP server read. The notebooks always open the default path.
         lotofacil_build_path: The work file dbt builds, with every layer. Git ignores it.
         lotofacil_api_base_url: Caixa API endpoint, without a trailing slash. A contest is
             `<url>/<number>`.

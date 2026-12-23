@@ -152,13 +152,13 @@ It talks over stdio. The `-i` is required: without it the container
 gets no stdin and the server cannot hear the host.
 
 ```bash
-docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.3 mcp
+docker run -i --rm ghcr.io/nielsencampos/lotofacil:3.0.0 mcp
 ```
 
 In Claude Code:
 
 ```bash
-claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:2.1.3 mcp
+claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:3.0.0 mcp
 ```
 
 In Claude Desktop (`claude_desktop_config.json`):
@@ -168,7 +168,7 @@ In Claude Desktop (`claude_desktop_config.json`):
   "mcpServers": {
     "lotofacil": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:2.1.3", "mcp"]
+      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:3.0.0", "mcp"]
     }
   }
 }
@@ -184,8 +184,8 @@ Tags:
 
 | Tag | What it is |
 |---|---|
-| `2.1.3` | Version 2.1.3 with the latest data published for it: the one in the commands above. |
-| `2.1.3-c<contest>` | Version 2.1.3 with the data up to that contest. Published once and never changed: use it to pin the data too. |
+| `3.0.0` | Version 3.0.0 with the latest data published for it: the one in the commands above. |
+| `3.0.0-c<contest>` | Version 3.0.0 with the data up to that contest. Published once and never changed: use it to pin the data too. |
 | `latest` | The latest version and data. |
 
 The [package page](https://github.com/nielsencampos/lotofacil/pkgs/container/lotofacil)

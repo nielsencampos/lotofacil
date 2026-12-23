@@ -1,6 +1,6 @@
 [project]
 name = "lotofacil"
-version = "2.1.3"
+version = "3.0.0"
 description = "Descriptive stats for Lotofácil, a Brazilian lottery: dbt medallion on DuckDB, trilingual report, read-only MCP."
 readme = "README.md"
 requires-python = ">=3.12"
