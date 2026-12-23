@@ -10,7 +10,14 @@ from lotofacil.settings import settings
 
 
 def _strip_null_bytes(value):
-    """Recursively remove NUL characters, which PostgreSQL's JSONB type rejects."""
+    """Remove NUL characters, which PostgreSQL's JSONB type rejects, from a JSON value.
+
+    Args:
+        value: Any parsed JSON value. Objects and lists are searched to any depth.
+
+    Returns:
+        The same value with NULs removed from its strings. The keys of objects are left as they are.
+    """
     if isinstance(value, str):
         return value.replace("\x00", "")
     if isinstance(value, dict):
@@ -31,7 +38,10 @@ class NoContestsError(RuntimeError):
 
 
 def _row(path: Path) -> dict:
-    """The parameters of one JSON file's row in `transient.raw`."""
+    """Read one JSON file as the parameters of `_INSERT_SQL`.
+
+    The contest number comes from the payload's `numero`, not from the file's name.
+    """
     payload = _strip_null_bytes(json.loads(path.read_text(encoding="utf-8")))
     return {"contest_number": int(payload["numero"]), "payload": json.dumps(payload)}
 
@@ -41,10 +51,21 @@ def load_directory(data_dir: Path | None = None) -> list[int]:
 
     One transaction empties the table and inserts every file, so the table always holds
     exactly what `data_dir` holds: a file removed from it does not survive in the database,
-    and a failure halfway leaves the previous contents. Returns the contest numbers loaded.
+    and a failure halfway leaves the previous contents. The schema is created first when missing.
 
-    Raises NoContestsError, and leaves the table as it was, when `data_dir` has no JSON file: a
-    mistyped or relative path, not a request to empty the table.
+    Args:
+        data_dir: Folder to read, without its subfolders. None uses the one in the settings.
+
+    Returns:
+        The contest numbers loaded, in the order of the file names as text (1, 10, 100...).
+
+    Raises:
+        NoContestsError: `data_dir` has no JSON file: a mistyped or relative path, not a request
+            to empty the table, which is left as it was.
+        json.JSONDecodeError: A file is not valid JSON. The table is left as it was.
+        KeyError: A file has no `numero`. The table is left as it was.
+        psycopg.Error: PostgreSQL cannot be reached or refuses a row, such as a contest that two
+            files hold.
     """
     data_dir = data_dir or settings.lotofacil_data_dir
     rows = [_row(path) for path in sorted(data_dir.glob("*.json"))]

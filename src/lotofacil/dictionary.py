@@ -23,6 +23,16 @@ META_KEYS = {"pt-BR": "description_pt_br", "es-419": "description_es_419"}
 
 @dataclass
 class Table:
+    """A table of the database as the yml files describe it.
+
+    Attributes:
+        schema: Database schema: `transient`, `bronze`, `silver` or `gold`.
+        name: Table name, without the schema.
+        seed: Whether dbt loads it from a CSV file in dbt/seeds.
+        text: Description of the table by language, for every language in `LANGUAGES`.
+        columns: The columns in file order, each as its name and its descriptions by language.
+    """
+
     schema: str
     name: str
     seed: bool
@@ -31,14 +41,31 @@ class Table:
 
 
 def texts(node: dict) -> dict[str, str]:
-    """A yml node's description in every language, empty where it has none."""
+    """Read a yml node's description in every language.
+
+    Args:
+        node: A source table, model, seed or column, as parsed from a dbt yml file.
+
+    Returns:
+        The descriptions by language, without surrounding blanks. A language the node has no
+        description in gets an empty string.
+    """
     meta = (node.get("config") or {}).get("meta") or {}
     text = {"en": (node.get("description") or "").strip()}
     return text | {lang: (meta.get(key) or "").strip() for lang, key in META_KEYS.items()}
 
 
 def describe(node: dict, where: str, errors: list[str]) -> dict[str, str]:
-    """The descriptions of a yml node in every language, recording any that is missing."""
+    """Read a yml node's description in every language and record the ones it lacks.
+
+    Args:
+        node: A source table, model, seed or column, as parsed from a dbt yml file.
+        where: What to call the node in an error, such as `dbt/models/gold/_x.yml: table.column`.
+        errors: List that gets one message for each missing description.
+
+    Returns:
+        The same as `texts`: the missing descriptions are empty strings.
+    """
     text = texts(node)
     labels = {"en": "description"} | {lang: f"config.meta.{k}" for lang, k in META_KEYS.items()}
     for lang, label in labels.items():
@@ -48,8 +75,16 @@ def describe(node: dict, where: str, errors: list[str]) -> dict[str, str]:
 
 
 def read_tables(errors: list[str] | None = None) -> list[Table]:
-    """Every source, model and seed in the dbt yml files, in file order (bronze, gold, silver,
-    then the seeds). A missing description is added to `errors` when given."""
+    """Read every source, model and seed described in the dbt yml files.
+
+    Args:
+        errors: List that gets one message for each missing description, for a caller that
+            requires them all. None ignores them.
+
+    Returns:
+        The tables in file order: the bronze models, transient, gold, silver, then the seeds,
+        whose schema is bronze too.
+    """
     errors = [] if errors is None else errors
     tables = []
     for path in sorted(DBT.glob("models/*/_*.yml")) + sorted(DBT.glob("seeds/_*.yml")):

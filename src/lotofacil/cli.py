@@ -1,4 +1,9 @@
-"""Command-line interface for the Lotofacil data pipeline."""
+"""Command-line interface for the Lotofacil data pipeline.
+
+Typer prints each command's docstring in `lotofacil <command> --help`, so those are plain prose
+and each parameter is explained in its own `help=` text. A failure a command foresees prints one
+line to stderr and exits with code 1; wrong options exit with code 2.
+"""
 
 from __future__ import annotations
 
@@ -37,6 +42,23 @@ def fetch(
 def _fetch(
     contest: int | None, start: int | None, end: int | None, latest: bool, data_dir: Path | None
 ) -> None:
+    """Save what the `fetch` options ask for and print where it went.
+
+    The first option that applies wins: `latest`, then `contest`, then `start` with `end`.
+
+    Args:
+        contest: Single contest to fetch. A file already saved for it is replaced.
+        start: First contest of a range, inclusive.
+        end: Last contest of a range, inclusive. Contests of the range already saved are skipped.
+        latest: Whether to fetch only the most recent contest.
+        data_dir: Folder of the JSON files. None uses the one in the settings.
+
+    Raises:
+        typer.BadParameter: No option says what to fetch, or a range lacks one of its ends.
+        IncompleteContestError: The API has not published a contest in full yet. The contests of
+            the range before it stay saved.
+        httpx.HTTPError: The API could not be reached or answered with an error status.
+    """
     if latest:
         path = fetch_module.save_latest(data_dir)
         typer.echo(f"Saved latest contest to {path}")

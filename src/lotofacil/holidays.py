@@ -24,7 +24,19 @@ FIRST_YEAR = 2003
 
 
 def fetch_holidays(year: int) -> list[dict]:
-    """Fetch the national holidays of one year, as returned by BrasilAPI."""
+    """Fetch the national holidays of one year from BrasilAPI.
+
+    Args:
+        year: Four-digit year.
+
+    Returns:
+        One object per holiday as BrasilAPI sent it, with at least `date` (YYYY-MM-DD) and `name`
+        (in Portuguese).
+
+    Raises:
+        httpx.HTTPStatusError: BrasilAPI answered with an error status.
+        httpx.RequestError: BrasilAPI could not be reached or took longer than 30 seconds.
+    """
     response = httpx.get(
         f"{settings.holidays_api_base_url}/{year}", timeout=_TIMEOUT, follow_redirects=True
     )
@@ -39,10 +51,21 @@ def _normalize(text: str) -> str:
 
 
 def build_rows(start_year: int, end_year: int) -> list[tuple[str, str]]:
-    """Return (holiday_date, holiday_name) rows, one per date, sorted by date.
+    """Fetch the holidays of a range of years and shape them as the seed's rows.
 
     Two holidays can fall on the same day (Easter and Tiradentes in 2019), and the seed
     is keyed by date, so their names are joined with " / " instead of dropping one.
+
+    Args:
+        start_year: First year, inclusive.
+        end_year: Last year, inclusive. There is one request per year.
+
+    Returns:
+        (holiday_date, holiday_name) rows, one per date and sorted by date: the date as
+        YYYY-MM-DD, the name in upper case without accents.
+
+    Raises:
+        httpx.HTTPError: A request failed, as in `fetch_holidays`.
     """
     names_by_date: dict[str, list[str]] = {}
     for year in range(start_year, end_year + 1):
@@ -59,10 +82,22 @@ def write_seed(
     end_year: int | None = None,
     output: Path | None = None,
 ) -> tuple[Path, int]:
-    """Write the seed CSV and return its path and number of rows.
+    """Rebuild the holidays seed CSV, replacing the file.
 
-    `end_year` defaults to next year, so the seed still covers dim_date once its last
-    date (the next scheduled draw) crosses into January.
+    Every year is fetched before the file is opened, so an API error leaves the old one as it was.
+
+    Args:
+        start_year: First year to include. The default is the year of the first contest.
+        end_year: Last year to include. None is next year, so the seed still covers dim_date once
+            its last date (the next scheduled draw) crosses into January.
+        output: File to write; its folder is created when missing. None uses the one in the
+            settings, `dbt/seeds/holidays.csv`.
+
+    Returns:
+        The path written and its number of rows, without the header.
+
+    Raises:
+        httpx.HTTPError: A request to BrasilAPI failed.
     """
     output = output or settings.holidays_seed_path
     end_year = end_year or datetime.now(tz=UTC).year + 1
