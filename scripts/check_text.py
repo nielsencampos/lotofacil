@@ -5,10 +5,9 @@ Spanish (`*.es-419.md`) files get this check instead, and so do the texts kept i
 (`*pt-BR.toml`, `*es-419.toml`: the report and the data dictionary). Each file goes through a
 local LanguageTool server's HTTP API in its language (es-419 as LanguageTool's `es`, which has
 no Latin American variant), and any match that `scripts/text_check.toml` does not allow fails
-the check. Markdown that is not prose (code,
-link targets, HTML, Jinja tags, table rules, file and column names) is not checked. A fenced
-block marked `text` is prose, such as the session prompt, and is checked. In a TOML file only
-the strings are prose, each one its own paragraph.
+the check. Markdown that is not prose (code, link targets, HTML, Jinja tags, table rules, file
+and column names) is not checked. A fenced block marked `text` is prose, such as the session
+prompt, and is checked. In a TOML file only the strings are prose, each one its own paragraph.
 
 Start the server first (`scripts/languagetool.sh`, which needs Java 17 or newer), then:
 
@@ -161,7 +160,13 @@ def split_toml(text: str) -> list[Part]:
 
 
 def language_of(path: Path) -> str:
-    """The language a file is written in, from its name (`x.pt-BR.md`, `es-419.toml`...).
+    """Tell the language a file is written in from its name (`x.pt-BR.md`, `es-419.toml`...).
+
+    Args:
+        path: The file. It is not opened.
+
+    Returns:
+        A key of `LANGUAGES`.
 
     Raises:
         ValueError: The name carries no language this check knows.

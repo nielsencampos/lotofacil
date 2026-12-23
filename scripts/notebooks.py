@@ -448,7 +448,15 @@ TABLES = [
 
 
 def query_cell(sql: str) -> str:
-    """A code cell that runs one query and shows its result."""
+    """Write a code cell that runs one query and shows its result.
+
+    Args:
+        sql: The query. On one line it becomes a string in double quotes, so it cannot have any;
+            over several lines it is kept as it is laid out in `TABLES`.
+
+    Returns:
+        The cell's Python source.
+    """
     if "\n" not in sql:
         return f'df = pandas.read_sql("{sql}", conn)\nshow(df, maxBytes=maxBytes)'
     body = "\n".join(line.rstrip() for line in sql.strip("\n").splitlines())
@@ -457,7 +465,17 @@ def query_cell(sql: str) -> str:
 
 
 def table_markdown(table: data_dictionary.Table, note: str, column_head: str, lang: str) -> str:
-    """A table's heading, its description and columns from the dbt yml, and the query's note."""
+    """Write the markdown cell that introduces a table.
+
+    Args:
+        table: The table, from the dbt yml files.
+        note: What the query below the cell looks at, from the notebooks' texts.
+        column_head: The header row of the columns' table, in the language.
+        lang: One of `LANGUAGES`.
+
+    Returns:
+        The table's name as a heading, its description, the note and its columns.
+    """
     lines = [f"### `{table.schema}.{table.name}`", "", data_dictionary.code(table.text[lang])]
     lines += ["", note.strip(), "", column_head, "|---|---|"]
     lines += [f"| `{name}` | {data_dictionary.code(text[lang])} |" for name, text in table.columns]
@@ -465,7 +483,17 @@ def table_markdown(table: data_dictionary.Table, note: str, column_head: str, la
 
 
 def cells(lang: str) -> list[tuple[str, str, str]]:
-    """The notebook's cells in one language: (id, cell type, source)."""
+    """List the notebook's cells in one language, from top to bottom.
+
+    Args:
+        lang: One of `LANGUAGES`.
+
+    Returns:
+        One (id, cell type, source) per cell, where the type is `markdown` or `code`.
+
+    Raises:
+        SystemExit: A table or column in the dbt yml files lacks a description in any language.
+    """
     t = tomllib.loads(TEXT[lang].read_text(encoding="utf-8"))
     errors: list[str] = []
     tables = {f"{x.schema}.{x.name}": x for x in data_dictionary.read_tables(errors)}
@@ -474,9 +502,11 @@ def cells(lang: str) -> list[tuple[str, str, str]]:
     dictionary = tomllib.loads(data_dictionary.TEXT[lang].read_text(encoding="utf-8"))
 
     def md(key: str) -> tuple[str, str, str]:
+        """A markdown cell with the text the TOML has under `key`."""
         return (key, "markdown", t[key].strip())
 
     def code(key: str, source: str) -> tuple[str, str, str]:
+        """A code cell with the notebook's language filled in."""
         return (f"{key}-code", "code", source.replace("__LANG__", lang))
 
     out = [
@@ -527,9 +557,17 @@ def cells(lang: str) -> list[tuple[str, str, str]]:
 
 
 def notebook(lang: str) -> dict:
-    """A notebook with no outputs yet."""
+    """Build a notebook with no outputs yet.
+
+    Args:
+        lang: One of `LANGUAGES`.
+
+    Returns:
+        The notebook as the JSON object of the .ipynb format (version 4.5).
+    """
 
     def cell(cell_id: str, kind: str, source: str) -> dict:
+        """Convert a cell to its .ipynb object."""
         lines = source.splitlines(keepends=True)
         if kind == "markdown":
             return {"cell_type": kind, "id": cell_id, "metadata": {}, "source": lines}
@@ -558,11 +596,23 @@ def notebook(lang: str) -> dict:
 
 
 def path_of(lang: str) -> Path:
+    """Path of a language's notebook, which may not exist yet."""
     return NOTEBOOKS / f"report.{lang}.ipynb"
 
 
 def write(lang: str) -> None:
-    """Write one notebook and run it top to bottom in a fresh kernel, outputs included."""
+    """Write one notebook and run it top to bottom in a fresh kernel, outputs included.
+
+    Needs the built database and the `notebook` dependency group. The file is written only after
+    every cell has run.
+
+    Args:
+        lang: One of `LANGUAGES`.
+
+    Raises:
+        nbclient.exceptions.CellExecutionError: A cell raised an error.
+        nbclient.exceptions.CellTimeoutError: A cell ran for longer than TIMEOUT.
+    """
     import nbformat
     from nbclient import NotebookClient
 
@@ -582,7 +632,15 @@ def write(lang: str) -> None:
 
 
 def problems(lang: str) -> list[str]:
-    """What is wrong with a committed notebook, or nothing."""
+    """Compare a committed notebook with what this script writes, without running it.
+
+    Args:
+        lang: One of `LANGUAGES`.
+
+    Returns:
+        One message per problem: the file is missing, its cells differ, a code cell was not
+        executed or raised an error, or an output holds a local path. Empty when all is well.
+    """
     path = path_of(lang)
     name = path.relative_to(ROOT)
     if not path.exists():
@@ -607,6 +665,11 @@ def problems(lang: str) -> list[str]:
 
 
 def main() -> int:
+    """Write the notebooks, or only check them with --check.
+
+    Returns:
+        The exit code: 0 when done, 1 when --check found a problem.
+    """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail if a notebook is stale")
     parser.add_argument("--lang", choices=LANGUAGES, action="append", help="only this language")

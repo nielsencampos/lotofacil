@@ -3,10 +3,9 @@
 Every table and column of the database is described in the dbt yml files: `description` in
 English (also written to PostgreSQL as comments), `config.meta.description_pt_br` in Brazilian
 Portuguese and `config.meta.description_es_419` in Latin American Spanish. This script turns them
-into three Markdown files, so the docs never drift from the
-models. The text around them (title, intro, suffixes) is in scripts/data_dictionary.*.toml.
-With --check it writes nothing and fails if the files are out of date or if a table or column
-lacks a description in any language.
+into three Markdown files, so the docs never drift from the models. The text around them (title,
+intro, suffixes) is in scripts/data_dictionary.*.toml. With --check it writes nothing and fails
+if the files are out of date or if a table or column lacks a description in any language.
 
     uv run python scripts/data_dictionary.py           # write the three files
     uv run python scripts/data_dictionary.py --check   # what CI and pre-commit run
@@ -49,22 +48,47 @@ CODE = re.compile(
 
 
 def code(text: str) -> str:
-    """Text for a Markdown table cell or paragraph: identifiers as code, pipes escaped."""
+    """Prepare a description for a Markdown table cell or paragraph.
+
+    Args:
+        text: The description, from the dbt yml files.
+
+    Returns:
+        The text on one line, with identifiers, paths and quoted values as code (see `CODE`) and
+        pipes escaped.
+    """
     text = CODE.sub(lambda m: m.group(0) if m.group(0).startswith("`") else f"`{m.group(0)}`", text)
     return " ".join(text.split()).replace("|", "\\|")
 
 
 def anchor(heading: str) -> str:
-    """The id GitHub gives a heading."""
+    """The id GitHub gives a heading, to link to it."""
     return re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
 
 
 def paragraphs(text: str) -> str:
-    """A TOML text block as Markdown: each paragraph on one line, a blank line between them."""
+    """Turn a TOML text block into Markdown.
+
+    Args:
+        text: Paragraphs separated by a blank line, with lines wrapped anywhere.
+
+    Returns:
+        Each paragraph on one line, with a blank line between them.
+    """
     return "\n\n".join(" ".join(p.split()) for p in text.strip().split("\n\n"))
 
 
 def render(tables: list[Table], lang: str) -> str:
+    """Write the whole data dictionary in one language.
+
+    Args:
+        tables: Every table, from `read_tables`.
+        lang: One of the languages of `OUTPUT`.
+
+    Returns:
+        The Markdown file: title, contents, column suffixes, then the tables of each schema in the
+        order of `SCHEMAS`.
+    """
     t = tomllib.loads(TEXT[lang].read_text(encoding="utf-8"))
     suffixes = t["suffixes"]
     out = [
@@ -100,6 +124,12 @@ def render(tables: list[Table], lang: str) -> str:
 
 
 def main() -> int:
+    """Write the three files, or only compare them with --check.
+
+    Returns:
+        The exit code: 0 when done, 1 when a description is missing in any language or, with
+        --check, a file is out of date.
+    """
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="fail if the files are out of date")
     args = parser.parse_args()

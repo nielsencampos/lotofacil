@@ -15,20 +15,39 @@ from lotofacil.report.stats import TIERS
 
 @dataclass(frozen=True)
 class Contest:
-    """One row of gold.cube_contest, reduced to the columns the report uses."""
+    """One row of gold.cube_contest, reduced to the columns the report uses.
+
+    Attributes:
+        number: Contest number.
+        draw_date: Date of the draw.
+        balls: The 15 balls drawn, in ascending order.
+        winners: Tier (hits) -> winning bets.
+        prizes: Tier (hits) -> prize per winning bet, BRL.
+        collected: Money collected, BRL. It is 0 before contest 429, where the source has none.
+        bet_price: Price of the minimum bet, BRL.
+    """
 
     number: int
     draw_date: date
     balls: tuple[int, ...]
-    winners: dict[int, int]  # tier (hits) -> winning bets
-    prizes: dict[int, float]  # tier (hits) -> prize per winning bet, BRL
-    collected: float  # BRL; 0 before contest 429, the source has no money data there
-    bet_price: float  # BRL, price of the minimum bet
+    winners: dict[int, int]
+    prizes: dict[int, float]
+    collected: float
+    bet_price: float
 
 
 @dataclass(frozen=True)
 class SimilarPair:
-    """One row of gold.similar_contests."""
+    """One row of gold.similar_contests.
+
+    Attributes:
+        contest_a: Number of the earlier contest.
+        date_a: Its draw date.
+        contest_b: Number of the later contest.
+        date_b: Its draw date.
+        shared: Balls in common, from 13 to 15.
+        shared_balls: Those balls.
+    """
 
     contest_a: int
     date_a: date
@@ -40,6 +59,14 @@ class SimilarPair:
 
 @dataclass(frozen=True)
 class GoldData:
+    """What the report reads from the database.
+
+    Attributes:
+        contests: Every contest, in contest order.
+        similar_pairs: Every pair sharing 13 or more balls, ordered by the later contest and then
+            by the earlier one.
+    """
+
     contests: list[Contest]
     similar_pairs: list[SimilarPair]
 
@@ -72,8 +99,18 @@ order by contest_b_nbr, contest_a_nbr
 def read_gold(
     connect: Callable[[], AbstractContextManager[psycopg.Connection]] = get_connection,
 ) -> GoldData:
-    """Every contest and every similar pair, from PostgreSQL (the MCP server passes its own
-    read-only connection)."""
+    """Read every contest and every similar pair from PostgreSQL.
+
+    Args:
+        connect: What opens the connection. The default connects as the database owner; the MCP
+            server passes its own read-only connection.
+
+    Returns:
+        The contests and the pairs, in order.
+
+    Raises:
+        psycopg.Error: PostgreSQL cannot be reached or the gold tables are not built.
+    """
     with connect() as conn:
         contests = [contest_from_row(row) for row in conn.execute(CONTESTS_SQL).fetchall()]
         pairs = [
@@ -84,6 +121,16 @@ def read_gold(
 
 
 def contest_from_row(row: tuple) -> Contest:
+    """Convert a row of `CONTESTS_SQL` to a Contest.
+
+    Args:
+        row: The columns in the query's order: number, date, balls, winners and prize of each tier
+            from 15 to 11 hits, money collected and bet price.
+
+    Returns:
+        The contest, with its amounts as floats and a null winner count, prize or collected amount
+        as 0.
+    """
     number, draw_date, balls, *tiers, collected, bet_price = row
     winners = {k: int(tiers[2 * i] or 0) for i, k in enumerate(TIERS)}
     prizes = {k: float(tiers[2 * i + 1] or 0) for i, k in enumerate(TIERS)}

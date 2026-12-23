@@ -46,6 +46,12 @@ pipeline.
   format), sqlfluff (dbt models and tests), and two checks that the data dictionary and the
   notebooks match their generators. Run them on everything with
   `uv run pre-commit run --all-files`. CI runs the same hooks.
+- Every module, class and function in `src/` and `scripts/` has a Google-style docstring, in
+  English: one sentence saying what it does, then `Args:`, `Returns:`, `Raises:` or
+  `Attributes:` with what the signature does not say (units, formats, special cases, files or
+  database touched). A small private helper needs only the sentence. Ruff checks the public ones.
+  The docstrings of CLI commands and MCP tools are shown to the user or sent to the model, so
+  they are plain prose, with no sections.
 - If you change a Portuguese or Spanish text (`*.pt-BR.md`, `*.es-419.md`, `*pt-BR.toml` or
   `*es-419.toml`), check it with LanguageTool (needs Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.

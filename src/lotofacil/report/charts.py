@@ -51,6 +51,15 @@ plt.rcParams.update(
 
 
 def figure(width: float = 7.2, height: float = 3.2):
+    """Start a chart with the report's horizontal grid behind the data.
+
+    Args:
+        width: Width in inches.
+        height: Height in inches.
+
+    Returns:
+        The matplotlib figure and its axes. `to_svg` closes the figure.
+    """
     fig, ax = plt.subplots(figsize=(width, height))
     ax.grid(axis="y", color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
@@ -58,6 +67,15 @@ def figure(width: float = 7.2, height: float = 3.2):
 
 
 def to_svg(fig) -> str:
+    """Write a figure as SVG to inline in HTML, and close it.
+
+    Args:
+        fig: The matplotlib figure, from `figure`.
+
+    Returns:
+        The `<svg>` element, without the XML prolog and with no date, so the same data always gives
+        the same text.
+    """
     buffer = io.StringIO()
     fig.savefig(buffer, format="svg", bbox_inches="tight", metadata={"Date": None, "Creator": None})
     plt.close(fig)
@@ -66,13 +84,25 @@ def to_svg(fig) -> str:
 
 
 def thousands(lang: str, decimals: int = 0) -> FuncFormatter:
+    """Axis formatter that writes numbers as the language does, with `decimals` decimal places."""
     return FuncFormatter(lambda v, _: fmt.number(v, lang, decimals))
 
 
 def ball_frequency(
     counts: list[int], expected: float, sd: float, labels: Mapping[str, str], lang: str
 ) -> str:
-    """Times each ball came out, against the count a fair draw expects and its usual range."""
+    """Draw the times each ball came out, against the count a fair draw expects and its usual range.
+
+    Args:
+        counts: Contests each ball came out in, ball 1 first.
+        expected: Contests a fair draw expects each ball to come out in.
+        sd: Standard deviation of one ball's count. The band shown is two of them to each side.
+        labels: The chart's texts: `x`, `y`, `observed`, `expected` and `band`.
+        lang: Language of the numbers on the axis.
+
+    Returns:
+        The chart as an `<svg>` element.
+    """
     fig, ax = figure()
     balls = range(1, len(counts) + 1)
     ax.axhspan(
@@ -90,13 +120,24 @@ def ball_frequency(
 
 
 def distribution(dist: Distribution, labels: Mapping[str, str], lang: str, group: int = 1) -> str:
-    """Share of contests at each value, observed (bars) against a fair draw (markers or line).
+    """Draw the share of contests at each value, observed against a fair draw.
 
-    group > 1 adds up neighboring values (the sum of the balls spans 150 of them).
+    The observed shares are bars and the fair draw is markers, or a line when values are grouped.
+
+    Args:
+        dist: Observed and expected contests by value.
+        labels: The chart's texts: `x`, `y`, `observed` and `expected`.
+        lang: Language of the percentages on the axis.
+        group: Neighboring values added up in each bar (the sum of the balls spans 150 of them).
+            1 keeps one bar per value.
+
+    Returns:
+        The chart as an `<svg>` element.
     """
     total = sum(dist.observed.values())
 
     def grouped(values: Mapping[int, float]) -> dict[int, float]:
+        """Add up each `group` neighboring values, as a percentage of the contests."""
         out: dict[int, float] = {}
         for value, count in values.items():
             key = value - value % group
@@ -134,9 +175,17 @@ def distribution(dist: Distribution, labels: Mapping[str, str], lang: str, group
 def payout_by_year(
     values: Mapping[int, float], labels: Mapping[str, str], lang: str, partial: Sequence[int]
 ) -> str:
-    """Share of the money collected that went back as prizes, year by year.
+    """Draw the share of the money collected that went back as prizes, year by year.
 
-    Years the data covers only in part get a hollow marker, explained in the text below the chart.
+    Args:
+        values: Year -> percentage (0-100), in year order.
+        labels: The chart's texts: `x` and `y`.
+        lang: Language of the percentages on the axis.
+        partial: Years of `values` the data covers only in part. They get a hollow marker,
+            explained in the text below the chart.
+
+    Returns:
+        The chart as an `<svg>` element.
     """
     fig, ax = figure(height=2.8)
     years = list(values)
