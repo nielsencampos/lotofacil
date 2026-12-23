@@ -199,7 +199,7 @@ One row per contest — descriptive attributes only. Primary key: `dim_contest_i
 | `dim_location_id` | Where the draw took place (venue, city and state, replacing bronze's `draw_location` + `draw_city_state`). Foreign key to `dim_location`. |
 | `is_accumulated_flg` | Whether the main prize tier (15 hits) rolled over with no winner. |
 | `show_city_detail_flg` | Whether the API exposes a per-city winner breakdown for this contest. |
-| `independence_day_flg` | Whether this was a Lotofacil da Independencia draw. True when the API marks it (`special_contest_indicator` = 2, only 9 of the 14 draws) or, from 2013 on, when it is a September contest whose special accumulated amount is 0 (all 14 draws; the API misses 2013-2016 and 2019). See `dim_contest.sql`. |
+| `independence_day_flg` | Whether this was a Lotofacil da Independencia draw. True when the API marks it (`special_contest_indicator` = 2, only 9 of the 15 draws; it misses 2012-2016 and 2019), when, from 2013 on, it is a September contest whose special accumulated amount is 0, or for contest 800 (2012), which the remarks of the contests before it announce. See `dim_contest.sql`. |
 | `remarks_desc` | Free-text remarks about the contest, normalized to upper/trim/unaccent; usually blank. |
 | `previous_contest_nbr` | Contest number immediately before this one. |
 | `final_contest_nbr` | Last contest number in the current progressive `"0-5"` accumulation cycle (bronze `final_contest_number_0_5`). |
