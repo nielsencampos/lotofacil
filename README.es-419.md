@@ -408,8 +408,8 @@ CLAUDE.md               Reglas del proyecto para asistentes de IA
    publicó completo (si faltan, por ejemplo, los premios, las ciudades ganadoras o la
    fecha del próximo sorteo) queda para la próxima ejecución, y un error de la API hace
    fallar el comando en lugar de pasar por "no hay nada nuevo". Se puede volver a
-   ejecutar en cualquier momento para traer los concursos sorteados después (ver [Cómo
-   actualizar los datos](#cómo-actualizar-los-datos)). No necesita PostgreSQL.
+   ejecutar en cualquier momento para traer los concursos sorteados después (ver
+   [Cómo actualizar los datos](#cómo-actualizar-los-datos)). No necesita PostgreSQL.
 
 3. Cárgalos en PostgreSQL y construye los modelos:
 

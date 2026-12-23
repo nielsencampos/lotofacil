@@ -399,8 +399,8 @@ CLAUDE.md               Project rules for AI assistants
    published in full yet (the prizes, the winning cities or the date of the
    next draw still missing, for example) is left for the next run, and an API
    error fails the command instead of reading as "nothing new". Run it again
-   any time to pick up newly drawn contests (see [Updating the
-   data](#updating-the-data)). Does not require PostgreSQL.
+   any time to pick up newly drawn contests (see
+   [Updating the data](#updating-the-data)). Does not require PostgreSQL.
 
 3. Load them into PostgreSQL and build every layer:
 
