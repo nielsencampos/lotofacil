@@ -157,13 +157,13 @@ Ela conversa por stdio. O `-i` é obrigatório: sem ele o contêiner fica sem
 stdin e o servidor não ouve o host.
 
 ```bash
-docker run -i --rm ghcr.io/nielsencampos/lotofacil:3.0.0 mcp
+docker run -i --rm ghcr.io/nielsencampos/lotofacil:3.0.1 mcp
 ```
 
 No Claude Code:
 
 ```bash
-claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:3.0.0 mcp
+claude mcp add lotofacil -- docker run -i --rm ghcr.io/nielsencampos/lotofacil:3.0.1 mcp
 ```
 
 No Claude Desktop (`claude_desktop_config.json`):
@@ -173,7 +173,7 @@ No Claude Desktop (`claude_desktop_config.json`):
   "mcpServers": {
     "lotofacil": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:3.0.0", "mcp"]
+      "args": ["run", "-i", "--rm", "ghcr.io/nielsencampos/lotofacil:3.0.1", "mcp"]
     }
   }
 }
@@ -190,8 +190,8 @@ Tags:
 
 | Tag | O que é |
 |---|---|
-| `3.0.0` | A versão 3.0.0 com os dados mais recentes publicados para ela: é a dos comandos acima. |
-| `3.0.0-c<concurso>` | A versão 3.0.0 com os dados até aquele concurso. É publicada uma única vez e nunca muda: serve para fixar também os dados. |
+| `3.0.1` | A versão 3.0.1 com os dados mais recentes publicados para ela: é a dos comandos acima. |
+| `3.0.1-c<concurso>` | A versão 3.0.1 com os dados até aquele concurso. É publicada uma única vez e nunca muda: serve para fixar também os dados. |
 | `latest` | A versão e os dados mais recentes. |
 
 A [página do pacote](https://github.com/nielsencampos/lotofacil/pkgs/container/lotofacil)
