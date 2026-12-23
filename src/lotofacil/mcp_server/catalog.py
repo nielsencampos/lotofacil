@@ -65,19 +65,6 @@ def pick(text: dict[str, str], language: str) -> str:
     return " ".join(text[language].split()) or " ".join(text["en"].split())
 
 
-def describe(node: dict, language: str) -> str:
-    """Describe a yml node in one language, or in English when it has no text in it.
-
-    Args:
-        node: A model or column, as parsed from a dbt yml file.
-        language: One of `LANGUAGES`.
-
-    Returns:
-        The description on one line, or an empty string when there is none at all.
-    """
-    return pick(dictionary.texts(node), language)
-
-
 @cache
 def tables(language: str = "en") -> tuple[Table, ...]:
     """List every gold and silver model of the yml files.

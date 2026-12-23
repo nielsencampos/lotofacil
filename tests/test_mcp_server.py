@@ -28,6 +28,7 @@ else:
 import duckdb
 from mcp import Client
 
+from lotofacil import dictionary
 from lotofacil.db import get_connection
 from lotofacil.mcp_server import catalog, prompts, queries, sandbox, server
 from lotofacil.mcp_server.server import build_server
@@ -228,12 +229,14 @@ def test_texts_for_the_model_carry_the_ground_rules():
     assert "query_sql" in server.INSTRUCTIONS
 
 
-def test_describe_falls_back_to_english_when_a_translation_is_missing():
+def test_a_missing_translation_falls_back_to_english():
     node = {"description": "  English\n text ", "config": {"meta": {"description_pt_br": "Texto"}}}
-    assert catalog.describe(node, "en") == "English text"
-    assert catalog.describe(node, "pt-BR") == "Texto"
-    assert catalog.describe(node, "es-419") == "English text"
-    assert catalog.describe({"description": "Only English"}, "pt-BR") == "Only English"
+    text = dictionary.texts(node)
+    assert catalog.pick(text, "en") == "English text"
+    assert catalog.pick(text, "pt-BR") == "Texto"
+    assert catalog.pick(text, "es-419") == "English text"
+    only_english = dictionary.texts({"description": "Only English"})
+    assert catalog.pick(only_english, "pt-BR") == "Only English"
 
 
 def test_mcp_language_accepts_only_the_three_languages():
