@@ -28,8 +28,7 @@ LABEL org.opencontainers.image.source="https://github.com/nielsencampos/lotofaci
 COPY --from=build /opt/lotofacil /opt/lotofacil
 WORKDIR /opt/lotofacil
 ENV PATH=/opt/lotofacil/.venv/bin:$PATH \
-    PYTHONPATH=/opt/lotofacil/src \
-    MCP_LANGUAGE=en
+    PYTHONPATH=/opt/lotofacil/src
 # root owns the files, so the server cannot change its own code or data.
 USER nobody
 ENTRYPOINT ["python", "-m", "lotofacil.cli"]

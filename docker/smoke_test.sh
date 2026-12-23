@@ -53,6 +53,10 @@ send '{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"query_sql"
 send '{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"query_sql","arguments":{"query":"select 6 * 7"}}}'
 [[ "$(answer 7)" == *'42'* ]] || fail "query_sql does not answer after refusing a query"
 
+# The report's code, imported only when asked for, has to work without matplotlib.
+send '{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"report_tests","arguments":{}}}'
+[[ "$(answer 8)" == *'adjusted_p_value'* ]] || fail "report_tests does not answer"
+
 # Closing stdin ends the server, and the container with it.
 exec {MCP[1]}>&-
 wait "$MCP_PID"
