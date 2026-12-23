@@ -57,10 +57,20 @@ class QueryError(Exception):
 
 @contextmanager
 def reader() -> Iterator[psycopg.Connection]:
-    """A connection as the read-only role, every transaction read-only, under the server's
-    own statement timeout (not only the role's default, which a session could change), and
-    never committed: closing the connection discards the transaction. An explicit rollback
-    could fail on its own (past temp_file_limit, for one) and hide the caller's error."""
+    """Open a connection as the read-only role, for one transaction.
+
+    The transaction is read-only and under the server's own statement timeout (not only the role's
+    default, which a session could change), and it is never committed: closing the connection
+    discards it. An explicit rollback could fail on its own (past temp_file_limit, for one) and hide
+    the caller's error.
+
+    Yields:
+        The open connection, with the timeout already set.
+
+    Raises:
+        QueryError: PostgreSQL cannot be reached or refuses the login. It carries no detail from
+            the driver, since the host may log it.
+    """
     try:
         conn = psycopg.connect(settings.mcp_conninfo, autocommit=False)
     except psycopg.Error:
@@ -79,8 +89,16 @@ def reader() -> Iterator[psycopg.Connection]:
 
 
 def jsonable(value: Any) -> Any:
-    """A database value as JSON: numbers, text, ISO dates, lists and objects. What JSON has no
-    type for (infinity, NaN, times, bytes, ranges, UUIDs) becomes text."""
+    r"""Convert a database value to one that JSON can hold.
+
+    Args:
+        value: A value as psycopg returns it, arrays and JSON objects included.
+
+    Returns:
+        A number, text, boolean, None, list or object. Decimals become floats, and dates and
+        timestamps ISO 8601 text. What JSON has no type for (infinity, NaN, times, ranges, UUIDs)
+        becomes text too, with bytes written as PostgreSQL does (`\x` and hexadecimal digits).
+    """
     if isinstance(value, Decimal | float):
         return float(value) if math.isfinite(float(value)) else str(Decimal(value))
     if isinstance(value, datetime | date):
@@ -95,13 +113,39 @@ def jsonable(value: Any) -> Any:
 
 
 def check_limit(limit: int) -> int:
+    """Check a row limit given by the caller.
+
+    Args:
+        limit: Number of rows asked for.
+
+    Returns:
+        The same limit.
+
+    Raises:
+        QueryError: The limit is not between 1 and MAX_ROWS.
+    """
     if not 1 <= limit <= MAX_ROWS:
         raise QueryError(f"limit must be between 1 and {MAX_ROWS}, got {limit}")
     return limit
 
 
 def fetch(query: sql.Composable, params: Mapping[str, Any], limit: int) -> dict[str, Any]:
-    """Run a query that ends in `limit %(limit)s`; rows as objects, and whether more exist."""
+    """Run a query of ours as the read-only role and shape its rows for the host.
+
+    Args:
+        query: The query, which must end in `limit %(limit)s`. One row more than `limit` is
+            requested, to know whether there are more.
+        params: Values of the query's other named parameters.
+        limit: Most rows to return, from 1 to MAX_ROWS.
+
+    Returns:
+        `rows` (one object per row, by column name), `row_count` (rows returned) and `truncated`
+        (whether more rows matched).
+
+    Raises:
+        QueryError: The limit is out of range, PostgreSQL cannot be reached, the query passed
+            TIMEOUT, or a value has the wrong type for its column.
+    """
     check_limit(limit)
     with reader() as conn:
         try:
@@ -123,7 +167,17 @@ def fetch(query: sql.Composable, params: Mapping[str, Any], limit: int) -> dict[
 
 
 def columns_of(qualified_name: str) -> list[str]:
-    """The columns of a gold or silver table, in order; QueryError when there is no such table."""
+    """List the columns of a gold or silver table.
+
+    Args:
+        qualified_name: The table as `layer.table`.
+
+    Returns:
+        The column names, in the table's order.
+
+    Raises:
+        QueryError: There is no such table in gold or silver, or the query failed (see `fetch`).
+    """
     layer, _, table = qualified_name.partition(".")
     if layer not in LAYERS or not table:
         raise QueryError(f"Unknown table {qualified_name!r}: use layer.table, gold or silver")
@@ -146,7 +200,26 @@ def read_table(
     descending: bool = False,
     limit: int = DEFAULT_ROWS,
 ) -> dict[str, Any]:
-    """Rows of one gold or silver table, filtered and ordered by columns checked to exist."""
+    """Read rows of one gold or silver table.
+
+    Every name is checked to be a column of the table before it goes into the query.
+
+    Args:
+        qualified_name: The table as `layer.table`.
+        columns: Columns to return, in this order. None or an empty list returns them all.
+        filters: Conditions a row must all meet. A null value tests for null with `=` and `<>`
+            and matches no row with the other operators.
+        order_by: Column to sort by. None leaves the order to PostgreSQL, so a limit then keeps
+            any of the matching rows.
+        descending: Whether to sort from the highest value. Ignored without `order_by`.
+        limit: Most rows to return, from 1 to MAX_ROWS.
+
+    Returns:
+        `rows`, `row_count` and `truncated`, as in `fetch`.
+
+    Raises:
+        QueryError: The table or a column does not exist, or the query failed (see `fetch`).
+    """
     check_limit(limit)
     known = columns_of(qualified_name)
     wanted = columns or known
@@ -181,8 +254,15 @@ def read_table(
 
 
 def cut(value: Any) -> tuple[Any, bool]:
-    """A JSON value, or its JSON text cut to MAX_VALUE_CHARS when it is longer; and whether it was
-    cut."""
+    """Shorten a value too long for an answer.
+
+    Args:
+        value: A value from `jsonable`.
+
+    Returns:
+        The value and False when its JSON text has at most MAX_VALUE_CHARS characters. Otherwise
+        that JSON text cut to them, with "..." at the end, and True.
+    """
     text = json.dumps(value, ensure_ascii=False)
     if len(text) <= MAX_VALUE_CHARS:
         return value, False
@@ -190,8 +270,25 @@ def cut(value: Any) -> tuple[Any, bool]:
 
 
 def query_sql(text: str, limit: int = DEFAULT_ROWS) -> dict[str, Any]:
-    """Run one query (select, with, values or table) as the read-only role; at most `limit`
-    rows, as lists in the order of `columns`."""
+    """Run one query written by the host's model, as the read-only role.
+
+    The text is not checked here: PostgreSQL holds it to the rules, as the module's docstring
+    explains.
+
+    Args:
+        text: One `select`, `with`, `values` or `table` query.
+        limit: Most rows to return, from 1 to MAX_ROWS.
+
+    Returns:
+        `columns` (their names), `rows` (lists in the order of `columns`, since a query may repeat a
+        name), `row_count`, `truncated` (whether rows were left out, by `limit` or because the
+        answer passed MAX_ANSWER_CHARS) and `values_cut` (whether a value was cut to
+        MAX_VALUE_CHARS).
+
+    Raises:
+        QueryError: The text is empty, the limit is out of range, PostgreSQL cannot be reached or
+            refused the query, or the query passed TIMEOUT or the role's temp_file_limit.
+    """
     check_limit(limit)
     if not text.strip():
         raise QueryError("Give a query: select ... from gold.<table>")

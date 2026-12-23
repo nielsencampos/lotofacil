@@ -76,7 +76,17 @@ TEST_ORDER = ("frequency", "odd", "sum", "runs")
 
 
 def run(query: Any) -> Any:
-    """Turn the errors a caller can fix into ToolError, which the model reads."""
+    """Run a query, turning the errors a caller can fix into ones the host's model reads.
+
+    Args:
+        query: The query to run, as a function without arguments.
+
+    Returns:
+        What the function returns.
+
+    Raises:
+        ToolError: The function raised a QueryError. The message is the same.
+    """
     try:
         return query()
     except QueryError as error:
@@ -84,6 +94,22 @@ def run(query: Any) -> Any:
 
 
 def build_server(language: str | None = None) -> MCPServer:
+    """Build the MCP server with its prompts, resources and tools.
+
+    It connects to PostgreSQL only when a tool needs data. The docstrings of the functions below
+    are what the host's model reads to choose a tool, sent as they are, so they have no sections
+    like the ones here: a tool's parameters are explained in its text.
+
+    Args:
+        language: Language of the table and column descriptions and of the prompts: `en`, `pt-BR`
+            or `es-419`. None uses MCP_LANGUAGE.
+
+    Returns:
+        The server, ready to run.
+
+    Raises:
+        FileNotFoundError: There are no prompts in that language.
+    """
     language = language or settings.mcp_language
     mcp = MCPServer("lotofacil", instructions=INSTRUCTIONS)
     prompts.register(mcp, language)
@@ -171,6 +197,7 @@ def build_server(language: str | None = None) -> MCPServer:
         filters = [] if ball_nbr is None else [Filter(column="ball_nbr", value=ball_nbr)]
 
         def both() -> list[dict[str, Any]]:
+            """Join each ball's frequency and gap rows into one, in ball order."""
             frequency = queries.read_table(
                 "gold.ball_frequency", filters=filters, order_by="ball_nbr", limit=25
             )
