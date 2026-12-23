@@ -1,9 +1,9 @@
 name: Update data
 
 # Fetches new contests from the Caixa API and, when there are any, opens a pull request with the
-# new JSON files and the rebuilt report, then turns on auto-merge: it lands on main only when the
-# required CI checks pass. Never pushes to main. A run with nothing new ends without a commit or
-# a pull request.
+# new JSON files, the rebuilt database and report, then turns on auto-merge: it lands on main only
+# when the required CI checks pass. Never pushes to main. A run with nothing new ends without a
+# commit or a pull request.
 #
 # Manual only, and disabled in the repository's Actions settings: the Caixa API answers GitHub's
 # hosted runners with 403. The Azion firewall in front of caixa.gov.br blocks them by origin (even
@@ -30,26 +30,6 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    services:
-      postgres:
-        image: postgres:19-alpine
-        env:
-          POSTGRES_DB: lotofacil
-          POSTGRES_USER: lotofacil
-          POSTGRES_PASSWORD: lotofacil
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U lotofacil -d lotofacil"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      POSTGRES_HOST: localhost
-      POSTGRES_PORT: 5432
-      POSTGRES_DB: lotofacil
-      POSTGRES_USER: lotofacil
-      POSTGRES_PASSWORD: lotofacil
     steps:
       - uses: actions/create-github-app-token@v3
         id: app
@@ -102,11 +82,7 @@ jobs:
       # The same build and tests as CI, so a broken update never becomes a pull request.
       - if: steps.fetch.outputs.new == 'true'
         run: |
-          uv run lotofacil init-db
-          uv run lotofacil load
-          uv run dbt seed --project-dir dbt --profiles-dir dbt
-          uv run dbt run --project-dir dbt --profiles-dir dbt
-          uv run dbt test --project-dir dbt --profiles-dir dbt
+          ./rebuild.sh
           uv run lotofacil report
           uv run python scripts/notebooks.py
 
@@ -128,9 +104,9 @@ jobs:
           git config user.name "${APP_SLUG}[bot]"
           git config user.email "${user_id}+${APP_SLUG}[bot]@users.noreply.github.com"
           git switch -c "$branch"
-          git add data/raw docs/report notebooks
+          git add data/raw data/lotofacil.duckdb docs/report notebooks
           git commit -m "Add $contests"
           git push origin "$branch"
           gh pr create --base main --head "$branch" --title "Add $contests" --body \
-            "Fetched by the [Update data workflow]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID): the new JSON files from the Caixa API, the rebuilt report and the rerun notebooks. dbt build and tests passed in that run. Auto-merge lands it when CI passes."
+            "Fetched by the [Update data workflow]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID): the new JSON files from the Caixa API, the rebuilt database and report and the rerun notebooks. dbt build and tests passed in that run. Auto-merge lands it when CI passes."
           gh pr merge "$branch" --auto --squash
