@@ -21,9 +21,11 @@ Por ahora, solo la versión más reciente del proyecto recibe actualizaciones de
 
 ## Alcance
 
-El proyecto corre en una sola máquina: PostgreSQL se publica solo en `127.0.0.1`, y el servidor
-MCP se comunica por stdio y se conecta como `lotofacil_reader`, un rol que solo puede leer gold
-y silver. Las contraseñas de `.env.example` son para ese uso local; cámbialas en `.env` si
-alguien más puede acceder a la base de datos. Una forma de saltarse los límites del rol de
-lectura (escribir, leer otros esquemas, escapar de su límite de tiempo) cuenta como
-vulnerabilidad.
+El proyecto corre en una sola máquina y no abre ningún puerto: la base de datos es un archivo, y el
+servidor MCP se comunica por stdio. El servidor abre ese archivo en modo de solo lectura, sin acceso
+a otros archivos ni a la red, y `query_sql` ejecuta cada consulta en un proceso aparte, con límites
+de tiempo y de memoria. Una forma de saltarse cualquier parte de esto (escribir, leer otros
+archivos, llegar a la red, escapar del límite de tiempo o, en Linux, del límite de memoria) cuenta
+como vulnerabilidad. En macOS y Windows, el límite de memoria más débil ya es
+[conocido](README.es-419.md#servidor-mcp). El proyecto no tiene contraseñas: `.env` solo guarda
+configuración.

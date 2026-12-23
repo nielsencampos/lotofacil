@@ -21,10 +21,10 @@ Thanks for your interest in contributing to this project!
    ```bash
    uv run pre-commit install
    ```
-5. Copy the environment file and bring the project up:
+5. Build the database once, to check that everything works, then drop the new copy of the file:
    ```bash
-   cp .env.example .env
    ./rebuild.sh
+   git restore data/lotofacil.duckdb
    ```
    See the [README](README.md) for the full setup and CLI reference.
 
@@ -58,15 +58,19 @@ pipeline.
   CI runs it too.
 - If you touch the report (`src/lotofacil/report/`), the API or holidays client (tested
   against a fake HTTP layer, no network) or the MCP server, run `uv run pytest`,
-  and `uv run pytest -m database` against the built database. After any change
+  and `uv run pytest -m database` against `data/lotofacil.duckdb`. After any change
   to the data, the models or the report, rebuild it with `uv run lotofacil report` and commit
   `docs/report/`; CI fails when it is out of date (`uv run lotofacil report --check`). Then rerun the report notebooks with
   `uv run python scripts/notebooks.py` and commit `notebooks/`; to change a notebook, edit
   `scripts/notebooks.py` or `scripts/notebooks.*.toml`, never the `.ipynb`.
-- If you touch a dbt model, run `./rebuild.sh` twice (once after `docker compose down -v`,
-  once over an already-populated database) so both the build and the `dbt test` suite pass
-  in both scenarios. A change that should not alter the data, such as formatting, must leave
-  every table identical.
+- If you touch a dbt model, a seed or a description, run `./rebuild.sh`, which builds and tests
+  everything from scratch, and commit `data/lotofacil.duckdb`, once, at the end of the work:
+  every version of the file stays in the git history. If nothing of that changed, leave the
+  file out of the commit (`git restore data/lotofacil.duckdb`): its bytes change on every run.
+- A change that should not alter the data, such as formatting, must leave every table
+  identical. To check silver and gold, build without publishing and compare with the committed
+  file: `uv run lotofacil load`, `uv run dbt build --project-dir dbt --profiles-dir dbt` and
+  `uv run lotofacil publish --check`.
 - Every table and column in the dbt yml files needs a `description` in English, a
   `config.meta.description_pt_br` in Brazilian Portuguese and a `config.meta.description_es_419`
   in Latin American Spanish. After changing them, run
@@ -79,9 +83,7 @@ pipeline.
   descriptions come from the yml descriptions above. Change all three versions in the same pull
   request.
 - Optionally, validate CI locally with [`act`](https://github.com/nektos/act) (see the README's
-  "Running it locally with act" section). Stop the `db` container first
-  (`docker compose stop db`) so `act`'s own Postgres service can bind port 5432, and bring it
-  back after (`docker compose up -d db`).
+  "Running it locally with act" section).
 
 ## Submitting a Pull Request
 
