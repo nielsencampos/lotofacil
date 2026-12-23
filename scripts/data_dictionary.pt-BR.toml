@@ -5,13 +5,16 @@
 title = "Dicionário de dados"
 languages = "[English](DATA_DICTIONARY.md) · **Português (Brasil)** · [Español (Latinoamérica)](DATA_DICTIONARY.es-419.md)"
 intro = """
-Todas as tabelas e colunas do banco PostgreSQL, por schema. As camadas são explicadas no
-[README](../README.pt-BR.md#arquitetura).
+Todas as tabelas e colunas do banco DuckDB, por schema. As camadas são explicadas no
+[README](../README.pt-BR.md#arquitetura). O arquivo commitado, `data/lotofacil.duckdb`, só tem a
+silver e a gold; `transient` e a bronze ficam no arquivo que o `./rebuild.sh` monta, o
+`dbt/target/build.duckdb`.
 
 Este arquivo é gerado a partir dos yml do dbt pelo `scripts/data_dictionary.py`: não o edite à
 mão. Mude a `description` (inglês), a `config.meta.description_pt_br` (português) ou a
-`config.meta.description_es_419` (espanhol) do modelo e rode `uv run python scripts/data_dictionary.py`. O texto em inglês também fica no PostgreSQL como
-comentário: `\\d+ gold.cube_contest` no psql mostra os comentários, com os tipos das colunas.
+`config.meta.description_es_419` (espanhol) do modelo e rode `uv run python scripts/data_dictionary.py`. O texto em inglês também fica no banco, como
+comentário: `select column_name, data_type, comment from duckdb_columns() where
+table_name = 'cube_contest'` mostra os comentários, com os tipos das colunas.
 """
 contents = "Conteúdo"
 seed = "Seed (um CSV em `dbt/seeds/`)."

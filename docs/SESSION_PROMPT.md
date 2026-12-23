@@ -21,8 +21,8 @@ Before writing any code, get your bearings on lotofacil. Do not change anything 
 3. Check the real state, and do not trust memory or this prompt over it:
    - `git status`, the current branch, and `git log origin/main -5`
    - open pull requests and their CI, Dependabot's included: `gh pr list`
-   - whether PostgreSQL is up: `docker compose ps` (start it with `./rebuild.sh` if needed)
-   - whether the build passes: `./rebuild.sh` (`dbt seed`, `run` and `test`)
+   - whether the build passes: `./rebuild.sh` (load, `dbt build` and `lotofacil publish`), then
+     `git restore data/lotofacil.duckdb`, since the file's bytes change on every run
    - the last contest in `data/raw/` against the last one in the Caixa API:
        `ls data/raw | sort -n | tail -1`
        `curl -s https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil | jq .numero`
@@ -37,8 +37,8 @@ How we work:
   trivial edit).
 - Each task runs in its own subsession, with its own branch, worktree and PR, and a self-contained
   brief: goal, files, constraints and what done looks like. Independent tasks run in parallel;
-  tasks that touch the same files or depend on one another run in sequence. Parallel subsessions
-  that need PostgreSQL each set their own `POSTGRES_PORT` in `.env`.
+  tasks that touch the same files or depend on one another run in sequence. Two branches that both
+  change `data/lotofacil.duckdb` conflict: after the merge, run `./rebuild.sh` again.
 - Check the diff and the test results before calling a task done: a subsession's report is not
   proof.
 - If you cannot open sessions, use subagents; failing that, do the tasks one at a time, one branch
@@ -63,14 +63,16 @@ Testing:
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`
 - The report's statistics, the API and holidays clients (fake HTTP, no network) and the MCP
   server: `uv run pytest` (after `uv sync --extra mcp`),
-  and `uv run pytest -m database` against the built database. After a change to the data, the
+  and `uv run pytest -m database` against `data/lotofacil.duckdb`. After a change to the data, the
   models or the report, rebuild it with `uv run lotofacil report` (CI fails on a stale one, as
   `uv run lotofacil report --check` does), then rerun the
   report notebooks with `uv run python scripts/notebooks.py`.
-- Full build and dbt tests: `./rebuild.sh`. After changing a dbt model, run it twice: once after
-  `docker compose down -v`, once over the populated database.
+- Full build and dbt tests: `./rebuild.sh`, always from scratch. After changing the data, a model
+  or a description, commit `data/lotofacil.duckdb`, once, at the end of the work.
 - A refactor that should not change data (formatting, renames) must leave every table identical:
-  compare row counts and hashes before and after, not only the test results.
+  build without publishing (`uv run lotofacil load`, then
+  `uv run dbt build --project-dir dbt --profiles-dir dbt`) and run
+  `uv run lotofacil publish --check`, which compares silver and gold with the committed file.
 
 Rules that are easy to break:
 - Draws are independent. Nothing here predicts numbers or suggests a number is "due" or "hot":
@@ -78,10 +80,10 @@ Rules that are easy to break:
 - `data/raw/` is the source of truth. Never edit a raw JSON file by hand.
 - Bronze types and renames only (no logic, no joins, text as sent). Silver normalizes text only
   through the macros in `dbt/macros/normalize_texts.sql`. Gold reads only from silver.
-- Keys are enforced in PostgreSQL by post-hooks. Every table and column has a description in the
-  dbt yml files, in English, Brazilian Portuguese (`config.meta.description_pt_br`) and Latin
-  American Spanish (`config.meta.description_es_419`); after changing one, regenerate the data
-  dictionary: `uv run python scripts/data_dictionary.py`.
+- Keys are enforced only by dbt tests: a table without its key tests has no key. Every table and
+  column has a description in the dbt yml files, in English, Brazilian Portuguese
+  (`config.meta.description_pt_br`) and Latin American Spanish (`config.meta.description_es_419`);
+  after changing one, regenerate the data dictionary: `uv run python scripts/data_dictionary.py`.
 - Every change to a translated doc (README, ROADMAP, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, this
   prompt, the statistics report, the report notebooks, the MCP prompts) updates all three versions
   (English, Brazilian Portuguese, Latin American Spanish) in the same PR.

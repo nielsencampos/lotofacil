@@ -22,7 +22,7 @@ What actually happened.
 ## Environment
 - OS:
 - Python version:
-- Docker (yes/no):
+- Running from: (clone or Docker image, and its tag)
 
 ## Additional Context
 Add any other context or screenshots.

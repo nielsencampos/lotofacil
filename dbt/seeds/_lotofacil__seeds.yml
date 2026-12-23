@@ -4,15 +4,15 @@ seeds:
   - name: ball_names
     description: >
       Static dictionary mapping each Lotofacil ball number (1-25) to its
-      name. Primary key: number, enforced in PostgreSQL via a post-hook.
+      name. Primary key: number, enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
           Dicionário fixo que liga cada dezena da Lotofácil (1 a 25) ao seu nome. Chave primária:
-          number, garantida no PostgreSQL por um post-hook.
+          number, garantida por testes do dbt.
         description_es_419: >
           Diccionario fijo que asocia cada número de Lotofácil (1 a 25) con su nombre. Clave
-          primaria: number, garantizada en PostgreSQL mediante un post-hook.
+          primaria: number, garantizada por tests de dbt.
     columns:
       - name: number
         description: Ball number, 1-25 (primary key).
@@ -40,15 +40,15 @@ seeds:
   - name: ball_orders
     description: >
       Static dictionary mapping each draw position (1-15) to its name.
-      Primary key: draw_order, enforced in PostgreSQL via a post-hook.
+      Primary key: draw_order, enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
           Dicionário fixo que liga cada posição de sorteio (1 a 15) ao seu nome. Chave primária:
-          draw_order, garantida no PostgreSQL por um post-hook.
+          draw_order, garantida por testes do dbt.
         description_es_419: >
           Diccionario fijo que asocia cada posición del sorteo (1 a 15) con su nombre. Clave
-          primaria: draw_order, garantizada en PostgreSQL mediante un post-hook.
+          primaria: draw_order, garantizada por tests de dbt.
     columns:
       - name: draw_order
         description: Position in the draw order, 1-15 (primary key).
@@ -80,8 +80,7 @@ seeds:
       the price, so it comes from the official acts and Caixa announcements in
       the `source` column. Where a source gives only a date (2009, 2014, 2015),
       the first contest is the first one drawn after it. The 2009 date has the
-      weakest source. Primary key: first_contest_number, enforced in
-      PostgreSQL via a post-hook.
+      weakest source. Primary key: first_contest_number, enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
@@ -90,15 +89,14 @@ seeds:
           preço, então ele vem dos atos oficiais e dos anúncios da Caixa citados na coluna `source`.
           Quando a fonte dá só uma data (2009, 2014 e 2015), o primeiro concurso é o primeiro
           sorteado depois dela. A data de 2009 é a que tem a fonte mais fraca. Chave primária:
-          first_contest_number, garantida no PostgreSQL por um post-hook.
+          first_contest_number, garantida por testes do dbt.
         description_es_419: >
           Precio de la apuesta mínima de Lotofácil (15 números) a lo largo del tiempo, una fila por
           precio, identificada por el primer concurso vendido a ese precio. La API de Caixa no envía
           el precio, así que proviene de los actos oficiales y de los anuncios de Caixa citados en
           la columna `source`. Cuando la fuente solo da una fecha (2009, 2014 y 2015), el primer
           concurso es el primero sorteado después de ella. La fecha de 2009 es la que tiene la
-          fuente más débil. Clave primaria: first_contest_number, garantizada en PostgreSQL mediante
-          un post-hook.
+          fuente más débil. Clave primaria: first_contest_number, garantizada por tests de dbt.
     columns:
       - name: first_contest_number
         description: First contest sold at this price (primary key).
@@ -150,7 +148,7 @@ seeds:
       BrasilAPI lists every date as national, including Carnaval, Sexta-feira
       Santa, Pascoa and Corpus Christi, which are not legal holidays. When two
       holidays fall on the same date their names are joined with " / ".
-      Primary key: holiday_date, enforced in PostgreSQL via a post-hook.
+      Primary key: holiday_date, enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
@@ -159,14 +157,14 @@ seeds:
           build não precisar de rede. A BrasilAPI lista todas as datas como nacionais, inclusive
           Carnaval, Sexta-feira Santa, Páscoa e Corpus Christi, que não são feriados por lei. Quando
           dois feriados caem na mesma data, os nomes são unidos com " / ". Chave primária:
-          holiday_date, garantida no PostgreSQL por um post-hook.
+          holiday_date, garantida por testes do dbt.
         description_es_419: >
           Feriados nacionales de Brasil, una fila por fecha, desde 2003 (el primer concurso) hasta
           el año próximo. Se genera a partir de BrasilAPI con `uv run lotofacil holidays` y se
           guarda en el repositorio, para que el build no necesite red. BrasilAPI marca todas las
           fechas como nacionales, incluidos Carnaval, Viernes Santo, Pascua y Corpus Christi, que no
           son feriados por ley. Cuando dos feriados caen en la misma fecha, sus nombres se unen con
-          " / ". Clave primaria: holiday_date, garantizada en PostgreSQL mediante un post-hook.
+          " / ". Clave primaria: holiday_date, garantizada por tests de dbt.
     columns:
       - name: holiday_date
         description: Date of the holiday (primary key).

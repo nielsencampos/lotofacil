@@ -21,8 +21,9 @@ At this time, only the latest version of the project is supported with security 
 
 ## Scope
 
-The project runs on one machine: PostgreSQL is published on `127.0.0.1` only, and the MCP
-server talks over stdio and connects as `lotofacil_reader`, a role that can only read gold and
-silver. The passwords in `.env.example` are for that local use; change them in `.env` if the
-database is reachable by anyone else. A way around the reader role's limits (writing, reading
-other schemas, escaping its timeout) counts as a vulnerability.
+The project runs on one machine and opens no port: the database is a file, and the MCP server
+talks over stdio. The server opens that file read-only, with no access to other files or the
+network, and `query_sql` runs each query in a process of its own, with limits of time and memory.
+A way around any of this (writing, reading other files, reaching the network, escaping the timeout
+or, on Linux, the memory limit) counts as a vulnerability. On macOS and Windows the weaker memory
+limit is [known](README.md#mcp-server). The project has no passwords: `.env` holds only settings.

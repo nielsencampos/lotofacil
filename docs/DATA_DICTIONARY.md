@@ -4,9 +4,9 @@
 
 **English** · [Português (Brasil)](DATA_DICTIONARY.pt-BR.md) · [Español (Latinoamérica)](DATA_DICTIONARY.es-419.md)
 
-Every table and column in the PostgreSQL database, by schema. The layers are explained in the [README](../README.md#architecture).
+Every table and column in the DuckDB database, by schema. The layers are explained in the [README](../README.md#architecture). The committed file, `data/lotofacil.duckdb`, has silver and gold only; `transient` and bronze exist in the file `./rebuild.sh` builds, `dbt/target/build.duckdb`.
 
-This file is generated from the dbt yml files by `scripts/data_dictionary.py`: do not edit it by hand. Change the `description` (English), the `config.meta.description_pt_br` (Portuguese) or the `config.meta.description_es_419` (Spanish) of the model, then run `uv run python scripts/data_dictionary.py`. The English text is also stored in PostgreSQL as comments: `\d+ gold.cube_contest` in psql shows them, with the column types.
+This file is generated from the dbt yml files by `scripts/data_dictionary.py`: do not edit it by hand. Change the `description` (English), the `config.meta.description_pt_br` (Portuguese) or the `config.meta.description_es_419` (Spanish) of the model, then run `uv run python scripts/data_dictionary.py`. The English text is also stored in the database as comments: `select column_name, data_type, comment from duckdb_columns() where table_name = 'cube_contest'` shows them, with the column types.
 
 ## Contents
 
@@ -70,7 +70,7 @@ One row per Lotofacil contest, holding the untouched JSON payload fetched from t
 |---|---|
 | `contest_number` | Lotofacil contest number (primary key). |
 | `payload` | Raw JSON response from the API. |
-| `fetched_at` | Timestamp when the row was loaded into PostgreSQL. |
+| `fetched_at` | Timestamp when the row was loaded into the database. |
 
 ## `bronze`
 
@@ -78,7 +78,7 @@ One table per JSON attribute that carries data, typed and renamed to English, pl
 
 ### `bronze.draws`
 
-One row per contest with every scalar attribute from the raw API payload, typed and renamed to English, but with no business logic, joins, or derived columns. Primary key: `contest_number` (enforced in PostgreSQL via a post-hook).
+One row per contest with every scalar attribute from the raw API payload, typed and renamed to English, but with no business logic, joins, or derived columns. Primary key: `contest_number` (enforced by dbt tests).
 
 | Column | Description |
 |---|---|
@@ -104,7 +104,7 @@ One row per contest with every scalar attribute from the raw API payload, typed 
 
 ### `bronze.ball_draws`
 
-One row per (contest, draw position) from `dezenasSorteadasOrdemSorteio`, typed so it joins to the `ball_names` and `ball_orders` dictionaries. Primary key: (`contest_number`, `draw_order`), enforced in PostgreSQL via a post-hook.
+One row per (contest, draw position) from `dezenasSorteadasOrdemSorteio`, typed so it joins to the `ball_names` and `ball_orders` dictionaries. Primary key: (`contest_number`, `draw_order`), enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -114,7 +114,7 @@ One row per (contest, draw position) from `dezenasSorteadasOrdemSorteio`, typed 
 
 ### `bronze.prize_tiers`
 
-One row per (contest, prize tier) from `listaRateioPremio`, typed and renamed to English. Primary key: (`contest_number`, `prize_tier_number`), enforced in PostgreSQL via a post-hook.
+One row per (contest, prize tier) from `listaRateioPremio`, typed and renamed to English. Primary key: (`contest_number`, `prize_tier_number`), enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -126,7 +126,7 @@ One row per (contest, prize tier) from `listaRateioPremio`, typed and renamed to
 
 ### `bronze.winning_municipalities`
 
-One row per (contest, winning municipality) from `listaMunicipioUFGanhadores`, typed and renamed to English. Contests with no winner at the top prize tier have no rows. Primary key: (`contest_number`, `winner_index`), enforced in PostgreSQL via a post-hook.
+One row per (contest, winning municipality) from `listaMunicipioUFGanhadores`, typed and renamed to English. Contests with no winner at the top prize tier have no rows. Primary key: (`contest_number`, `winner_index`), enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -140,7 +140,7 @@ One row per (contest, winning municipality) from `listaMunicipioUFGanhadores`, t
 
 Seed (a CSV in `dbt/seeds/`).
 
-Static dictionary mapping each Lotofacil ball number (1-25) to its name. Primary key: `number`, enforced in PostgreSQL via a post-hook.
+Static dictionary mapping each Lotofacil ball number (1-25) to its name. Primary key: `number`, enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -151,7 +151,7 @@ Static dictionary mapping each Lotofacil ball number (1-25) to its name. Primary
 
 Seed (a CSV in `dbt/seeds/`).
 
-Static dictionary mapping each draw position (1-15) to its name. Primary key: `draw_order`, enforced in PostgreSQL via a post-hook.
+Static dictionary mapping each draw position (1-15) to its name. Primary key: `draw_order`, enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -162,7 +162,7 @@ Static dictionary mapping each draw position (1-15) to its name. Primary key: `d
 
 Seed (a CSV in `dbt/seeds/`).
 
-Price of the minimum Lotofacil bet (15 numbers) over time, one row per price, keyed by the first contest sold at it. The Caixa API does not send the price, so it comes from the official acts and Caixa announcements in the `source` column. Where a source gives only a date (2009, 2014, 2015), the first contest is the first one drawn after it. The 2009 date has the weakest source. Primary key: `first_contest_number`, enforced in PostgreSQL via a post-hook.
+Price of the minimum Lotofacil bet (15 numbers) over time, one row per price, keyed by the first contest sold at it. The Caixa API does not send the price, so it comes from the official acts and Caixa announcements in the `source` column. Where a source gives only a date (2009, 2014, 2015), the first contest is the first one drawn after it. The 2009 date has the weakest source. Primary key: `first_contest_number`, enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -175,7 +175,7 @@ Price of the minimum Lotofacil bet (15 numbers) over time, one row per price, ke
 
 Seed (a CSV in `dbt/seeds/`).
 
-Brazilian national holidays, one row per date, from 2003 (the first contest) through next year. Generated from BrasilAPI by `uv run lotofacil holidays` and committed, so the build needs no network. BrasilAPI lists every date as national, including Carnaval, Sexta-feira Santa, Pascoa and Corpus Christi, which are not legal holidays. When two holidays fall on the same date their names are joined with `" / "`. Primary key: `holiday_date`, enforced in PostgreSQL via a post-hook.
+Brazilian national holidays, one row per date, from 2003 (the first contest) through next year. Generated from BrasilAPI by `uv run lotofacil holidays` and committed, so the build needs no network. BrasilAPI lists every date as national, including Carnaval, Sexta-feira Santa, Pascoa and Corpus Christi, which are not legal holidays. When two holidays fall on the same date their names are joined with `" / "`. Primary key: `holiday_date`, enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -188,7 +188,7 @@ A star schema built from bronze: dimensions (`dim_*`) describe, facts (`fact_*`)
 
 ### `silver.dim_contest`
 
-One row per contest — descriptive attributes only. Primary key: `dim_contest_id` (equals `contest_nbr` for now); `contest_nbr` stays as the unique natural key. Foreign keys: `dim_location_id` to `dim_location`, and `draw_dim_date_id` / `next_draw_dim_date_id` to `dim_date` (two roles of the same date dimension). Constraints are enforced in PostgreSQL via a post-hook.
+One row per contest — descriptive attributes only. Primary key: `dim_contest_id` (equals `contest_nbr` for now); `contest_nbr` stays as the unique natural key. Foreign keys: `dim_location_id` to `dim_location`, and `draw_dim_date_id` / `next_draw_dim_date_id` to `dim_date` (two roles of the same date dimension). All of them are enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -200,14 +200,14 @@ One row per contest — descriptive attributes only. Primary key: `dim_contest_i
 | `is_accumulated_flg` | Whether the main prize tier (15 hits) rolled over with no winner. |
 | `show_city_detail_flg` | Whether the API exposes a per-city winner breakdown for this contest. |
 | `independence_day_flg` | Whether this was a Lotofacil da Independencia draw. True when the API marks it (`special_contest_indicator` = 2, only 9 of the 15 draws; it misses 2012-2016 and 2019), when, from 2013 on, it is a September contest whose special accumulated amount is 0, or for contest 800 (2012), which the remarks of the contests before it announce. See `dim_contest.sql`. |
-| `remarks_desc` | Free-text remarks about the contest, normalized to upper/trim/unaccent; usually blank. |
+| `remarks_desc` | Free-text remarks about the contest, normalized to upper/trim/strip accents; usually blank. |
 | `previous_contest_nbr` | Contest number immediately before this one. |
 | `final_contest_nbr` | Last contest number in the current progressive `"0-5"` accumulation cycle (bronze `final_contest_number_0_5`). |
 | `next_contest_nbr` | Contest number immediately after this one. |
 
 ### `silver.dim_ball`
 
-One row per ball number (1-25). Primary key: `dim_ball_id` (equals `ball_nbr`); `ball_nbr` stays as the unique natural key. Enforced in PostgreSQL via a post-hook.
+One row per ball number (1-25). Primary key: `dim_ball_id` (equals `ball_nbr`); `ball_nbr` stays as the unique natural key. Enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -217,7 +217,7 @@ One row per ball number (1-25). Primary key: `dim_ball_id` (equals `ball_nbr`); 
 
 ### `silver.dim_draw_position`
 
-One row per draw position (1-15). Primary key: `dim_draw_position_id` (equals `draw_position_nbr`); `draw_position_nbr` stays as the unique natural key. Enforced in PostgreSQL via a post-hook.
+One row per draw position (1-15). Primary key: `dim_draw_position_id` (equals `draw_position_nbr`); `draw_position_nbr` stays as the unique natural key. Enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -227,7 +227,7 @@ One row per draw position (1-15). Primary key: `dim_draw_position_id` (equals `d
 
 ### `silver.dim_prize_tier`
 
-One row per prize tier (5 total). Primary key: `dim_prize_tier_id` (equals `prize_tier_nbr`); `prize_tier_nbr` stays as the unique natural key. Enforced in PostgreSQL via a post-hook.
+One row per prize tier (5 total). Primary key: `dim_prize_tier_id` (equals `prize_tier_nbr`); `prize_tier_nbr` stays as the unique natural key. Enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -237,18 +237,18 @@ One row per prize tier (5 total). Primary key: `dim_prize_tier_id` (equals `priz
 
 ### `silver.dim_location`
 
-One row per distinct (location, city, state) seen among winning tickets (`bronze.winning_municipalities`) or draws (`bronze.draws`) — a single shared geography dimension for both. Winning tickets have no venue, so their `location_nm` is `"---NAO SE APLICA---"`. Values are normalized (upper/trim/unaccent, see `dbt/macros/normalize_texts.sql`). Not a complete list of all Brazilian cities. Primary key: `dim_location_id`, a deterministic numeric md5 of the natural key (see `dbt/macros/numeric_md5.sql`); the natural key is enforced as unique. Enforced in PostgreSQL via a post-hook.
+One row per distinct (location, city, state) seen among winning tickets (`bronze.winning_municipalities`) or draws (`bronze.draws`) — a single shared geography dimension for both. Winning tickets have no venue, so their `location_nm` is `"---NAO SE APLICA---"`. Values are normalized (upper/trim/strip accents, see `dbt/macros/normalize_texts.sql`). Not a complete list of all Brazilian cities. Primary key: `dim_location_id`, a deterministic numeric md5 of the natural key (see `dbt/macros/numeric_md5.sql`); the natural key is unique. Both are enforced by dbt tests.
 
 | Column | Description |
 |---|---|
 | `dim_location_id` | Location dimension identifier: deterministic numeric md5 of (`location_nm`, `city_nm`, `state_cd`), see `dbt/macros/numeric_md5.sql`. Primary key. |
-| `location_nm` | Venue where the draw took place. Normalized to upper/trim/unaccent, with known typos and word-order variants mapped to a canonical name (see the alias map in `normalize_location_nm`, `dbt/macros/normalize_texts.sql`). `"---NAO INFORMADO---"` when the draw's venue is blank in the source, and `"---NAO SE APLICA---"` for winning tickets, which have no venue. Only 7 values are expected, listed in its `accepted_values` test. |
-| `city_nm` | City name, normalized to upper/trim/unaccent. Blank in the source data is filled in as `"---NAO INFORMADO---"`. |
+| `location_nm` | Venue where the draw took place. Normalized to upper/trim/strip accents, with known typos and word-order variants mapped to a canonical name (see the alias map in `normalize_location_nm`, `dbt/macros/normalize_texts.sql`). `"---NAO INFORMADO---"` when the draw's venue is blank in the source, and `"---NAO SE APLICA---"` for winning tickets, which have no venue. Only 7 values are expected, listed in its `accepted_values` test. |
+| `city_nm` | City name, normalized to upper/trim/strip accents. Blank in the source data is filled in as `"---NAO INFORMADO---"`. |
 | `state_cd` | Brazilian state (UF), normalized to upper/trim. Online/app ticket sales are canonicalized to `"XX"`, and the truncated codes `"C"`/`"G"` are fixed to `"CE"`/`"GO"` (see `dbt/macros/normalize_texts.sql`). |
 
 ### `silver.dim_date`
 
-One row per calendar day, from the first contest's date up to the latest `next_draw_date` (the next scheduled draw). Other tables carry `dim_date_id` instead of a raw date. Names are Portuguese, upper case and unaccented; weeks are ISO weeks (Monday first). Holidays come from the `holidays` seed (national holidays only). Primary key: `dim_date_id` (the smart key `yyyymmdd`); `date_dt` stays as the unique natural key. Enforced in PostgreSQL via a post-hook.
+One row per calendar day, from the first contest's date up to the latest `next_draw_date` (the next scheduled draw). Other tables carry `dim_date_id` instead of a raw date. Names are Portuguese, upper case and unaccented; weeks are ISO weeks (Monday first). Holidays come from the `holidays` seed (national holidays only). Primary key: `dim_date_id` (the smart key `yyyymmdd`); `date_dt` stays as the unique natural key. Enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -293,7 +293,7 @@ One row per calendar day, from the first contest's date up to the latest `next_d
 
 ### `silver.fact_contest_summary`
 
-One row per contest — the numeric measures split out of `dim_contest`. Primary key: `fact_contest_summary_id` (deterministic numeric md5 of the grain); the grain, `dim_contest_id`, is unique and a foreign key to `dim_contest`. Enforced in PostgreSQL via a post-hook.
+One row per contest — the numeric measures split out of `dim_contest`. Primary key: `fact_contest_summary_id` (deterministic numeric md5 of the grain); the grain, `dim_contest_id`, is unique and a foreign key to `dim_contest`. Enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -310,7 +310,7 @@ One row per contest — the numeric measures split out of `dim_contest`. Primary
 
 ### `silver.fact_ball_draws`
 
-One row per (contest, draw position) — factless fact, no numeric measure. Primary key: `fact_ball_draw_id` (deterministic numeric md5 of the grain); the grain (`dim_contest_id`, `dim_draw_position_id`) is unique. Foreign keys to `dim_contest`, `dim_draw_position`, and `dim_ball`, all enforced in PostgreSQL via a post-hook.
+One row per (contest, draw position) — factless fact, no numeric measure. Primary key: `fact_ball_draw_id` (deterministic numeric md5 of the grain); the grain (`dim_contest_id`, `dim_draw_position_id`) is unique. Foreign keys to `dim_contest`, `dim_draw_position`, and `dim_ball`, all enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -321,7 +321,7 @@ One row per (contest, draw position) — factless fact, no numeric measure. Prim
 
 ### `silver.fact_prize_tiers`
 
-One row per (contest, prize tier). Primary key: `fact_prize_tier_id` (deterministic numeric md5 of the grain); the grain (`dim_contest_id`, `dim_prize_tier_id`) is unique. Foreign keys to `dim_contest` and `dim_prize_tier`, both enforced in PostgreSQL via a post-hook.
+One row per (contest, prize tier). Primary key: `fact_prize_tier_id` (deterministic numeric md5 of the grain); the grain (`dim_contest_id`, `dim_prize_tier_id`) is unique. Foreign keys to `dim_contest` and `dim_prize_tier`, both enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -333,7 +333,7 @@ One row per (contest, prize tier). Primary key: `fact_prize_tier_id` (determinis
 
 ### `silver.fact_winning_municipalities`
 
-One row per (contest, winning municipality). Primary key: `fact_winning_municipality_id` (deterministic numeric md5 of the grain); the grain (`dim_contest_id`, `winner_index_nbr`) is unique. Foreign keys to `dim_contest` and `dim_location`, both enforced in PostgreSQL via a post-hook.
+One row per (contest, winning municipality). Primary key: `fact_winning_municipality_id` (deterministic numeric md5 of the grain); the grain (`dim_contest_id`, `winner_index_nbr`) is unique. Foreign keys to `dim_contest` and `dim_location`, both enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -349,7 +349,7 @@ Tables built from silver and shaped for a reader, each one independent.
 
 ### `gold.cube_contest`
 
-Gold cube: one row per contest with everything about it in one place (draw date and place, the balls in draw order and in numeric order, winners and prize per tier, winning municipalities and the money measures), so it can be read without joins. Built only from silver. Primary key: `contest_nbr`, enforced in PostgreSQL via a post-hook.
+Gold cube: one row per contest with everything about it in one place (draw date and place, the balls in draw order and in numeric order, winners and prize per tier, winning municipalities and the money measures), so it can be read without joins. Built only from silver. Primary key: `contest_nbr`, enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -397,7 +397,7 @@ Gold cube: one row per contest with everything about it in one place (draw date 
 
 ### `gold.similar_contests`
 
-Gold bridge: one row per pair of contests that drew at least 13 of the same 15 balls, `contest_a_nbr` always the earlier contest. Two random contests already share ~9 balls by chance, so the cut starts at 13, not at the lowest prize tier (11). 15 shared balls means an identical repeat. Built directly from silver, independent of `cube_contest`. Primary key: (`contest_a_nbr`, `contest_b_nbr`), enforced in PostgreSQL via a post-hook.
+Gold bridge: one row per pair of contests that drew at least 13 of the same 15 balls, `contest_a_nbr` always the earlier contest. Two random contests already share ~9 balls by chance, so the cut starts at 13, not at the lowest prize tier (11). 15 shared balls means an identical repeat. Built directly from silver, independent of `cube_contest`. Primary key: (`contest_a_nbr`, `contest_b_nbr`), enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -422,7 +422,7 @@ Gold bridge: one row per pair of contests that drew at least 13 of the same 15 b
 
 ### `gold.ball_frequency`
 
-Gold cube: one row per ball (1-25), its share of the balls drawn (not of the contests -- see below) over a set of windows anchored on the most recent contest (the last 1/2/3/5/10/15/25 contests by draw order, cumulative -- `last_2_contests_pct` is the last 2 contests taken together, not the second-to-last contest alone -- the last 1/2/3/5/10 calendar years, and the whole history). Each window's 25 percentages sum to 100, checked by `tests/ball_frequency_pct_columns_sum_to_100.sql`. Built directly from silver, independent of the other gold tables. Primary key: `ball_nbr`, enforced in PostgreSQL via a post-hook.
+Gold cube: one row per ball (1-25), its share of the balls drawn (not of the contests -- see below) over a set of windows anchored on the most recent contest (the last 1/2/3/5/10/15/25 contests by draw order, cumulative -- `last_2_contests_pct` is the last 2 contests taken together, not the second-to-last contest alone -- the last 1/2/3/5/10 calendar years, and the whole history). Each window's 25 percentages sum to 100, checked by `tests/ball_frequency_pct_columns_sum_to_100.sql`. Built directly from silver, independent of the other gold tables. Primary key: `ball_nbr`, enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -443,7 +443,7 @@ Gold cube: one row per ball (1-25), its share of the balls drawn (not of the con
 
 ### `gold.ball_gap`
 
-Gold cube: one row per ball (1-25), how many contests since it last came out (`current_gap_qtty`, 0 if it came out in the most recent contest) alongside its historical max and average gap between consecutive appearances, so a reader can tell whether the current dry spell is unusual. Built directly from silver, independent of the other gold tables. Primary key: `ball_nbr`, enforced in PostgreSQL via a post-hook.
+Gold cube: one row per ball (1-25), how many contests since it last came out (`current_gap_qtty`, 0 if it came out in the most recent contest) alongside its historical max and average gap between consecutive appearances, so a reader can tell whether the current dry spell is unusual. Built directly from silver, independent of the other gold tables. Primary key: `ball_nbr`, enforced by dbt tests.
 
 | Column | Description |
 |---|---|
@@ -456,7 +456,7 @@ Gold cube: one row per ball (1-25), how many contests since it last came out (`c
 
 ### `gold.ball_quintets`
 
-Gold cube: one row per possible 5-ball combination (C(25,5) = 53,130), how many contests drew all 5 of them together. 5 is the mathematical floor two 15-of-25 draws always share (15 + 15 - 25), which is why the grain is 5-ball combinations, not pairs. Includes every combination, not just the ones observed. In a fair draw each one comes out in about 5.65% of contests, and with 53,130 combinations some land far from that by chance alone. Built directly from silver, independent of the other gold tables. Primary key: (`ball_1_nbr` .. `ball_5_nbr`), enforced in PostgreSQL via a post-hook.
+Gold cube: one row per possible 5-ball combination (C(25,5) = 53,130), how many contests drew all 5 of them together. 5 is the mathematical floor two 15-of-25 draws always share (15 + 15 - 25), which is why the grain is 5-ball combinations, not pairs. Includes every combination, not just the ones observed. In a fair draw each one comes out in about 5.65% of contests, and with 53,130 combinations some land far from that by chance alone. Built directly from silver, independent of the other gold tables. Primary key: (`ball_1_nbr` .. `ball_5_nbr`), enforced by dbt tests.
 
 | Column | Description |
 |---|---|

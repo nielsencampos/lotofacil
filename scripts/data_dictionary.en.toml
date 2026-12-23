@@ -5,13 +5,15 @@
 title = "Data dictionary"
 languages = "**English** · [Português (Brasil)](DATA_DICTIONARY.pt-BR.md) · [Español (Latinoamérica)](DATA_DICTIONARY.es-419.md)"
 intro = """
-Every table and column in the PostgreSQL database, by schema. The layers are explained in the
-[README](../README.md#architecture).
+Every table and column in the DuckDB database, by schema. The layers are explained in the
+[README](../README.md#architecture). The committed file, `data/lotofacil.duckdb`, has silver and
+gold only; `transient` and bronze exist in the file `./rebuild.sh` builds, `dbt/target/build.duckdb`.
 
 This file is generated from the dbt yml files by `scripts/data_dictionary.py`: do not edit it by
 hand. Change the `description` (English), the `config.meta.description_pt_br` (Portuguese) or the
 `config.meta.description_es_419` (Spanish) of the model, then run `uv run python scripts/data_dictionary.py`. The English text is also stored in
-PostgreSQL as comments: `\\d+ gold.cube_contest` in psql shows them, with the column types.
+the database as comments: `select column_name, data_type, comment from duckdb_columns() where
+table_name = 'cube_contest'` shows them, with the column types.
 """
 contents = "Contents"
 seed = "Seed (a CSV in `dbt/seeds/`)."

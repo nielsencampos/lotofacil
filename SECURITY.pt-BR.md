@@ -21,8 +21,10 @@ No momento, só a versão mais recente do projeto recebe correções de seguran�
 
 ## Escopo
 
-O projeto roda numa máquina só: o PostgreSQL é publicado só em `127.0.0.1`, e o servidor MCP
-conversa por stdio e se conecta como `lotofacil_reader`, um papel que só lê a gold e a silver.
-As senhas do `.env.example` servem para esse uso local; troque-as no `.env` se mais alguém
-conseguir acessar o banco. Um jeito de contornar os limites do papel de leitura (escrever, ler
-outros schemas, escapar do limite de tempo) conta como vulnerabilidade.
+O projeto roda numa máquina só e não abre nenhuma porta: o banco é um arquivo, e o servidor MCP
+conversa por stdio. O servidor abre esse arquivo só para leitura, sem acesso a outros arquivos nem
+à rede, e a `query_sql` roda cada consulta num processo separado, com limites de tempo e de
+memória. Um jeito de contornar qualquer parte disso (escrever, ler outros arquivos, chegar à rede,
+escapar do limite de tempo ou, no Linux, do limite de memória) conta como vulnerabilidade. No macOS
+e no Windows, o limite de memória mais fraco já é [conhecido](README.pt-BR.md#servidor-mcp). O
+projeto não tem senhas: o `.env` só guarda configurações.
