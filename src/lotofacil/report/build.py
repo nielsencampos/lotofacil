@@ -32,11 +32,27 @@ LANGUAGES = {
 
 
 def load_texts(lang: str) -> dict[str, Any]:
+    """Read the report's texts in one language, with their Jinja placeholders still in them.
+
+    Args:
+        lang: One of `LANGUAGES`.
+
+    Returns:
+        The parsed TOML of `texts/<lang>.toml`.
+    """
     return tomllib.loads((HERE / "texts" / f"{lang}.toml").read_text(encoding="utf-8"))
 
 
 def fill(texts: Any, render: Callable[[str], str]) -> Any:
-    """Every string in the texts passed through render, keeping the structure."""
+    """Pass every string in the texts through a function, keeping the structure.
+
+    Args:
+        texts: Parsed TOML: tables, lists and values, nested to any depth.
+        render: What to apply to each string.
+
+    Returns:
+        A copy with the strings replaced. Keys and values of other types stay as they are.
+    """
     if isinstance(texts, dict):
         return {k: fill(v, render) for k, v in texts.items()}
     if isinstance(texts, list):
@@ -45,9 +61,22 @@ def fill(texts: Any, render: Callable[[str], str]) -> Any:
 
 
 def context(report: Report, lang: str, env: Environment) -> dict[str, Any]:
-    """Everything the template needs, formatted for one language."""
+    """Format everything the template needs in one language.
+
+    The notebooks use it too, to show the same texts and tables as the report.
+
+    Args:
+        report: The numbers, from `analyze`.
+        lang: One of `LANGUAGES`.
+        env: Jinja environment that renders the placeholders inside the texts.
+
+    Returns:
+        The template's variables: `t` (the texts, filled in), the rows of each table as formatted
+        text and the charts as inline SVG.
+    """
 
     def n(value: float, decimals: int = 0) -> str:
+        """Format a number for the language."""
         return fmt.number(value, lang, decimals)
 
     fairness, money, similarity = report.fairness, report.money, report.similarity
@@ -86,6 +115,7 @@ def context(report: Report, lang: str, env: Environment) -> dict[str, Any]:
     }
 
     def section(key: str) -> dict[str, Any]:
+        """Placeholders of a test's section: whether it is significant, and its adjusted p-value."""
         return {
             "significant": fairness.adjusted[key] < SIGNIFICANCE,
             "adjusted": fmt.p_value(fairness.adjusted[key], lang).replace("<", "&lt;"),
@@ -113,11 +143,13 @@ def context(report: Report, lang: str, env: Environment) -> dict[str, Any]:
     }
 
     def odds_text(probability: float, tier: int) -> str:
+        """Write "1 in x" in the language, without decimals only for the 15-hit tier."""
         return env.from_string(raw["warning"]["odds_row"]).render(
             odds=n(1 / probability, 0 if tier == 15 else 2)
         )
 
     def p_text(value: float) -> str:
+        """Format a p-value for HTML, with its "<" escaped."""
         return fmt.p_value(value, lang).replace("<", "&lt;")
 
     odds = [{"tier": k, "text": odds_text(1 / report.odds[k], k)} for k in report.odds]
@@ -140,6 +172,7 @@ def context(report: Report, lang: str, env: Environment) -> dict[str, Any]:
         )
 
     def distribution_rows(key: str) -> list[list[str]]:
+        """Rows of a distribution's table: value (or range, for the sum), observed and expected."""
         dist = fairness.distributions[key]
         values = sorted(set(dist.expected) | set(dist.observed))
         if key == "sum":
@@ -235,7 +268,17 @@ def context(report: Report, lang: str, env: Environment) -> dict[str, Any]:
 
 
 def render(report: Report) -> dict[Path, str]:
-    """The report's files (relative path -> content), in every language."""
+    """Render the report's page in every language.
+
+    Args:
+        report: The numbers, from `analyze`.
+
+    Returns:
+        Path of each page, relative to the report's folder -> its HTML.
+
+    Raises:
+        jinja2.UndefinedError: The template or a text uses a name that `context` does not give.
+    """
     env = Environment(
         loader=FileSystemLoader(HERE / "templates"),
         undefined=StrictUndefined,
@@ -247,7 +290,19 @@ def render(report: Report) -> dict[Path, str]:
 
 
 def build(output: Path = OUTPUT, check: bool = False) -> list[Path]:
-    """Writes the report (or, with check, compares it). Returns the files that changed."""
+    """Build the report from the gold tables and write the files that changed.
+
+    Args:
+        output: Folder of the report, created when missing.
+        check: Whether to write nothing and only compare, as CI does with the committed files.
+
+    Returns:
+        The files that were missing or different: written, or out of date with `check`. A file the
+        report no longer has is neither removed nor listed.
+
+    Raises:
+        psycopg.Error: PostgreSQL cannot be reached or the gold tables are not built.
+    """
     files = render(analyze(read_gold()))
     files[Path("assets") / "logo-wordmark.svg"] = LOGO.read_text(encoding="utf-8")
     changed = []
