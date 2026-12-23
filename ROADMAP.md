@@ -16,9 +16,10 @@ out, as a percentage, over several windows), `gold.ball_gap` (per ball, contests
 last came out, and how that compares with its own history) and `gold.ball_quintets`
 (every possible 5-ball combination, how many contests drew all 5 together -- 5 because
 that is the mathematical floor two draws always share). No more gold tables are planned;
-what's left is *using* what's already there and, in version 3.0.0, changing the database
-under it. Besides the report, the notebooks and a read-only MCP server read it, a Docker
-image brings the database already built, and the docs come in English, Brazilian Portuguese and Latin American Spanish.
+what's left is *using* what's already there. The database is a DuckDB file committed to the
+repository. Besides the report, the notebooks and a read-only MCP server read it, a Docker
+image brings that server ready to use, and the docs come in English,
+Brazilian Portuguese and Latin American Spanish.
 
 ## Done in version 1.1.0: the statistics report
 
@@ -60,6 +61,8 @@ checks before a merge.
 
 ## Done in version 2.1.0: free queries, prompts and a Docker image
 
+Version 3.0.0 replaced the PostgreSQL parts of items 1 and 3 (see below).
+
 1. **Free queries.** `query_sql` runs one `select` of the host's own over gold and silver,
    kept safe by PostgreSQL, not by checking the SQL text. The role's read-only and timeout
    defaults were not enough on their own (a session can change them), so the text goes
@@ -78,20 +81,35 @@ and the only p-values the fixed tools give come from the report, already correct
 free SQL a model can compute anything, so there the rules become advice to the host, not
 something the server enforces.
 
-## Planned for version 3.0.0: DuckDB instead of PostgreSQL
+## Done in version 3.0.0: DuckDB instead of PostgreSQL
 
-Decided, not started. DuckDB replaces PostgreSQL completely:
+DuckDB replaced PostgreSQL completely. A prototype came first, and all 24 tables came out
+identical to the PostgreSQL ones, up to contest 3861. What was decided, and why:
 
-- **The database becomes one file**, `data/lotofacil.duckdb`, committed and rebuilt from
-  `data/raw/`, which stays the source of truth. Everything is still rebuilt from scratch,
-  nothing incremental.
-- **No Docker needed to run the project.** The Docker image stays only for the MCP server,
-  with that file inside.
-- **A prototype comes first.** It has to prove that every table comes out identical, and to
-  settle how `query_sql` stays safe without PostgreSQL roles, how keys are enforced, and how
-  large the file is and how much it adds to the git history.
-- **A faster `gold.similar_contests`.** It takes most of the build time today (about 66 of
-  the 68 seconds of `dbt run` on one machine), so it gets a faster query in that version.
+- **The database is one committed file.** `data/lotofacil.duckdb` has only silver and gold
+  (5.8 MB). dbt builds every layer in `dbt/target/build.duckdb`, which git ignores, and
+  `lotofacil publish` writes the committed file only after the tests pass. `data/raw/` stays
+  the source of truth. Each data update adds 0.2 to 0.35 MB to the git history.
+- **Keys are enforced by dbt tests only**: 24 primary, 10 unique and 11 foreign. Declared in
+  the database, they would create indexes that take the file to 18.9 MB.
+- **Nothing is incremental.** It was tried on `gold.similar_contests`: with 7 new contests it
+  took 0.14 s, against 0.16 s for the full build, and a correction to an old contest left 9
+  rows out of date.
+- **`query_sql` runs in a process of its own**, with limits set by the operating system,
+  because DuckDB's settings do not hold the time or the memory in every case. On macOS and
+  Windows the memory limit is weaker.
+- **No Docker to run the project.** The Docker image has only the MCP server and copies the
+  file already built.
+
+The build got faster, measured on a cloud machine with 4 cores:
+
+| | PostgreSQL | DuckDB |
+|---|---:|---:|
+| `dbt run` | 46.9 s | 6.5 s |
+| `gold.similar_contests` | 43.2 s | 0.16 s |
+
+Most of the gain in `gold.similar_contests` comes from its new query, which compares contests
+as 25-bit numbers: on PostgreSQL that query alone takes 1.0 s.
 
 ## Next
 
