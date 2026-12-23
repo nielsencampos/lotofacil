@@ -171,6 +171,10 @@ como números de 25 bits: só com ela, o PostgreSQL já leva 1,0 s.
   `tier_15_winner_qtty` em 79 concursos (até o concurso 3861), quase sempre por poucas
   unidades. A maior diferença é a do concurso 2034: a fonte informa 103 ganhadores, mas
   os municípios somam 43. Os dois números ficam como a fonte mandou.
+- **Algumas datas do próximo concurso estão erradas na fonte.** O `next_draw_dt` fica como
+  veio. O concurso 2581 (de 2022) traz uma data de 2008, o 845 traz uma data uma semana
+  antes do próprio sorteio e o 3715 traz o dia do próprio sorteio. Em 13 concursos (até o
+  concurso 3861), ela não é a data em que o concurso seguinte foi sorteado.
 - **O preço da aposta não vem da API.** Ele vem do seed `bet_prices`, montado a partir
   de atos oficiais e de anúncios da Caixa. Para 2009, 2014 e 2015 a fonte dá só uma data,
   então o primeiro concurso com o preço novo é o primeiro sorteado depois dela; a data de

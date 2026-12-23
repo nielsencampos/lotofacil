@@ -163,6 +163,10 @@ as 25-bit numbers: on PostgreSQL that query alone takes 1.0 s.
   `tier_15_winner_qtty` in 79 contests (as of contest 3861), usually by a few units. The
   largest gap is contest 2034: the source reports 103 winners, but its municipalities
   add up to 43. Both are kept as the source sent them.
+- **Some next-draw dates are wrong in the source.** `next_draw_dt` is kept as sent. Contest
+  2581 (2022) gives a date in 2008, contest 845 one a week before its own draw and contest
+  3715 the day of its own draw. In 13 contests (as of contest 3861) it is not the date the
+  next contest was drawn on.
 - **The price of a bet is not in the API.** It comes from the `bet_prices` seed, built
   from official acts and Caixa announcements. For 2009, 2014 and 2015 the source gives
   only a date, so the first contest at the new price is the first one drawn after it;
