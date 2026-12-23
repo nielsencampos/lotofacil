@@ -5,18 +5,18 @@ models:
     description: >
       One row per contest with every scalar attribute from the raw API
       payload, typed and renamed to English, but with no business logic,
-      joins, or derived columns. Primary key: contest_number (enforced in
-      PostgreSQL via a post-hook).
+      joins, or derived columns. Primary key: contest_number (enforced by dbt
+      tests).
     config:
       meta:
         description_pt_br: >
           Uma linha por concurso com todos os atributos escalares do JSON da API, tipados e
           renomeados para inglês, sem regra de negócio, joins ou colunas derivadas. Chave primária:
-          contest_number (garantida no PostgreSQL por um post-hook).
+          contest_number (garantida por testes do dbt).
         description_es_419: >
           Una fila por concurso con todos los atributos escalares del JSON de la API, tipados y
           renombrados al inglés, sin reglas de negocio, joins ni columnas derivadas. Clave primaria:
-          contest_number (garantizada en PostgreSQL mediante un post-hook).
+          contest_number (garantizada por tests de dbt).
     columns:
       - name: contest_number
         description: Lotofacil contest number (primary key).
@@ -235,18 +235,17 @@ models:
     description: >
       One row per (contest, draw position) from dezenasSorteadasOrdemSorteio,
       typed so it joins to the ball_names and ball_orders dictionaries.
-      Primary key: (contest_number, draw_order), enforced in PostgreSQL via
-      a post-hook.
+      Primary key: (contest_number, draw_order), enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
           Uma linha por concurso e posição de sorteio, vinda de dezenasSorteadasOrdemSorteio, tipada
           para fazer join com os dicionários ball_names e ball_orders. Chave primária:
-          (contest_number, draw_order), garantida no PostgreSQL por um post-hook.
+          (contest_number, draw_order), garantida por testes do dbt.
         description_es_419: >
           Una fila por concurso y posición del sorteo, a partir de dezenasSorteadasOrdemSorteio,
           tipada para hacer join con los diccionarios ball_names y ball_orders. Clave primaria:
-          (contest_number, draw_order), garantizada en PostgreSQL mediante un post-hook.
+          (contest_number, draw_order), garantizada por tests de dbt.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -293,17 +292,17 @@ models:
     description: >
       One row per (contest, prize tier) from listaRateioPremio, typed and
       renamed to English. Primary key: (contest_number, prize_tier_number),
-      enforced in PostgreSQL via a post-hook.
+      enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
           Uma linha por concurso e faixa de premiação, vinda de listaRateioPremio, tipada e
-          renomeada para inglês. Chave primária: (contest_number, prize_tier_number), garantida no
-          PostgreSQL por um post-hook.
+          renomeada para inglês. Chave primária: (contest_number, prize_tier_number), garantida por
+          testes do dbt.
         description_es_419: >
           Una fila por concurso y categoría de premio, a partir de listaRateioPremio, tipada y
-          renombrada al inglés. Clave primaria: (contest_number, prize_tier_number), garantizada en
-          PostgreSQL mediante un post-hook.
+          renombrada al inglés. Clave primaria: (contest_number, prize_tier_number), garantizada por
+          tests de dbt.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -379,19 +378,18 @@ models:
       One row per (contest, winning municipality) from
       listaMunicipioUFGanhadores, typed and renamed to English.
       Contests with no winner at the top prize tier have no rows. Primary
-      key: (contest_number, winner_index), enforced in PostgreSQL via a
-      post-hook.
+      key: (contest_number, winner_index), enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
           Uma linha por concurso e município ganhador, vinda de listaMunicipioUFGanhadores, tipada e
           renomeada para inglês. Concursos sem ganhador na faixa principal não têm nenhuma linha.
-          Chave primária: (contest_number, winner_index), garantida no PostgreSQL por um post-hook.
+          Chave primária: (contest_number, winner_index), garantida por testes do dbt.
         description_es_419: >
           Una fila por concurso y municipio ganador, a partir de listaMunicipioUFGanhadores, tipada
           y renombrada al inglés. Los concursos sin ganadores en la categoría principal no tienen
-          ninguna fila. Clave primaria: (contest_number, winner_index), garantizada en PostgreSQL
-          mediante un post-hook.
+          ninguna fila. Clave primaria: (contest_number, winner_index), garantizada por tests de
+          dbt.
     tests:
       - unique_combination_of_columns:
           arguments:

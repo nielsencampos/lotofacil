@@ -1,7 +1,7 @@
 """Write the data dictionary (docs/DATA_DICTIONARY.md and its pt-BR and es-419 translations).
 
 Every table and column of the database is described in the dbt yml files: `description` in
-English (also written to PostgreSQL as comments), `config.meta.description_pt_br` in Brazilian
+English (also written to the database as comments), `config.meta.description_pt_br` in Brazilian
 Portuguese and `config.meta.description_es_419` in Latin American Spanish. This script turns them
 into three Markdown files, so the docs never drift from the models. The text around them (title,
 intro, suffixes) is in scripts/data_dictionary.*.toml. With --check it writes nothing and fails
