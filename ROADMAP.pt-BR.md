@@ -17,9 +17,9 @@ em várias janelas), `gold.ball_gap` (por dezena, quantos concursos desde a últ
 saiu e como isso se compara com o próprio histórico) e `gold.ball_quintets` (toda
 combinação possível de 5 dezenas, com quantos concursos sortearam as 5 juntas; 5 porque
 esse é o piso matemático que dois sorteios sempre têm em comum). Não há mais tabelas gold
-planejadas; o que falta é *usar* o que já existe. Além do relatório, os notebooks e um
-servidor MCP só de leitura também leem dela, uma imagem Docker traz o banco já montado, e a
-documentação existe em inglês, português do Brasil e espanhol da América Latina.
+planejadas; o que falta é *usar* o que já existe e, na versão 3.0.0, trocar o banco de dados
+que está por baixo. Além do relatório, os notebooks e um servidor MCP só de leitura também
+leem dela, uma imagem Docker traz o banco já montado, e a documentação existe em inglês, português do Brasil e espanhol da América Latina.
 
 ## Feito na versão 1.1.0: o relatório de estatísticas
 
@@ -80,6 +80,22 @@ Os textos das tools e dos prompts nunca chamam uma dezena de "atrasada" ou "quen
 teste confere as palavras), e os únicos p-valores que as tools fixas dão vêm do relatório,
 já corrigidos. Com SQL livre, um modelo consegue calcular qualquer coisa, então ali as
 regras passam a ser um conselho ao host, e não algo que o servidor consiga garantir.
+
+## Planejado para a versão 3.0.0: DuckDB no lugar do PostgreSQL
+
+Decidido, mas ainda não começado. O DuckDB substitui o PostgreSQL por completo:
+
+- **O banco vira um arquivo só**, o `data/lotofacil.duckdb`, commitado e reconstruído a
+  partir de `data/raw/`, que continua sendo a fonte da verdade. Tudo continua sendo refeito
+  do zero, nada incremental.
+- **O projeto deixa de precisar do Docker para rodar.** A imagem Docker fica só para o
+  servidor MCP, com esse arquivo dentro.
+- **Antes vem um protótipo.** Ele precisa provar que todas as tabelas saem idênticas e
+  definir como a `query_sql` continua segura sem os papéis do PostgreSQL, como as chaves são
+  garantidas, qual é o tamanho do arquivo e quanto ele acrescenta ao histórico do repositório.
+- **Uma `gold.similar_contests` mais rápida.** Hoje ela responde por quase todo o tempo de
+  construção (cerca de 66 dos 68 segundos do `dbt run` em uma máquina), então ganha uma
+  consulta mais rápida nessa versão.
 
 ## Próximos passos
 
