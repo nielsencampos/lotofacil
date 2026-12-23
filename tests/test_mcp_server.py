@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 import sys
+import tomllib
 from datetime import date, time, timedelta
 from decimal import Decimal
 from time import monotonic
@@ -318,6 +319,12 @@ def test_server_runs_over_stdio_only(monkeypatch):
     # No transport argument: MCPServer.run's default, stdio. Nothing listens on a port.
     assert calls == [((), {})]
     assert inspect.signature(server.MCPServer.run).parameters["transport"].default == "stdio"
+
+
+@pytest.mark.anyio
+async def test_server_reports_the_project_version(client):
+    project = tomllib.loads((server.ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert client.server_info.version == project["project"]["version"]
 
 
 # --- Against the built database (`uv run pytest -m database`, after ./rebuild.sh) ---
