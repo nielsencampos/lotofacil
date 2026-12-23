@@ -133,7 +133,8 @@ server enforces. Its password is
 the language of the table and column descriptions. The texts the host's model
 reads carry the ground rules: frequencies and gaps describe the past and say
 nothing about the next draw. The code is in `src/lotofacil/mcp_server/`, the
-tests in `tests/test_mcp_server.py`; what comes next is in the
+tests in `tests/test_mcp_server.py` and `tests/test_mcp_contract.py`, which checks only
+what an MCP host sees, whatever the database engine; what comes next is in the
 [ROADMAP](ROADMAP.md).
 
 ## Docker image
@@ -358,7 +359,7 @@ update.sh               Fetches new contests into data/raw/ (no Docker needed)
 load.sh                 Loads data/raw/ into PostgreSQL's transient.raw
 rebuild.sh              load.sh + dbt seed/run/test — full rebuild in one step
 scripts/                Generators of the data dictionary and the notebooks, LanguageTool check of the pt-BR and es-419 docs
-tests/                  Tests (pytest) of the report's statistics and formatting and of the MCP server
+tests/                  Tests (pytest) of the report's statistics and formatting, of the API and holidays clients (fake HTTP, no network) and of the MCP server
 notebooks/              The statistics report step by step, one Jupyter notebook per language (generated)
 docs/assets/            Visual identity (logo)
 docs/DATA_DICTIONARY.md Every table and column, generated from the dbt yml files
