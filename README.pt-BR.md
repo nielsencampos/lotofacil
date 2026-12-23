@@ -222,8 +222,9 @@ Caixa API  -->  data/raw/*.json  -->  transient.raw (Postgres)  -->  bronze  -->
 - **`data/raw/`**: um arquivo JSON por concurso (por exemplo, `data/raw/1.json`,
   `data/raw/2.json`, ...), guardado como a fonte da verdade, bruta e
   versionada. A API não tem um endpoint que liste todos os concursos, então o
-  atualizador percorre os números a partir do 1 e para assim que a API dá
-  erro num número que ainda não existe.
+  atualizador pergunta à API qual é o último concurso e busca os que faltam, do
+  primeiro ainda não salvo até ele. Um erro da API é uma falha, não o fim da
+  lista.
 - **PostgreSQL**: roda no Docker. `transient.raw` guarda o JSON de cada
   concurso, sem alteração, numa coluna `JSONB`, com o número do concurso como
   chave.

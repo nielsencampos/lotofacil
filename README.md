@@ -216,9 +216,9 @@ Caixa API  -->  data/raw/*.json  -->  transient.raw (Postgres)  -->  bronze  -->
   number returns an HTTP error).
 - **`data/raw/`**: one JSON file per contest (e.g. `data/raw/1.json`,
   `data/raw/2.json`, ...), kept as the raw, versioned source of truth. There
-  is no "list all contests" endpoint, so the updater walks contest numbers
-  upward starting at 1 and stops as soon as the API errors out on a number
-  that doesn't exist yet.
+  is no "list all contests" endpoint, so the updater asks the API for its
+  latest contest and fetches the missing ones, from the first one not saved yet
+  up to that number. An API error is a failure, not the end of the list.
 - **PostgreSQL**: runs in Docker. `transient.raw` stores each contest's
   untouched JSON payload in a `JSONB` column, keyed by contest number.
 - **dbt (bronze layer)**: one table per JSON attribute that holds real data —
