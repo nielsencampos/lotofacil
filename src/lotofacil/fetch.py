@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import json
-import os
 import time
 from pathlib import Path
 from typing import NamedTuple
 
 from lotofacil.api_client import fetch_contest, fetch_latest_contest_number
+from lotofacil.files import write_atomic
 from lotofacil.settings import settings
 
 FIRST_CONTEST_WITH_MONEY = 429  # before it the source sends valorArrecadado as 0
@@ -53,9 +53,6 @@ def save_contest(contest_number: int, data_dir: Path | None = None) -> Path:
 def _write(payload: dict, contest_number: int, data_dir: Path) -> Path:
     """Write a payload to its contest's file, all or nothing.
 
-    It goes to a temporary file that is then renamed, so an interrupted write never leaves a
-    truncated JSON file behind.
-
     Args:
         payload: What the API sent. It is only indented, never changed.
         contest_number: Contest the file is named after.
@@ -65,9 +62,7 @@ def _write(payload: dict, contest_number: int, data_dir: Path) -> Path:
         The path of the file written.
     """
     path = _output_path(contest_number, data_dir)
-    temporary = path.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    os.replace(temporary, path)
+    write_atomic(path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
     return path
 
 

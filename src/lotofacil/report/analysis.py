@@ -353,8 +353,3 @@ def similarity(contests: int, pairs: list[SimilarPair]) -> Similarity:
         exp(-expected[15]),
         examples,
     )
-
-
-def data_date(report: Report) -> date:
-    """Draw date of the latest contest, up to which the report describes the data."""
-    return report.last.draw_date

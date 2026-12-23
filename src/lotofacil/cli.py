@@ -7,6 +7,7 @@ line to stderr and exits with code 1; wrong options exit with code 2.
 
 from __future__ import annotations
 
+from json import JSONDecodeError
 from pathlib import Path
 
 import httpx
@@ -16,8 +17,12 @@ from lotofacil import fetch as fetch_module
 from lotofacil import holidays as holidays_module
 from lotofacil import load as load_module
 from lotofacil import publish as publish_module
+from lotofacil.settings import settings
 
 app = typer.Typer(help="Fetch Lotofacil draw results and load them into DuckDB.")
+
+# A firewall's block page can come with status 200: then the answer is not JSON.
+_API_ERRORS = (httpx.HTTPError, JSONDecodeError)
 
 
 @app.command()
@@ -37,6 +42,18 @@ def fetch(
     except fetch_module.IncompleteContestError as error:
         typer.echo(str(error), err=True)
         raise typer.Exit(1) from error
+    except _API_ERRORS as error:
+        raise _api_failure("Caixa API", "nothing was saved after it", error) from error
+
+
+def _api_failure(source: str, effect: str, error: Exception) -> typer.Exit:
+    """Print an API error, and what it left undone, on one line of stderr; give the exit to raise.
+
+    Only the first line of httpx's message is kept: the second is a link about the status code.
+    """
+    reason = str(error).partition("\n")[0]
+    typer.echo(f"{source} error, {effect}: {reason}", err=True)
+    return typer.Exit(1)
 
 
 def _fetch(
@@ -67,7 +84,8 @@ def _fetch(
         typer.echo(f"Saved contest {contest} to {path}")
     elif start is not None and end is not None:
         paths = fetch_module.save_range(start, end, data_dir)
-        typer.echo(f"Saved {len(paths)} contest(s) ({start}-{end}) to {data_dir or 'data/raw'}")
+        folder = data_dir or settings.lotofacil_data_dir
+        typer.echo(f"Saved {len(paths)} contest(s) ({start}-{end}) to {folder}")
     else:
         raise typer.BadParameter("Provide --latest, --contest, or both --start and --end.")
 
@@ -110,9 +128,8 @@ def update(
     """
     try:
         fetched, waiting = fetch_module.sync_new_contests(data_dir)
-    except httpx.HTTPError as error:
-        typer.echo(f"Caixa API error, nothing was saved after it: {error}", err=True)
-        raise typer.Exit(1) from error
+    except _API_ERRORS as error:
+        raise _api_failure("Caixa API", "nothing was saved after it", error) from error
     if waiting is not None:
         typer.echo(f"Contest {waiting} is not published in full yet; it will be fetched later")
     if fetched:
@@ -131,7 +148,10 @@ def holidays(
     output: Path | None = typer.Option(None, help="CSV file to write (default: the dbt seed)."),
 ) -> None:
     """Rebuild the holidays dbt seed from BrasilAPI's national holiday calendar."""
-    path, count = holidays_module.write_seed(start_year, end_year, output)
+    try:
+        path, count = holidays_module.write_seed(start_year, end_year, output)
+    except _API_ERRORS as error:
+        raise _api_failure("BrasilAPI", "the holidays file was not changed", error) from error
     typer.echo(f"Wrote {count} holiday(s) to {path}")
 
 
