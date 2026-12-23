@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Fetch every new Lotofacil contest into data/raw/ as JSON.
-# Does not touch PostgreSQL — run load.sh afterwards to load the data. Does
-# not require Docker/PostgreSQL to be running.
+# Does not touch the database: run rebuild.sh afterwards.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"

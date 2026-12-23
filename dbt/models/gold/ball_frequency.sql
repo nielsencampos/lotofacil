@@ -18,14 +18,8 @@
 --   is small enough that every window's 25 percentages still sum to ~100.
 -- Built directly from silver (fact_ball_draws), not from cube_contest,
 -- matching the rule that gold tables are independent of each other.
--- The primary key is ball_nbr; left unnamed for the same reason noted in
--- dim_location.sql.
-{{ config(
-    tags=["frequency"],
-    post_hook=[
-    "alter table {{ this }} drop constraint if exists {{ this.identifier }}_pkey",
-    "alter table {{ this }} add primary key (ball_nbr)"
-]) }}
+-- The primary key is ball_nbr.
+{{ config(tags=["frequency"]) }}
 {%- set contest_windows = [1, 2, 3, 5, 10, 15, 25] %}
 {%- set year_windows = [1, 2, 3, 5, 10] %}
 with fact_ball_draws as (
@@ -119,14 +113,14 @@ select
     -- noqa: disable=LT01,LT02,LT05
     b.ball_nbr
     {%- for n in contest_windows %},
-    round(100.0 * coalesce(bc.last_{{ n }}_contest_hit_qtty, 0) / (15 * w.last_{{ n }}_contest_qtty), 4)
+    {{ round_ratio('100 * coalesce(bc.last_' ~ n ~ '_contest_hit_qtty, 0)', '15 * w.last_' ~ n ~ '_contest_qtty', 4) }}
         as {{ 'last_contest_pct' if n == 1 else 'last_' ~ n ~ '_contests_pct' }}
     {%- endfor %}
     {%- for y in year_windows %},
-    round(100.0 * coalesce(bc.last_{{ y }}_year_hit_qtty, 0) / (15 * w.last_{{ y }}_year_contest_qtty), 4)
+    {{ round_ratio('100 * coalesce(bc.last_' ~ y ~ '_year_hit_qtty, 0)', '15 * w.last_' ~ y ~ '_year_contest_qtty', 4) }}
         as last_{{ y }}_year{{ 's' if y > 1 else '' }}_pct
     {%- endfor %},
-    round(100.0 * coalesce(bc.total_hit_qtty, 0) / (15 * w.total_contest_qtty), 4) as total_pct
+    {{ round_ratio('100 * coalesce(bc.total_hit_qtty, 0)', '15 * w.total_contest_qtty', 4) }} as total_pct
     -- noqa: enable=LT01,LT02,LT05
 -- left join, not inner: a ball absent from fact_ball_draws (never drawn in
 -- the loaded history) must still get a row here, at 0% everywhere, to match

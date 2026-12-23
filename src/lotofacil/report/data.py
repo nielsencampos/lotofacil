@@ -7,7 +7,7 @@ from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import date
 
-import psycopg
+import duckdb
 
 from lotofacil.db import get_connection
 from lotofacil.report.stats import TIERS
@@ -97,19 +97,18 @@ order by contest_b_nbr, contest_a_nbr
 
 
 def read_gold(
-    connect: Callable[[], AbstractContextManager[psycopg.Connection]] = get_connection,
+    connect: Callable[[], AbstractContextManager[duckdb.DuckDBPyConnection]] = get_connection,
 ) -> GoldData:
-    """Read every contest and every similar pair from PostgreSQL.
+    """Read every contest and every similar pair from the database.
 
     Args:
-        connect: What opens the connection. The default connects as the database owner; the MCP
-            server passes its own read-only connection.
+        connect: What opens the connection. The MCP server passes its own, with limits.
 
     Returns:
         The contests and the pairs, in order.
 
     Raises:
-        psycopg.Error: PostgreSQL cannot be reached or the gold tables are not built.
+        duckdb.Error: The database file does not exist or has no gold tables.
     """
     with connect() as conn:
         contests = [contest_from_row(row) for row in conn.execute(CONTESTS_SQL).fetchall()]

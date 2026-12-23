@@ -4,9 +4,9 @@
 
 [English](DATA_DICTIONARY.md) · [Português (Brasil)](DATA_DICTIONARY.pt-BR.md) · **Español (Latinoamérica)**
 
-Todas las tablas y columnas de la base de datos PostgreSQL, por schema. Las capas se explican en el [README](../README.es-419.md#arquitectura).
+Todas las tablas y columnas de la base de datos DuckDB, por schema. Las capas se explican en el [README](../README.es-419.md#arquitectura). El archivo del repositorio, `data/lotofacil.duckdb`, solo tiene silver y gold; `transient` y bronze quedan en el archivo que construye `./rebuild.sh`, `dbt/target/build.duckdb`.
 
-Este archivo se genera a partir de los yml de dbt con `scripts/data_dictionary.py`: no lo edites a mano. Cambia la `description` (inglés), la `config.meta.description_pt_br` (portugués) o la `config.meta.description_es_419` (español) del modelo y ejecuta `uv run python scripts/data_dictionary.py`. El texto en inglés también queda en PostgreSQL como comentarios: `\d+ gold.cube_contest` en psql los muestra, con los tipos de las columnas.
+Este archivo se genera a partir de los yml de dbt con `scripts/data_dictionary.py`: no lo edites a mano. Cambia la `description` (inglés), la `config.meta.description_pt_br` (portugués) o la `config.meta.description_es_419` (español) del modelo y ejecuta `uv run python scripts/data_dictionary.py`. El texto en inglés también queda en la base de datos como comentarios: `select column_name, data_type, comment from duckdb_columns() where table_name = 'cube_contest'` los muestra, con los tipos de las columnas.
 
 ## Contenido
 
@@ -70,7 +70,7 @@ Una fila por concurso de Lotofácil, con el JSON intacto que devolvió la API p�
 |---|---|
 | `contest_number` | Número del concurso de Lotofácil (clave primaria). |
 | `payload` | Respuesta JSON de la API, sin modificaciones. |
-| `fetched_at` | Momento en que la fila se cargó en PostgreSQL. |
+| `fetched_at` | Momento en que la fila se cargó en la base de datos. |
 
 ## `bronze`
 
@@ -78,7 +78,7 @@ Una tabla por cada atributo del JSON que trae datos, tipada y renombrada al ingl
 
 ### `bronze.draws`
 
-Una fila por concurso con todos los atributos escalares del JSON de la API, tipados y renombrados al inglés, sin reglas de negocio, joins ni columnas derivadas. Clave primaria: `contest_number` (garantizada en PostgreSQL mediante un post-hook).
+Una fila por concurso con todos los atributos escalares del JSON de la API, tipados y renombrados al inglés, sin reglas de negocio, joins ni columnas derivadas. Clave primaria: `contest_number` (garantizada por tests de dbt).
 
 | Columna | Descripción |
 |---|---|
@@ -104,7 +104,7 @@ Una fila por concurso con todos los atributos escalares del JSON de la API, tipa
 
 ### `bronze.ball_draws`
 
-Una fila por concurso y posición del sorteo, a partir de `dezenasSorteadasOrdemSorteio`, tipada para hacer join con los diccionarios `ball_names` y `ball_orders`. Clave primaria: (`contest_number`, `draw_order`), garantizada en PostgreSQL mediante un post-hook.
+Una fila por concurso y posición del sorteo, a partir de `dezenasSorteadasOrdemSorteio`, tipada para hacer join con los diccionarios `ball_names` y `ball_orders`. Clave primaria: (`contest_number`, `draw_order`), garantizada por tests de dbt.
 
 | Columna | Descripción |
 |---|---|
@@ -114,7 +114,7 @@ Una fila por concurso y posición del sorteo, a partir de `dezenasSorteadasOrdem
 
 ### `bronze.prize_tiers`
 
-Una fila por concurso y categoría de premio, a partir de `listaRateioPremio`, tipada y renombrada al inglés. Clave primaria: (`contest_number`, `prize_tier_number`), garantizada en PostgreSQL mediante un post-hook.
+Una fila por concurso y categoría de premio, a partir de `listaRateioPremio`, tipada y renombrada al inglés. Clave primaria: (`contest_number`, `prize_tier_number`), garantizada por tests de dbt.
 
 | Columna | Descripción |
 |---|---|
@@ -126,7 +126,7 @@ Una fila por concurso y categoría de premio, a partir de `listaRateioPremio`, t
 
 ### `bronze.winning_municipalities`
 
-Una fila por concurso y municipio ganador, a partir de `listaMunicipioUFGanhadores`, tipada y renombrada al inglés. Los concursos sin ganadores en la categoría principal no tienen ninguna fila. Clave primaria: (`contest_number`, `winner_index`), garantizada en PostgreSQL mediante un post-hook.
+Una fila por concurso y municipio ganador, a partir de `listaMunicipioUFGanhadores`, tipada y renombrada al inglés. Los concursos sin ganadores en la categoría principal no tienen ninguna fila. Clave primaria: (`contest_number`, `winner_index`), garantizada por tests de dbt.
 
 | Columna | Descripción |
 |---|---|
@@ -140,7 +140,7 @@ Una fila por concurso y municipio ganador, a partir de `listaMunicipioUFGanhador
 
 Seed (un CSV en `dbt/seeds/`).
 
-Diccionario fijo que asocia cada número de Lotofácil (1 a 25) con su nombre. Clave primaria: `number`, garantizada en PostgreSQL mediante un post-hook.
+Diccionario fijo que asocia cada número de Lotofácil (1 a 25) con su nombre. Clave primaria: `number`, garantizada por tests de dbt.
 
 | Columna | Descripción |
 |---|---|
@@ -151,7 +151,7 @@ Diccionario fijo que asocia cada número de Lotofácil (1 a 25) con su nombre. C
 
 Seed (un CSV en `dbt/seeds/`).
 
-Diccionario fijo que asocia cada posición del sorteo (1 a 15) con su nombre. Clave primaria: `draw_order`, garantizada en PostgreSQL mediante un post-hook.
+Diccionario fijo que asocia cada posición del sorteo (1 a 15) con su nombre. Clave primaria: `draw_order`, garantizada por tests de dbt.
 
 | Columna | Descripción |
 |---|---|
@@ -162,7 +162,7 @@ Diccionario fijo que asocia cada posición del sorteo (1 a 15) con su nombre. Cl
 
 Seed (un CSV en `dbt/seeds/`).
 
-Precio de la apuesta mínima de Lotofácil (15 números) a lo largo del tiempo, una fila por precio, identificada por el primer concurso vendido a ese precio. La API de Caixa no envía el precio, así que proviene de los actos oficiales y de los anuncios de Caixa citados en la columna `source`. Cuando la fuente solo da una fecha (2009, 2014 y 2015), el primer concurso es el primero sorteado después de ella. La fecha de 2009 es la que tiene la fuente más débil. Clave primaria: `first_contest_number`, garantizada en PostgreSQL mediante un post-hook.
+Precio de la apuesta mínima de Lotofácil (15 números) a lo largo del tiempo, una fila por precio, identificada por el primer concurso vendido a ese precio. La API de Caixa no envía el precio, así que proviene de los actos oficiales y de los anuncios de Caixa citados en la columna `source`. Cuando la fuente solo da una fecha (2009, 2014 y 2015), el primer concurso es el primero sorteado después de ella. La fecha de 2009 es la que tiene la fuente más débil. Clave primaria: `first_contest_number`, garantizada por tests de dbt.
 
 | Columna | Descripción |
 |---|---|
@@ -175,7 +175,7 @@ Precio de la apuesta mínima de Lotofácil (15 números) a lo largo del tiempo, 
 
 Seed (un CSV en `dbt/seeds/`).
 
-Feriados nacionales de Brasil, una fila por fecha, desde 2003 (el primer concurso) hasta el año próximo. Se genera a partir de BrasilAPI con `uv run lotofacil holidays` y se guarda en el repositorio, para que el build no necesite red. BrasilAPI marca todas las fechas como nacionales, incluidos Carnaval, Viernes Santo, Pascua y Corpus Christi, que no son feriados por ley. Cuando dos feriados caen en la misma fecha, sus nombres se unen con `" / "`. Clave primaria: `holiday_date`, garantizada en PostgreSQL mediante un post-hook.
+Feriados nacionales de Brasil, una fila por fecha, desde 2003 (el primer concurso) hasta el año próximo. Se genera a partir de BrasilAPI con `uv run lotofacil holidays` y se guarda en el repositorio, para que el build no necesite red. BrasilAPI marca todas las fechas como nacionales, incluidos Carnaval, Viernes Santo, Pascua y Corpus Christi, que no son feriados por ley. Cuando dos feriados caen en la misma fecha, sus nombres se unen con `" / "`. Clave primaria: `holiday_date`, garantizada por tests de dbt.
 
 | Columna | Descripción |
 |---|---|
@@ -188,7 +188,7 @@ Un esquema de estrella construido a partir de la capa bronze: las dimensiones (`
 
 ### `silver.dim_contest`
 
-Una fila por concurso, solo con atributos descriptivos. Clave primaria: `dim_contest_id` (igual a `contest_nbr`, por ahora); `contest_nbr` se mantiene como clave natural única. Claves foráneas: `dim_location_id` hacia `dim_location`, y `draw_dim_date_id` y `next_draw_dim_date_id` hacia `dim_date` (dos roles de la misma dimensión de fechas). Las restricciones se aplican en PostgreSQL mediante un post-hook.
+Una fila por concurso, solo con atributos descriptivos. Clave primaria: `dim_contest_id` (igual a `contest_nbr`, por ahora); `contest_nbr` se mantiene como clave natural única. Claves foráneas: `dim_location_id` hacia `dim_location`, y `draw_dim_date_id` y `next_draw_dim_date_id` hacia `dim_date` (dos roles de la misma dimensión de fechas). Los tests de dbt las garantizan todas.
 
 | Columna | Descripción |
 |---|---|
@@ -207,7 +207,7 @@ Una fila por concurso, solo con atributos descriptivos. Clave primaria: `dim_con
 
 ### `silver.dim_ball`
 
-Una fila por número de bola (1 a 25). Clave primaria: `dim_ball_id` (igual a `ball_nbr`); `ball_nbr` se mantiene como clave natural única. Se aplica en PostgreSQL mediante un post-hook.
+Una fila por número de bola (1 a 25). Clave primaria: `dim_ball_id` (igual a `ball_nbr`); `ball_nbr` se mantiene como clave natural única. Los tests de dbt garantizan ambas.
 
 | Columna | Descripción |
 |---|---|
@@ -217,7 +217,7 @@ Una fila por número de bola (1 a 25). Clave primaria: `dim_ball_id` (igual a `b
 
 ### `silver.dim_draw_position`
 
-Una fila por posición de sorteo (1 a 15). Clave primaria: `dim_draw_position_id` (igual a `draw_position_nbr`); `draw_position_nbr` se mantiene como clave natural única. Se aplica en PostgreSQL mediante un post-hook.
+Una fila por posición de sorteo (1 a 15). Clave primaria: `dim_draw_position_id` (igual a `draw_position_nbr`); `draw_position_nbr` se mantiene como clave natural única. Los tests de dbt garantizan ambas.
 
 | Columna | Descripción |
 |---|---|
@@ -227,7 +227,7 @@ Una fila por posición de sorteo (1 a 15). Clave primaria: `dim_draw_position_id
 
 ### `silver.dim_prize_tier`
 
-Una fila por categoría de premio (5 en total). Clave primaria: `dim_prize_tier_id` (igual a `prize_tier_nbr`); `prize_tier_nbr` se mantiene como clave natural única. Se aplica en PostgreSQL mediante un post-hook.
+Una fila por categoría de premio (5 en total). Clave primaria: `dim_prize_tier_id` (igual a `prize_tier_nbr`); `prize_tier_nbr` se mantiene como clave natural única. Los tests de dbt garantizan ambas.
 
 | Columna | Descripción |
 |---|---|
@@ -237,7 +237,7 @@ Una fila por categoría de premio (5 en total). Clave primaria: `dim_prize_tier_
 
 ### `silver.dim_location`
 
-Una fila por cada combinación distinta de lugar, ciudad y estado que aparece en las apuestas ganadoras (`bronze.winning_municipalities`) o en los sorteos (`bronze.draws`): una sola dimensión geográfica compartida por ambos. Las apuestas ganadoras no tienen lugar, así que su `location_nm` es `"---NAO SE APLICA---"`. Los valores están normalizados (mayúsculas, sin espacios en los extremos y sin acentos; ver `dbt/macros/normalize_texts.sql`). No es una lista completa de las ciudades de Brasil. Clave primaria: `dim_location_id`, un md5 numérico determinístico de la clave natural (ver `dbt/macros/numeric_md5.sql`); la clave natural se exige como única. Se aplica en PostgreSQL mediante un post-hook.
+Una fila por cada combinación distinta de lugar, ciudad y estado que aparece en las apuestas ganadoras (`bronze.winning_municipalities`) o en los sorteos (`bronze.draws`): una sola dimensión geográfica compartida por ambos. Las apuestas ganadoras no tienen lugar, así que su `location_nm` es `"---NAO SE APLICA---"`. Los valores están normalizados (mayúsculas, sin espacios en los extremos y sin acentos; ver `dbt/macros/normalize_texts.sql`). No es una lista completa de las ciudades de Brasil. Clave primaria: `dim_location_id`, un md5 numérico determinístico de la clave natural (ver `dbt/macros/numeric_md5.sql`); la clave natural también es única. Los tests de dbt garantizan ambas.
 
 | Columna | Descripción |
 |---|---|
@@ -248,7 +248,7 @@ Una fila por cada combinación distinta de lugar, ciudad y estado que aparece en
 
 ### `silver.dim_date`
 
-Una fila por día del calendario, desde la fecha del primer concurso hasta el `next_draw_date` más reciente (el próximo sorteo programado). Las demás tablas guardan `dim_date_id` en lugar de una fecha suelta. Los nombres están en portugués, en mayúsculas y sin acentos; las semanas son semanas ISO (empiezan el lunes). Los feriados vienen del seed `holidays` (solo feriados nacionales). Clave primaria: `dim_date_id` (la clave inteligente `aaaammdd`); `date_dt` se mantiene como clave natural única. Se aplica en PostgreSQL mediante un post-hook.
+Una fila por día del calendario, desde la fecha del primer concurso hasta el `next_draw_date` más reciente (el próximo sorteo programado). Las demás tablas guardan `dim_date_id` en lugar de una fecha suelta. Los nombres están en portugués, en mayúsculas y sin acentos; las semanas son semanas ISO (empiezan el lunes). Los feriados vienen del seed `holidays` (solo feriados nacionales). Clave primaria: `dim_date_id` (la clave inteligente `aaaammdd`); `date_dt` se mantiene como clave natural única. Los tests de dbt garantizan ambas.
 
 | Columna | Descripción |
 |---|---|
@@ -293,7 +293,7 @@ Una fila por día del calendario, desde la fecha del primer concurso hasta el `n
 
 ### `silver.fact_contest_summary`
 
-Una fila por concurso, con las medidas numéricas separadas de `dim_contest`. Clave primaria: `fact_contest_summary_id` (md5 numérico determinístico de la granularidad); la granularidad, `dim_contest_id`, es única y es clave foránea hacia `dim_contest`. Se aplica en PostgreSQL mediante un post-hook.
+Una fila por concurso, con las medidas numéricas separadas de `dim_contest`. Clave primaria: `fact_contest_summary_id` (md5 numérico determinístico de la granularidad); la granularidad, `dim_contest_id`, es única y es clave foránea hacia `dim_contest`. Los tests de dbt garantizan todo esto.
 
 | Columna | Descripción |
 |---|---|
@@ -310,7 +310,7 @@ Una fila por concurso, con las medidas numéricas separadas de `dim_contest`. Cl
 
 ### `silver.fact_ball_draws`
 
-Una fila por concurso y posición de sorteo: un hecho sin medidas numéricas (factless fact). Clave primaria: `fact_ball_draw_id` (md5 numérico determinístico de la granularidad); la granularidad (`dim_contest_id`, `dim_draw_position_id`) es única. Claves foráneas hacia `dim_contest`, `dim_draw_position` y `dim_ball`, todas aplicadas en PostgreSQL mediante un post-hook.
+Una fila por concurso y posición de sorteo: un hecho sin medidas numéricas (factless fact). Clave primaria: `fact_ball_draw_id` (md5 numérico determinístico de la granularidad); la granularidad (`dim_contest_id`, `dim_draw_position_id`) es única. Claves foráneas hacia `dim_contest`, `dim_draw_position` y `dim_ball`, todas garantizadas por tests de dbt.
 
 | Columna | Descripción |
 |---|---|
@@ -321,7 +321,7 @@ Una fila por concurso y posición de sorteo: un hecho sin medidas numéricas (fa
 
 ### `silver.fact_prize_tiers`
 
-Una fila por concurso y categoría de premio. Clave primaria: `fact_prize_tier_id` (md5 numérico determinístico de la granularidad); la granularidad (`dim_contest_id`, `dim_prize_tier_id`) es única. Claves foráneas hacia `dim_contest` y `dim_prize_tier`, ambas aplicadas en PostgreSQL mediante un post-hook.
+Una fila por concurso y categoría de premio. Clave primaria: `fact_prize_tier_id` (md5 numérico determinístico de la granularidad); la granularidad (`dim_contest_id`, `dim_prize_tier_id`) es única. Claves foráneas hacia `dim_contest` y `dim_prize_tier`, ambas garantizadas por tests de dbt.
 
 | Columna | Descripción |
 |---|---|
@@ -333,7 +333,7 @@ Una fila por concurso y categoría de premio. Clave primaria: `fact_prize_tier_i
 
 ### `silver.fact_winning_municipalities`
 
-Una fila por concurso y municipio ganador. Clave primaria: `fact_winning_municipality_id` (md5 numérico determinístico de la granularidad); la granularidad (`dim_contest_id`, `winner_index_nbr`) es única. Claves foráneas hacia `dim_contest` y `dim_location`, ambas aplicadas en PostgreSQL mediante un post-hook.
+Una fila por concurso y municipio ganador. Clave primaria: `fact_winning_municipality_id` (md5 numérico determinístico de la granularidad); la granularidad (`dim_contest_id`, `winner_index_nbr`) es única. Claves foráneas hacia `dim_contest` y `dim_location`, ambas garantizadas por tests de dbt.
 
 | Columna | Descripción |
 |---|---|
@@ -349,7 +349,7 @@ Tablas construidas a partir de la capa silver y pensadas para quien las lee, cad
 
 ### `gold.cube_contest`
 
-Cubo de la gold: una fila por concurso con todo lo que se sabe de él en un solo lugar (fecha y lugar del sorteo, los números en el orden del sorteo y en orden ascendente, ganadores y premio por categoría, municipios ganadores y los montos en dinero), para leerlo sin joins. Construido solo a partir de la silver. Clave primaria: `contest_nbr`, garantizada en PostgreSQL por un post-hook.
+Cubo de la gold: una fila por concurso con todo lo que se sabe de él en un solo lugar (fecha y lugar del sorteo, los números en el orden del sorteo y en orden ascendente, ganadores y premio por categoría, municipios ganadores y los montos en dinero), para leerlo sin joins. Construido solo a partir de la silver. Clave primaria: `contest_nbr`, garantizada por tests de dbt.
 
 | Columna | Descripción |
 |---|---|
@@ -397,7 +397,7 @@ Cubo de la gold: una fila por concurso con todo lo que se sabe de él en un solo
 
 ### `gold.similar_contests`
 
-Puente de la gold: una fila por cada par de concursos que sortearon al menos 13 de los mismos 15 números, con `contest_a_nbr` siempre como el concurso más antiguo. Dos concursos cualesquiera ya comparten unos 9 números por azar, por eso el corte empieza en 13 y no en la categoría de premio más baja (11). 15 números en común significa una repetición idéntica. Construido directamente a partir de la silver, sin depender de `cube_contest`. Clave primaria: (`contest_a_nbr`, `contest_b_nbr`), garantizada en PostgreSQL por un post-hook.
+Puente de la gold: una fila por cada par de concursos que sortearon al menos 13 de los mismos 15 números, con `contest_a_nbr` siempre como el concurso más antiguo. Dos concursos cualesquiera ya comparten unos 9 números por azar, por eso el corte empieza en 13 y no en la categoría de premio más baja (11). 15 números en común significa una repetición idéntica. Construido directamente a partir de la silver, sin depender de `cube_contest`. Clave primaria: (`contest_a_nbr`, `contest_b_nbr`), garantizada por tests de dbt.
 
 | Columna | Descripción |
 |---|---|
@@ -422,7 +422,7 @@ Puente de la gold: una fila por cada par de concursos que sortearon al menos 13 
 
 ### `gold.ball_frequency`
 
-Cubo de la gold: una fila por número (1-25), con la proporción que representa de los números sorteados (no de los concursos; ver abajo) en varias ventanas contadas desde el concurso más reciente: los últimos 1, 2, 3, 5, 10, 15 y 25 concursos según el orden del sorteo, acumulados (`last_2_contests_pct` junta los 2 últimos concursos, no solo el penúltimo), los últimos 1, 2, 3, 5 y 10 años calendario y el historial completo. Los 25 porcentajes de cada ventana suman 100, lo que se verifica con `tests/ball_frequency_pct_columns_sum_to_100.sql`. Construido directamente a partir de la silver, sin depender de las demás tablas de la gold. Clave primaria: `ball_nbr`, garantizada en PostgreSQL por un post-hook.
+Cubo de la gold: una fila por número (1-25), con la proporción que representa de los números sorteados (no de los concursos; ver abajo) en varias ventanas contadas desde el concurso más reciente: los últimos 1, 2, 3, 5, 10, 15 y 25 concursos según el orden del sorteo, acumulados (`last_2_contests_pct` junta los 2 últimos concursos, no solo el penúltimo), los últimos 1, 2, 3, 5 y 10 años calendario y el historial completo. Los 25 porcentajes de cada ventana suman 100, lo que se verifica con `tests/ball_frequency_pct_columns_sum_to_100.sql`. Construido directamente a partir de la silver, sin depender de las demás tablas de la gold. Clave primaria: `ball_nbr`, garantizada por tests de dbt.
 
 | Columna | Descripción |
 |---|---|
@@ -443,7 +443,7 @@ Cubo de la gold: una fila por número (1-25), con la proporción que representa 
 
 ### `gold.ball_gap`
 
-Cubo de la gold: una fila por número (1-25), con cuántos concursos pasaron desde la última vez que salió (`current_gap_qtty`, 0 si salió en el concurso más reciente), junto con el intervalo máximo y el intervalo promedio entre dos apariciones consecutivas, para que el lector vea si la ausencia actual es inusual. Construido directamente a partir de la silver, sin depender de las demás tablas de la gold. Clave primaria: `ball_nbr`, garantizada en PostgreSQL por un post-hook.
+Cubo de la gold: una fila por número (1-25), con cuántos concursos pasaron desde la última vez que salió (`current_gap_qtty`, 0 si salió en el concurso más reciente), junto con el intervalo máximo y el intervalo promedio entre dos apariciones consecutivas, para que el lector vea si la ausencia actual es inusual. Construido directamente a partir de la silver, sin depender de las demás tablas de la gold. Clave primaria: `ball_nbr`, garantizada por tests de dbt.
 
 | Columna | Descripción |
 |---|---|
@@ -456,7 +456,7 @@ Cubo de la gold: una fila por número (1-25), con cuántos concursos pasaron des
 
 ### `gold.ball_quintets`
 
-Cubo de la gold: una fila por cada combinación posible de 5 números (C(25,5) = 53,130), con cuántos concursos sortearon los 5 juntos. 5 es el mínimo matemático que dos sorteos de 15 entre 25 siempre tienen en común (15 + 15 - 25), por eso la granularidad es la combinación de 5 números y no el par. Incluye todas las combinaciones, no solo las observadas. En un sorteo justo, cada una sale en cerca del 5.65% de los concursos y, con 53,130 combinaciones, algunas quedan lejos de eso solo por azar. Construido directamente a partir de la silver, sin depender de las demás tablas de la gold. Clave primaria: (`ball_1_nbr` a `ball_5_nbr`), garantizada en PostgreSQL por un post-hook.
+Cubo de la gold: una fila por cada combinación posible de 5 números (C(25,5) = 53,130), con cuántos concursos sortearon los 5 juntos. 5 es el mínimo matemático que dos sorteos de 15 entre 25 siempre tienen en común (15 + 15 - 25), por eso la granularidad es la combinación de 5 números y no el par. Incluye todas las combinaciones, no solo las observadas. En un sorteo justo, cada una sale en cerca del 5.65% de los concursos y, con 53,130 combinaciones, algunas quedan lejos de eso solo por azar. Construido directamente a partir de la silver, sin depender de las demás tablas de la gold. Clave primaria: (`ball_1_nbr` a `ball_5_nbr`), garantizada por tests de dbt.
 
 | Columna | Descripción |
 |---|---|

@@ -96,7 +96,7 @@ def run(query: Any) -> Any:
 def build_server(language: str | None = None) -> MCPServer:
     """Build the MCP server with its prompts, resources and tools.
 
-    It connects to PostgreSQL only when a tool needs data. The docstrings of the functions below
+    It opens the database only when a tool needs data. The docstrings of the functions below
     are what the host's model reads to choose a tool, sent as they are, so they have no sections
     like the ones here: a tool's parameters are explained in its text.
 
@@ -266,7 +266,7 @@ def build_server(language: str | None = None) -> MCPServer:
 
     @mcp.tool(title="Run a query", annotations=READ_ONLY)
     def query_sql(query: str, limit: int = queries.DEFAULT_ROWS) -> dict[str, Any]:
-        """One read-only PostgreSQL query (select, with, values or table) over the gold and
+        """One read-only DuckDB query (select, with, values or table) over the gold and
         silver tables (layer.table; describe_tables lists them), for what the other tools do not
         answer. One statement only, no settings, 5-second timeout, at most `limit` rows (1-500):
         `truncated` says whether more rows matched, `values_cut` whether a long value was cut.

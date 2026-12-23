@@ -1,20 +1,20 @@
 [project]
 name = "lotofacil"
-version = "2.1.3"
-description = "Descriptive stats for Lotofácil, a Brazilian lottery: dbt medallion on PostgreSQL, trilingual report, read-only MCP."
+version = "3.0.0"
+description = "Descriptive stats for Lotofácil, a Brazilian lottery: dbt medallion on DuckDB, trilingual report, read-only MCP."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 dependencies = [
     "httpx>=0.29.0",
-    "psycopg[binary]>=3.3.10",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
     "typer>=0.29.4",
     "dbt-core>=1.12.8",
-    "dbt-postgres>=1.11.0",
     "jinja2>=3.1.6",
     "matplotlib>=3.11.2",
+    "dbt-duckdb>=1.12.0",
+    "duckdb>=2.0.1",
 ]
 
 [project.scripts]
@@ -75,7 +75,7 @@ convention = "google"
 "src/lotofacil/mcp_server/server.py" = ["D205", "D209"]
 
 [tool.sqlfluff.core]
-dialect = "postgres"
+dialect = "duckdb"
 # The jinja templater with dbt builtins renders ref(), source() and config()
 # without a database, so the check runs offline (pre-commit, CI lint job).
 templater = "jinja"
@@ -113,4 +113,4 @@ testpaths = ["tests"]
 # with `uv run pytest -m database`.
 # `-rs` prints why each skipped test was skipped (the MCP tests without the mcp extra).
 addopts = "-m 'not database' -rs"
-markers = ["database: needs the built PostgreSQL database"]
+markers = ["database: needs the built database file"]

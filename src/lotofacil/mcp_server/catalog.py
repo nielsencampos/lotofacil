@@ -1,7 +1,7 @@
 """Table and column descriptions for the MCP server, read from the dbt yml files.
 
 The yml files hold every description in English, Brazilian Portuguese and Latin American
-Spanish (read by lotofacil.dictionary, the same source as docs/DATA_DICTIONARY.md). PostgreSQL
+Spanish (read by lotofacil.dictionary, the same source as docs/DATA_DICTIONARY.md). Database
 comments only carry the English text, so the server reads the yml to offer all three. A text
 missing in the chosen language falls back to English.
 """
@@ -22,7 +22,7 @@ class Column:
     """A column as the MCP server describes it.
 
     Attributes:
-        name: Column name in PostgreSQL.
+        name: Column name in the database.
         description: Its description in the language asked for, on one line.
     """
 
@@ -63,19 +63,6 @@ def pick(text: dict[str, str], language: str) -> str:
         The text on one line, in English when the language has none.
     """
     return " ".join(text[language].split()) or " ".join(text["en"].split())
-
-
-def describe(node: dict, language: str) -> str:
-    """Describe a yml node in one language, or in English when it has no text in it.
-
-    Args:
-        node: A model or column, as parsed from a dbt yml file.
-        language: One of `LANGUAGES`.
-
-    Returns:
-        The description on one line, or an empty string when there is none at all.
-    """
-    return pick(dictionary.texts(node), language)
 
 
 @cache

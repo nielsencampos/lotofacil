@@ -20,8 +20,8 @@ report the user asked for, so give it in full.
 - Audit what the user names: a layer, a folder, the Python package, or the
   whole repo. Nothing named: the whole repo.
 - Read CLAUDE.md, README.md and ROADMAP.md (layer rules, ground rules, known
-  data limits), `pyproject.toml`, `docker-compose.yml`, the CI workflow, the
-  scripts (`update.sh`, `load.sh`, `rebuild.sh`), the CLI and the dbt project
+  data limits), `pyproject.toml`, the `Dockerfile`, the CI workflow, the
+  scripts (`update.sh`, `rebuild.sh`), the CLI and the dbt project
   (`dbt_project.yml`, models, yml, macros, seeds, tests).
 - The load is one person on a laptop, rebuilding everything from scratch;
   the data grows by a few contests a week (~3,900 today). Judge scale against
@@ -29,7 +29,8 @@ report the user asked for, so give it in full.
 - Trace the main flows end to end: fetching from the Caixa API (errors,
   retries, partial files), loading `data/raw/` into `transient.raw`, each
   dbt layer down to gold, and anything that reads gold (notebooks, report).
-- Do not read `data/raw/` file by file: query `transient.raw` or the models
+- Do not read `data/raw/` file by file: query `data/lotofacil.duckdb` (silver
+  and gold) or `dbt/target/build.duckdb` (every layer, after `./rebuild.sh`)
   instead. Say which parts you did not read.
 
 ## 2. Look for
@@ -39,9 +40,9 @@ report the user asked for, so give it in full.
    summing, window and date boundaries, the same rule computed differently in
    two models, a statistic on the wrong population.
 2. **Broken rule:** bronze with logic or joins, text normalized outside the
-   `normalize_texts` macros, gold reading from bronze, keys not enforced by
-   post-hooks, non-deterministic ids, tables or columns without a
-   description, raw JSON edited by hand.
+   `normalize_texts` macros, gold reading from bronze, keys without
+   their dbt tests (nothing else enforces them), non-deterministic ids,
+   tables or columns without a description, raw JSON edited by hand.
 3. **Misleading claim:** docs, report text, charts or names that suggest a
    number is "due", "hot" or predictable; p-values without a multiple-testing
    correction; patterns reported without saying how many things were tried.
@@ -60,7 +61,7 @@ report the user asked for, so give it in full.
    - delete: dead models, unused columns, macros, options and seeds,
      speculative features
    - reuse: two macros or helpers doing the same thing (keep one, name the path)
-   - native: PostgreSQL, dbt or the standard library already does it; a
+   - native: DuckDB, dbt or the standard library already does it; a
      dependency doing what a few lines can do
    - yagni: a macro with one caller, config nobody sets, a wrapper that only
      passes calls through

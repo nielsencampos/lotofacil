@@ -301,7 +301,7 @@ def build(output: Path = OUTPUT, check: bool = False) -> list[Path]:
         report no longer has is neither removed nor listed.
 
     Raises:
-        psycopg.Error: PostgreSQL cannot be reached or the gold tables are not built.
+        duckdb.Error: The database file does not exist or has no gold tables.
     """
     files = render(analyze(read_gold()))
     files[Path("assets") / "logo-wordmark.svg"] = LOGO.read_text(encoding="utf-8")

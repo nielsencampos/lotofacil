@@ -37,10 +37,10 @@ sources:
                 description_es_419: >
                   Respuesta JSON de la API, sin modificaciones.
           - name: fetched_at
-            description: Timestamp when the row was loaded into PostgreSQL.
+            description: Timestamp when the row was loaded into the database.
             config:
               meta:
                 description_pt_br: >
-                  Momento em que a linha foi carregada no PostgreSQL.
+                  Momento em que a linha foi carregada no banco de dados.
                 description_es_419: >
-                  Momento en que la fila se cargó en PostgreSQL.
+                  Momento en que la fila se cargó en la base de datos.

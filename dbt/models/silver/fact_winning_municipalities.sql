@@ -5,23 +5,11 @@
 --   built with (winning tickets have no venue, so they match the
 --   '---NAO SE APLICA---' location) — otherwise this wouldn't join.
 -- - fact_winning_municipality_id is a deterministic numeric md5 of the grain
---   (contest + winner_index_nbr); the grain is enforced as UNIQUE. See
+--   (contest + winner_index_nbr); the grain is tested as unique. See
 --   dbt/macros/numeric_md5.sql.
 -- - winner_index_nbr is the entry's position in the source array (part of the
 --   grain); winner_qtty is a count (_qtty).
--- Constraints are left unnamed where they create an index — see the note in
--- dim_location.sql on why.
-{{ config(
-    tags=["fact"],
-    post_hook=[
-    "alter table {{ this }} drop constraint if exists {{ this.identifier }}_pkey",
-    "alter table {{ this }} drop constraint if exists fk_fact_winning_municipalities_dim_contest",
-    "alter table {{ this }} drop constraint if exists fk_fact_winning_municipalities_dim_location",
-    "alter table {{ this }} add primary key (fact_winning_municipality_id)",
-    "alter table {{ this }} add unique (dim_contest_id, winner_index_nbr)",
-    "alter table {{ this }} add constraint fk_fact_winning_municipalities_dim_contest foreign key (dim_contest_id) references {{ ref('dim_contest') }} (dim_contest_id)",
-    "alter table {{ this }} add constraint fk_fact_winning_municipalities_dim_location foreign key (dim_location_id) references {{ ref('dim_location') }} (dim_location_id)"
-]) }}
+{{ config(tags=["fact"]) }}
 with winning_municipalities as (
     select
         contest_number,

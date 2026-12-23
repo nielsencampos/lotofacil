@@ -13,7 +13,7 @@
 --   ~5.65% of the contests (over 200 of them); with 53,130 combinations,
 --   some land far from it by chance alone.
 -- - Built with two one-time combinatorics CTEs (no native "combinations"
---   function in Postgres): `universe`, every 5-ball combination out of the
+--   function in DuckDB): `universe`, every 5-ball combination out of the
 --   25 balls (the row set), and `position_combos`, every 5-position
 --   combination out of the 15 draw slots (computed once, not per contest,
 --   then used to pick 5 balls out of each contest's sorted 15 -- the
@@ -21,14 +21,8 @@
 -- Built directly from silver (fact_ball_draws), not from cube_contest or
 -- the other gold tables, matching the rule that gold tables are
 -- independent of each other.
--- The primary key is (ball_1_nbr .. ball_5_nbr); left unnamed for the same
--- reason noted in dim_location.sql.
-{{ config(
-    tags=["quintet"],
-    post_hook=[
-    "alter table {{ this }} drop constraint if exists {{ this.identifier }}_pkey",
-    "alter table {{ this }} add primary key (ball_1_nbr, ball_2_nbr, ball_3_nbr, ball_4_nbr, ball_5_nbr)"
-]) }}
+-- The primary key is (ball_1_nbr .. ball_5_nbr).
+{{ config(tags=["quintet"]) }}
 with recursive fact_ball_draws as (
     select
         dim_contest_id,
@@ -53,12 +47,12 @@ universe (quintet, last_ball) as (
     select
         array[b],
         b
-    from generate_series(1, 25) as b
+    from generate_series(1, 25) as s (b)
     union all
     select
-        universe.quintet || b,
+        list_append(universe.quintet, b),
         b
-    from universe, generate_series(universe.last_ball + 1, 25) as b
+    from universe, generate_series(universe.last_ball + 1, 25) as s (b)
     where array_length(universe.quintet, 1) < 5
 ),
 
@@ -74,12 +68,12 @@ position_combos (positions, last_position) as (
     select
         array[p],
         p
-    from generate_series(1, 15) as p
+    from generate_series(1, 15) as s (p)
     union all
     select
-        position_combos.positions || p,
+        list_append(position_combos.positions, p),
         p
-    from position_combos, generate_series(position_combos.last_position + 1, 15) as p
+    from position_combos, generate_series(position_combos.last_position + 1, 15) as s (p)
     where array_length(position_combos.positions, 1) < 5
 ),
 
@@ -119,13 +113,14 @@ contest_count as (
 )
 
 select
-    u.quintet[1] as ball_1_nbr,
-    u.quintet[2] as ball_2_nbr,
-    u.quintet[3] as ball_3_nbr,
-    u.quintet[4] as ball_4_nbr,
-    u.quintet[5] as ball_5_nbr,
+    u.quintet[1]::integer as ball_1_nbr,
+    u.quintet[2]::integer as ball_2_nbr,
+    u.quintet[3]::integer as ball_3_nbr,
+    u.quintet[4]::integer as ball_4_nbr,
+    u.quintet[5]::integer as ball_5_nbr,
     coalesce(o.together_qtty, 0) as together_qtty,
-    round(100.0 * coalesce(o.together_qtty, 0) / cc.total_contest_qtty, 4) as together_pct
+    {{ round_ratio('100 * coalesce(o.together_qtty, 0)', 'cc.total_contest_qtty', 4) }}
+        as together_pct
 from universe_5 as u
 left join observed as o on u.quintet = o.quintet
 cross join contest_count as cc

@@ -59,26 +59,6 @@ jobs:
 
   dbt:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:19-alpine
-        env:
-          POSTGRES_DB: lotofacil
-          POSTGRES_USER: lotofacil
-          POSTGRES_PASSWORD: lotofacil
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U lotofacil -d lotofacil"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      POSTGRES_HOST: localhost
-      POSTGRES_PORT: 5432
-      POSTGRES_DB: lotofacil
-      POSTGRES_USER: lotofacil
-      POSTGRES_PASSWORD: lotofacil
     steps:
       - uses: actions/checkout@v7
 
@@ -89,28 +69,27 @@ jobs:
       # The notebook group runs the report notebooks at the end.
       - run: uv sync --locked --extra mcp --group notebook
 
-      # data/raw/ is committed to the repo, so this loads real history with
+      # data/raw/ is committed to the repo, so this rebuilds the whole database with
       # no calls to the Caixa API.
-      - run: uv run lotofacil init-db
       - run: uv run lotofacil load
-
-      - run: uv run dbt seed --project-dir dbt --profiles-dir dbt
-      - run: uv run dbt run --project-dir dbt --profiles-dir dbt
-      - run: uv run dbt test --project-dir dbt --profiles-dir dbt
-      # The MCP server against the built database: the read-only role and every tool.
+      - run: uv run dbt build --project-dir dbt --profiles-dir dbt
+      # The committed data/lotofacil.duckdb must hold the same tables. Their content is compared,
+      # not the files' bytes, which change on every build. The steps below read the committed file.
+      - run: uv run lotofacil publish --check
+      # The MCP server against that database: the read-only connection and every tool.
       - run: uv run pytest -m database
       # The committed report must match what the data gives (no network involved).
       - run: uv run lotofacil report --check
-      # The report notebooks run top to bottom against this database. Their outputs are not
+      # The report notebooks run top to bottom against the database. Their outputs are not
       # compared (itables gives each table a random id); `--check` in the lint job compares
       # their cells.
       - run: uv run python scripts/notebooks.py
 
-  # The Docker image builds its own database (rebuild.sh, every dbt test) and must answer as an
+  # The Docker image takes the committed database (the dbt job checks it) and must answer as an
   # MCP server over stdio. Nothing is pushed here: docker.yml publishes it after a merge.
   docker:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t lotofacil:ci .

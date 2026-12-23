@@ -2,23 +2,14 @@
 -- dim_contest, in the same order as bronze.draws.
 -- - fact_contest_summary_id is a deterministic numeric md5 of the grain (see
 --   dbt/macros/numeric_md5.sql); the grain itself, dim_contest_id, is
---   enforced as UNIQUE. Decimal values are _amt (thesaurus).
+--   tested as unique. Decimal values are _amt (thesaurus).
 -- - accumulated_amt is the bronze accumulated_amount_0_5 (the "0-5" cycle);
 --   the 0_5 is dropped from the name like it is in dim_contest.
 -- - bet_price_amt is the price of the minimum bet when the contest was sold:
 --   the bet_prices row with the highest first_contest_number not above it.
 -- Joining to dim_contest guarantees referential integrity and tells dbt to
--- build dim_contest first. Constraints are left unnamed where they create an
--- index — see the note in dim_location.sql on why.
-{{ config(
-    tags=["fact"],
-    post_hook=[
-    "alter table {{ this }} drop constraint if exists {{ this.identifier }}_pkey",
-    "alter table {{ this }} drop constraint if exists fk_fact_contest_summary_dim_contest",
-    "alter table {{ this }} add primary key (fact_contest_summary_id)",
-    "alter table {{ this }} add unique (dim_contest_id)",
-    "alter table {{ this }} add constraint fk_fact_contest_summary_dim_contest foreign key (dim_contest_id) references {{ ref('dim_contest') }} (dim_contest_id)"
-]) }}
+-- build dim_contest first.
+{{ config(tags=["fact"]) }}
 with draws as (
     select
         contest_number,

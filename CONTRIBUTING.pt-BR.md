@@ -21,10 +21,11 @@ Obrigado pelo interesse em contribuir com o projeto!
    ```bash
    uv run pre-commit install
    ```
-5. Copie o arquivo de ambiente e suba o projeto:
+5. Monte o banco uma vez, para conferir se está tudo funcionando, e depois descarte a cópia nova
+   do arquivo:
    ```bash
-   cp .env.example .env
    ./rebuild.sh
+   git restore data/lotofacil.duckdb
    ```
    O [README](README.pt-BR.md) tem a instalação completa e a referência da CLI.
 
@@ -58,18 +59,23 @@ ajustadas para este pipeline.
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.
   O CI também roda essa checagem.
 - Se mexer no relatório (`src/lotofacil/report/`), no cliente da API ou no dos feriados
-  (testados com HTTP simulado, sem rede) ou no servidor MCP, rode `uv run pytest` e,
-  com o banco construído, `uv run pytest -m database`. Depois de qualquer
+  (testados com HTTP simulado, sem rede) ou no servidor MCP, rode `uv run pytest` e, com
+  o `data/lotofacil.duckdb`, `uv run pytest -m database`. Depois de qualquer
   mudança nos dados, nos modelos ou no relatório, gere-o de novo com `uv run lotofacil report`
   e faça commit do `docs/report/`; o CI falha quando ele está desatualizado
   (`uv run lotofacil report --check`). Depois, rode de
   novo os notebooks do relatório com `uv run python scripts/notebooks.py` e faça commit de
   `notebooks/`; para mudar um notebook, edite o `scripts/notebooks.py` ou os
   `scripts/notebooks.*.toml`, nunca o `.ipynb`.
-- Se mexer num modelo dbt, rode o `./rebuild.sh` duas vezes (uma depois de
-  `docker compose down -v` e outra com o banco já populado), para que o build e os testes do
-  `dbt test` passem nos dois cenários. Uma mudança que não deveria alterar os dados, como
-  formatação, precisa deixar todas as tabelas idênticas.
+- Se mexer num modelo dbt, num seed ou numa descrição, rode o `./rebuild.sh`, que monta e testa
+  tudo do zero, e faça commit do `data/lotofacil.duckdb` uma vez só, no fim do trabalho: cada
+  versão do arquivo fica no histórico do git. Se nada disso mudou, deixe o arquivo fora do commit
+  (`git restore data/lotofacil.duckdb`): os bytes dele mudam a cada execução.
+- Uma mudança que não deveria alterar os dados, como formatação, precisa deixar todas as tabelas
+  idênticas. Para conferir a silver e a gold, monte o banco sem publicar e compare com o arquivo
+  commitado:
+  `uv run lotofacil load`, `uv run dbt build --project-dir dbt --profiles-dir dbt` e
+  `uv run lotofacil publish --check`.
 - Toda tabela e coluna nos yml do dbt precisa de uma `description` em inglês, de uma
   `config.meta.description_pt_br` em português e de uma `config.meta.description_es_419` em
   espanhol. Depois de mudar alguma, rode
@@ -82,9 +88,7 @@ ajustadas para este pipeline.
   (`scripts/notebooks.*.toml`); o dicionário de dados e as descrições do MCP saem das descrições
   dos yml citadas acima. Altere as três versões no mesmo pull request.
 - Se quiser, valide o CI localmente com o [`act`](https://github.com/nektos/act) (veja a
-  seção "Rodando localmente com o act" do README). Pare o contêiner `db` antes
-  (`docker compose stop db`) para que o Postgres do próprio `act` consiga usar a porta 5432,
-  e suba de novo depois (`docker compose up -d db`).
+  seção "Rodando localmente com o act" do README).
 
 ## Enviando um pull request
 

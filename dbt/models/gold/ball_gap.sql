@@ -11,14 +11,8 @@
 -- Built directly from silver (fact_ball_draws), not from cube_contest or
 -- ball_frequency, matching the rule that gold tables are independent of
 -- each other.
--- The primary key is ball_nbr; left unnamed for the same reason noted in
--- dim_location.sql.
-{{ config(
-    tags=["gap"],
-    post_hook=[
-    "alter table {{ this }} drop constraint if exists {{ this.identifier }}_pkey",
-    "alter table {{ this }} add primary key (ball_nbr)"
-]) }}
+-- The primary key is ball_nbr.
+{{ config(tags=["gap"]) }}
 with fact_ball_draws as (
     select
         dim_contest_id,
@@ -89,7 +83,7 @@ gap_stats as (
     select
         dim_ball_id,
         max(gap_qtty) as max_gap_qtty,
-        round(avg(gap_qtty), 2) as avg_gap_avg
+        {{ round_ratio('sum(gap_qtty)', 'count(gap_qtty)', 2) }} as avg_gap_avg
     from appearances
     group by dim_ball_id
 )

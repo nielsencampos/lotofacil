@@ -12,22 +12,21 @@ models:
       dim_contest_id (equals contest_nbr for now); contest_nbr stays as the
       unique natural key. Foreign keys: dim_location_id to dim_location, and
       draw_dim_date_id / next_draw_dim_date_id to dim_date (two roles of the
-      same date dimension). Constraints are enforced in PostgreSQL via a
-      post-hook.
+      same date dimension). All of them are enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
           Uma linha por concurso, só com atributos descritivos. Chave primária: dim_contest_id
           (igual a contest_nbr, por enquanto); contest_nbr continua como chave natural única. Chaves
           estrangeiras: dim_location_id para dim_location, e draw_dim_date_id e
-          next_draw_dim_date_id para dim_date (dois papéis da mesma dimensão de datas). As
-          restrições são garantidas no PostgreSQL por um post-hook.
+          next_draw_dim_date_id para dim_date (dois papéis da mesma dimensão de datas). Todas são
+          garantidas por testes do dbt.
         description_es_419: >
           Una fila por concurso, solo con atributos descriptivos. Clave primaria: dim_contest_id
           (igual a contest_nbr, por ahora); contest_nbr se mantiene como clave natural única. Claves
           foráneas: dim_location_id hacia dim_location, y draw_dim_date_id y next_draw_dim_date_id
-          hacia dim_date (dos roles de la misma dimensión de fechas). Las restricciones se aplican
-          en PostgreSQL mediante un post-hook.
+          hacia dim_date (dos roles de la misma dimensión de fechas). Los tests de dbt las
+          garantizan todas.
     columns:
       - name: dim_contest_id
         description: Contest dimension identifier (equals contest_nbr). Primary key.
@@ -144,7 +143,7 @@ models:
       - name: remarks_desc
         description: >
           Free-text remarks about the contest, normalized to
-          upper/trim/unaccent; usually blank.
+          upper/trim/strip accents; usually blank.
         config:
           meta:
             description_pt_br: >
@@ -185,17 +184,16 @@ models:
   - name: dim_ball
     description: >
       One row per ball number (1-25). Primary key: dim_ball_id (equals
-      ball_nbr); ball_nbr stays as the unique natural key. Enforced in
-      PostgreSQL via a post-hook.
+      ball_nbr); ball_nbr stays as the unique natural key. Enforced by dbt
+      tests.
     config:
       meta:
         description_pt_br: >
           Uma linha por dezena (1 a 25). Chave primária: dim_ball_id (igual a ball_nbr); ball_nbr
-          continua como chave natural única. Garantida no PostgreSQL por um post-hook.
+          continua como chave natural única. As duas são garantidas por testes do dbt.
         description_es_419: >
           Una fila por número de bola (1 a 25). Clave primaria: dim_ball_id (igual a ball_nbr);
-          ball_nbr se mantiene como clave natural única. Se aplica en PostgreSQL mediante un
-          post-hook.
+          ball_nbr se mantiene como clave natural única. Los tests de dbt garantizan ambas.
     columns:
       - name: dim_ball_id
         description: Ball dimension identifier (equals ball_nbr). Primary key.
@@ -234,17 +232,17 @@ models:
     description: >
       One row per draw position (1-15). Primary key: dim_draw_position_id
       (equals draw_position_nbr); draw_position_nbr stays as the unique
-      natural key. Enforced in PostgreSQL via a post-hook.
+      natural key. Enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
           Uma linha por posição de sorteio (1 a 15). Chave primária: dim_draw_position_id (igual a
-          draw_position_nbr); draw_position_nbr continua como chave natural única. Garantida no
-          PostgreSQL por um post-hook.
+          draw_position_nbr); draw_position_nbr continua como chave natural única. As duas são
+          garantidas por testes do dbt.
         description_es_419: >
           Una fila por posición de sorteo (1 a 15). Clave primaria: dim_draw_position_id (igual a
-          draw_position_nbr); draw_position_nbr se mantiene como clave natural única. Se aplica en
-          PostgreSQL mediante un post-hook.
+          draw_position_nbr); draw_position_nbr se mantiene como clave natural única. Los tests de
+          dbt garantizan ambas.
     columns:
       - name: dim_draw_position_id
         description: >
@@ -287,17 +285,17 @@ models:
     description: >
       One row per prize tier (5 total). Primary key: dim_prize_tier_id
       (equals prize_tier_nbr); prize_tier_nbr stays as the unique natural
-      key. Enforced in PostgreSQL via a post-hook.
+      key. Enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
           Uma linha por faixa de premiação (5 no total). Chave primária: dim_prize_tier_id (igual a
-          prize_tier_nbr); prize_tier_nbr continua como chave natural única. Garantida no PostgreSQL
-          por um post-hook.
+          prize_tier_nbr); prize_tier_nbr continua como chave natural única. As duas são garantidas
+          por testes do dbt.
         description_es_419: >
           Una fila por categoría de premio (5 en total). Clave primaria: dim_prize_tier_id (igual a
-          prize_tier_nbr); prize_tier_nbr se mantiene como clave natural única. Se aplica en
-          PostgreSQL mediante un post-hook.
+          prize_tier_nbr); prize_tier_nbr se mantiene como clave natural única. Los tests de dbt
+          garantizan ambas.
     columns:
       - name: dim_prize_tier_id
         description: >
@@ -349,11 +347,11 @@ models:
       tickets (bronze.winning_municipalities) or draws (bronze.draws) — a
       single shared geography dimension for both. Winning tickets have no
       venue, so their location_nm is "---NAO SE APLICA---". Values are
-      normalized (upper/trim/unaccent, see dbt/macros/normalize_texts.sql).
-      Not a complete list of all Brazilian cities. Primary key:
-      dim_location_id, a deterministic numeric md5 of the natural key (see
-      dbt/macros/numeric_md5.sql); the natural key is enforced as unique.
-      Enforced in PostgreSQL via a post-hook.
+      normalized (upper/trim/strip accents, see dbt/macros/normalize_texts.sql).
+      Not a complete list of all Brazilian cities. Primary key: dim_location_id,
+      a deterministic numeric md5 of the natural key (see
+      dbt/macros/numeric_md5.sql); the natural key is unique. Both are enforced
+      by dbt tests.
     config:
       meta:
         description_pt_br: >
@@ -363,8 +361,8 @@ models:
           APLICA---". Os valores são normalizados (maiúsculas, sem espaços nas pontas e sem acentos;
           veja dbt/macros/normalize_texts.sql). Não é uma lista completa das cidades do Brasil.
           Chave primária: dim_location_id, um md5 numérico determinístico da chave natural (veja
-          dbt/macros/numeric_md5.sql); a chave natural é garantida como única. Garantida no
-          PostgreSQL por um post-hook.
+          dbt/macros/numeric_md5.sql); a chave natural também é única. As duas são garantidas por
+          testes do dbt.
         description_es_419: >
           Una fila por cada combinación distinta de lugar, ciudad y estado que aparece en las
           apuestas ganadoras (bronze.winning_municipalities) o en los sorteos (bronze.draws): una
@@ -373,8 +371,8 @@ models:
           (mayúsculas, sin espacios en los extremos y sin acentos; ver
           dbt/macros/normalize_texts.sql). No es una lista completa de las ciudades de Brasil. Clave
           primaria: dim_location_id, un md5 numérico determinístico de la clave natural (ver
-          dbt/macros/numeric_md5.sql); la clave natural se exige como única. Se aplica en PostgreSQL
-          mediante un post-hook.
+          dbt/macros/numeric_md5.sql); la clave natural también es única. Los tests de dbt
+          garantizan ambas.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -398,9 +396,9 @@ models:
           - not_null
       - name: location_nm
         description: >
-          Venue where the draw took place. Normalized to upper/trim/unaccent,
-          with known typos and word-order variants mapped to a canonical name
-          (see the alias map in normalize_location_nm,
+          Venue where the draw took place. Normalized to upper/trim/strip
+          accents, with known typos and word-order variants mapped to a
+          canonical name (see the alias map in normalize_location_nm,
           dbt/macros/normalize_texts.sql). "---NAO INFORMADO---" when the draw's
           venue is blank in the source, and "---NAO SE APLICA---" for winning
           tickets, which have no venue. Only 7 values are expected, listed in
@@ -436,7 +434,7 @@ models:
                   - ESTUDIO DE TV
       - name: city_nm
         description: >
-          City name, normalized to upper/trim/unaccent. Blank in the source
+          City name, normalized to upper/trim/strip accents. Blank in the source
           data is filled in as "---NAO INFORMADO---".
         config:
           meta:
@@ -474,7 +472,7 @@ models:
       Portuguese, upper case and unaccented; weeks are ISO weeks (Monday
       first). Holidays come from the `holidays` seed (national holidays only).
       Primary key: dim_date_id (the smart key yyyymmdd); date_dt stays as the
-      unique natural key. Enforced in PostgreSQL via a post-hook.
+      unique natural key. Enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
@@ -483,15 +481,15 @@ models:
           uma data solta. Os nomes estão em português, em maiúsculas e sem acentos; as semanas são
           semanas ISO (começam na segunda-feira). Os feriados vêm do seed `holidays` (só feriados
           nacionais). Chave primária: dim_date_id (a chave inteligente aaaammdd); date_dt continua
-          como chave natural única. Garantida no PostgreSQL por um post-hook.
+          como chave natural única. As duas são garantidas por testes do dbt.
         description_es_419: >
           Una fila por día del calendario, desde la fecha del primer concurso hasta el
           next_draw_date más reciente (el próximo sorteo programado). Las demás tablas guardan
           dim_date_id en lugar de una fecha suelta. Los nombres están en portugués, en mayúsculas y
           sin acentos; las semanas son semanas ISO (empiezan el lunes). Los feriados vienen del seed
           `holidays` (solo feriados nacionales). Clave primaria: dim_date_id (la clave inteligente
-          aaaammdd); date_dt se mantiene como clave natural única. Se aplica en PostgreSQL mediante
-          un post-hook.
+          aaaammdd); date_dt se mantiene como clave natural única. Los tests de dbt garantizan
+          ambas.
     columns:
       - name: dim_date_id
         description: Date dimension identifier, the number yyyymmdd (e.g. 20260921). Primary key.
@@ -857,18 +855,18 @@ models:
       One row per contest — the numeric measures split out of dim_contest.
       Primary key: fact_contest_summary_id (deterministic numeric md5 of the
       grain); the grain, dim_contest_id, is unique and a foreign key to
-      dim_contest. Enforced in PostgreSQL via a post-hook.
+      dim_contest. Enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
           Uma linha por concurso, com as medidas numéricas separadas da dim_contest. Chave primária:
           fact_contest_summary_id (md5 numérico determinístico do grão); o grão, dim_contest_id, é
-          único e é chave estrangeira para dim_contest. Garantida no PostgreSQL por um post-hook.
+          único e é chave estrangeira para dim_contest. Tudo garantido por testes do dbt.
         description_es_419: >
           Una fila por concurso, con las medidas numéricas separadas de dim_contest. Clave primaria:
           fact_contest_summary_id (md5 numérico determinístico de la granularidad); la granularidad,
-          dim_contest_id, es única y es clave foránea hacia dim_contest. Se aplica en PostgreSQL
-          mediante un post-hook.
+          dim_contest_id, es única y es clave foránea hacia dim_contest. Los tests de dbt garantizan
+          todo esto.
     columns:
       - name: fact_contest_summary_id
         description: Fact identifier, the numeric md5 of dim_contest_id. Primary key.
@@ -984,20 +982,19 @@ models:
       measure. Primary key: fact_ball_draw_id (deterministic numeric md5 of
       the grain); the grain (dim_contest_id, dim_draw_position_id) is
       unique. Foreign keys to dim_contest, dim_draw_position, and dim_ball,
-      all enforced in PostgreSQL via a post-hook.
+      all enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
           Uma linha por concurso e posição de sorteio: um fato sem medida numérica. Chave primária:
           fact_ball_draw_id (md5 numérico determinístico do grão); o grão (dim_contest_id,
           dim_draw_position_id) é único. Chaves estrangeiras para dim_contest, dim_draw_position e
-          dim_ball, todas garantidas no PostgreSQL por um post-hook.
+          dim_ball, todas garantidas por testes do dbt.
         description_es_419: >
           Una fila por concurso y posición de sorteo: un hecho sin medidas numéricas (factless
           fact). Clave primaria: fact_ball_draw_id (md5 numérico determinístico de la granularidad);
           la granularidad (dim_contest_id, dim_draw_position_id) es única. Claves foráneas hacia
-          dim_contest, dim_draw_position y dim_ball, todas aplicadas en PostgreSQL mediante un
-          post-hook.
+          dim_contest, dim_draw_position y dim_ball, todas garantizadas por tests de dbt.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -1069,19 +1066,18 @@ models:
       One row per (contest, prize tier). Primary key: fact_prize_tier_id
       (deterministic numeric md5 of the grain); the grain (dim_contest_id,
       dim_prize_tier_id) is unique. Foreign keys to dim_contest and
-      dim_prize_tier, both enforced in PostgreSQL via a post-hook.
+      dim_prize_tier, both enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
           Uma linha por concurso e faixa de premiação. Chave primária: fact_prize_tier_id (md5
           numérico determinístico do grão); o grão (dim_contest_id, dim_prize_tier_id) é único.
-          Chaves estrangeiras para dim_contest e dim_prize_tier, ambas garantidas no PostgreSQL por
-          um post-hook.
+          Chaves estrangeiras para dim_contest e dim_prize_tier, ambas garantidas por testes do dbt.
         description_es_419: >
           Una fila por concurso y categoría de premio. Clave primaria: fact_prize_tier_id (md5
           numérico determinístico de la granularidad); la granularidad (dim_contest_id,
           dim_prize_tier_id) es única. Claves foráneas hacia dim_contest y dim_prize_tier, ambas
-          aplicadas en PostgreSQL mediante un post-hook.
+          garantizadas por tests de dbt.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -1156,20 +1152,18 @@ models:
       One row per (contest, winning municipality). Primary key:
       fact_winning_municipality_id (deterministic numeric md5 of the grain);
       the grain (dim_contest_id, winner_index_nbr) is unique. Foreign keys
-      to dim_contest and dim_location, both enforced in PostgreSQL via a
-      post-hook.
+      to dim_contest and dim_location, both enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
           Uma linha por concurso e município ganhador. Chave primária: fact_winning_municipality_id
           (md5 numérico determinístico do grão); o grão (dim_contest_id, winner_index_nbr) é único.
-          Chaves estrangeiras para dim_contest e dim_location, ambas garantidas no PostgreSQL por um
-          post-hook.
+          Chaves estrangeiras para dim_contest e dim_location, ambas garantidas por testes do dbt.
         description_es_419: >
           Una fila por concurso y municipio ganador. Clave primaria: fact_winning_municipality_id
           (md5 numérico determinístico de la granularidad); la granularidad (dim_contest_id,
           winner_index_nbr) es única. Claves foráneas hacia dim_contest y dim_location, ambas
-          aplicadas en PostgreSQL mediante un post-hook.
+          garantizadas por tests de dbt.
     tests:
       - unique_combination_of_columns:
           arguments:

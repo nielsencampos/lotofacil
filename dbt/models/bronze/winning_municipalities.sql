@@ -5,16 +5,11 @@
 -- `nomeFatansiaUL` (always an empty string) and `posicao` (always 1).
 -- `winner_index` is the entry's position in the source array; it is what
 -- makes a row unique, since `posicao` can't tell rows apart.
-{{ config(post_hook=[
-    "alter table {{ this }} drop constraint if exists {{ this.identifier }}_pkey",
-    "alter table {{ this }} add primary key (contest_number, winner_index)"
-]) }}
 select
     contest_number,
-    winner.ordinality::integer as winner_index,
+    winner.key::integer + 1 as winner_index,
     winner.value ->> 'uf' as state,
     winner.value ->> 'municipio' as city,
     (winner.value ->> 'ganhadores')::integer as winner_count
 from {{ source('transient', 'raw') }},
-    lateral jsonb_array_elements(payload -> 'listaMunicipioUFGanhadores')
-    with ordinality as winner (value, ordinality)
+    lateral json_each(payload, '$.listaMunicipioUFGanhadores') as winner

@@ -6,8 +6,8 @@ cells are the same in every language and live here; the markdown cells come from
 scripts/notebooks.*.toml, and the description of each table and its columns from the dbt yml
 files (through scripts/data_dictionary.py), so they never drift from the models.
 
-    uv run python scripts/notebooks.py           # write and execute the three (needs the
-                                                  # database and `uv sync --group notebook`)
+    uv run python scripts/notebooks.py           # write and execute the three (needs
+                                                  # `uv sync --group notebook`)
     uv run python scripts/notebooks.py --check   # what pre-commit runs: no database needed
 
 With --check it writes nothing and fails if a notebook's cells differ from what this script
@@ -38,9 +38,9 @@ import warnings
 from dataclasses import asdict
 from pathlib import Path
 
+import duckdb
 import itables.options
 import pandas
-import psycopg
 from IPython.display import HTML, SVG, display
 from itables import init_notebook_mode, show
 from jinja2 import Environment, StrictUndefined
@@ -48,7 +48,6 @@ from jinja2 import Environment, StrictUndefined
 from lotofacil.report import analysis, stats
 from lotofacil.report.build import OUTPUT, context, render
 from lotofacil.report.data import GoldData, SimilarPair, contest_from_row, read_gold
-from lotofacil.settings import Settings
 
 init_notebook_mode(all_interactive=True, connected=True)
 itables.options.display_logo_when_loading = False
@@ -68,8 +67,8 @@ def report_table(head, rows):
 
 CONNECTION = """\
 ROOT = next(p for p in (Path.cwd(), *Path.cwd().parents) if (p / "pyproject.toml").exists())
-settings = Settings(_env_file=ROOT / ".env")
-conn = psycopg.connect(settings.database_conninfo, autocommit=True)"""
+DATABASE = ROOT / "data" / "lotofacil.duckdb"
+conn = duckdb.connect(DATABASE, read_only=True)"""
 
 CONTESTS = '''\
 contests_df = pandas.read_sql(
@@ -251,7 +250,7 @@ report_table(t["similarity"]["examples_head"], ctx["example_rows"])"""
 
 CHECK = """\
 def connect():
-    return psycopg.connect(settings.database_conninfo)
+    return duckdb.connect(DATABASE, read_only=True)
 
 
 same_analysis = report == analysis.analyze(read_gold(connect))
@@ -603,8 +602,8 @@ def path_of(lang: str) -> Path:
 def write(lang: str) -> None:
     """Write one notebook and run it top to bottom in a fresh kernel, outputs included.
 
-    Needs the built database and the `notebook` dependency group. The file is written only after
-    every cell has run.
+    Reads `data/lotofacil.duckdb` and needs the `notebook` dependency group. The file is written
+    only after every cell has run.
 
     Args:
         lang: One of `LANGUAGES`.

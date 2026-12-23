@@ -7,21 +7,21 @@ models:
       (draw date and place, the balls in draw order and in numeric order,
       winners and prize per tier, winning municipalities and the money
       measures), so it can be read without joins. Built only from silver.
-      Primary key: contest_nbr, enforced in PostgreSQL via a post-hook.
+      Primary key: contest_nbr, enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
           Cubo da gold: uma linha por concurso com tudo sobre ele num só lugar (data e local do
           sorteio, as dezenas na ordem do sorteio e em ordem crescente, ganhadores e prêmio por
           faixa, municípios ganhadores e os valores em dinheiro), para ser lido sem joins.
-          Construído só a partir da silver. Chave primária: contest_nbr, garantida no PostgreSQL por
-          um post-hook.
+          Construído só a partir da silver. Chave primária: contest_nbr, garantida por testes do
+          dbt.
         description_es_419: >
           Cubo de la gold: una fila por concurso con todo lo que se sabe de él en un solo lugar
           (fecha y lugar del sorteo, los números en el orden del sorteo y en orden ascendente,
           ganadores y premio por categoría, municipios ganadores y los montos en dinero), para
           leerlo sin joins. Construido solo a partir de la silver. Clave primaria: contest_nbr,
-          garantizada en PostgreSQL por un post-hook.
+          garantizada por tests de dbt.
     columns:
       - name: contest_nbr
         description: Lotofacil contest number (primary key).
@@ -407,8 +407,7 @@ models:
       contests already share ~9 balls by chance, so the cut starts at 13, not
       at the lowest prize tier (11). 15 shared balls means an identical
       repeat. Built directly from silver, independent of cube_contest.
-      Primary key: (contest_a_nbr, contest_b_nbr), enforced in PostgreSQL via
-      a post-hook.
+      Primary key: (contest_a_nbr, contest_b_nbr), enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
@@ -417,15 +416,14 @@ models:
           cerca de 9 dezenas em comum por acaso, por isso o corte começa em 13, e não na menor faixa
           de prêmio (11). 15 dezenas em comum significa uma repetição idêntica. Construída direto da
           silver, sem depender do cube_contest. Chave primária: (contest_a_nbr, contest_b_nbr),
-          garantida no PostgreSQL por um post-hook.
+          garantida por testes do dbt.
         description_es_419: >
           Puente de la gold: una fila por cada par de concursos que sortearon al menos 13 de los
           mismos 15 números, con contest_a_nbr siempre como el concurso más antiguo. Dos concursos
           cualesquiera ya comparten unos 9 números por azar, por eso el corte empieza en 13 y no en
           la categoría de premio más baja (11). 15 números en común significa una repetición
           idéntica. Construido directamente a partir de la silver, sin depender de cube_contest.
-          Clave primaria: (contest_a_nbr, contest_b_nbr), garantizada en PostgreSQL por un
-          post-hook.
+          Clave primaria: (contest_a_nbr, contest_b_nbr), garantizada por tests de dbt.
     tests:
       - unique_combination_of_columns:
           arguments:
@@ -664,7 +662,7 @@ models:
       sum to 100, checked by
       tests/ball_frequency_pct_columns_sum_to_100.sql. Built directly from
       silver, independent of the other gold tables. Primary key: ball_nbr,
-      enforced in PostgreSQL via a post-hook.
+      enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
@@ -675,7 +673,7 @@ models:
           últimos 1, 2, 3, 5 e 10 anos de calendário e o histórico inteiro. Os 25 percentuais de
           cada janela somam 100, conferido por tests/ball_frequency_pct_columns_sum_to_100.sql.
           Construído direto da silver, sem depender das outras tabelas da gold. Chave primária:
-          ball_nbr, garantida no PostgreSQL por um post-hook.
+          ball_nbr, garantida por testes do dbt.
         description_es_419: >
           Cubo de la gold: una fila por número (1-25), con la proporción que representa de los
           números sorteados (no de los concursos; ver abajo) en varias ventanas contadas desde el
@@ -685,7 +683,7 @@ models:
           porcentajes de cada ventana suman 100, lo que se verifica con
           tests/ball_frequency_pct_columns_sum_to_100.sql. Construido directamente a partir de la
           silver, sin depender de las demás tablas de la gold. Clave primaria: ball_nbr, garantizada
-          en PostgreSQL por un post-hook.
+          por tests de dbt.
     columns:
       - name: ball_nbr
         description: Ball number, 1 to 25 (primary key).
@@ -870,8 +868,7 @@ models:
       contest) alongside its historical max and average gap between
       consecutive appearances, so a reader can tell whether the current dry
       spell is unusual. Built directly from silver, independent of the other
-      gold tables. Primary key: ball_nbr, enforced in PostgreSQL via a
-      post-hook.
+      gold tables. Primary key: ball_nbr, enforced by dbt tests.
     config:
       meta:
         description_pt_br: >
@@ -879,14 +876,14 @@ models:
           última vez que ela saiu (current_gap_qtty, 0 se saiu no concurso mais recente), ao lado do
           maior intervalo e do intervalo médio entre duas aparições seguidas, para o leitor ver se a
           ausência atual é incomum. Construído direto da silver, sem depender das outras tabelas da
-          gold. Chave primária: ball_nbr, garantida no PostgreSQL por um post-hook.
+          gold. Chave primária: ball_nbr, garantida por testes do dbt.
         description_es_419: >
           Cubo de la gold: una fila por número (1-25), con cuántos concursos pasaron desde la última
           vez que salió (current_gap_qtty, 0 si salió en el concurso más reciente), junto con el
           intervalo máximo y el intervalo promedio entre dos apariciones consecutivas, para que el
           lector vea si la ausencia actual es inusual. Construido directamente a partir de la
           silver, sin depender de las demás tablas de la gold. Clave primaria: ball_nbr, garantizada
-          en PostgreSQL por un post-hook.
+          por tests de dbt.
     columns:
       - name: ball_nbr
         description: Ball number, 1 to 25 (primary key).
@@ -983,8 +980,8 @@ models:
       not just the ones observed. In a fair draw each one comes out in about
       5.65% of contests, and with 53,130 combinations some land far from that
       by chance alone. Built directly from silver, independent of the other
-      gold tables. Primary key: (ball_1_nbr .. ball_5_nbr), enforced in
-      PostgreSQL via a post-hook.
+      gold tables. Primary key: (ball_1_nbr .. ball_5_nbr), enforced by dbt
+      tests.
     config:
       meta:
         description_pt_br: >
@@ -994,7 +991,7 @@ models:
           e não pares. Inclui todas as combinações, não só as observadas. Num sorteio justo, cada uma
           sai em cerca de 5,65% dos concursos e, com 53.130 combinações, algumas ficam longe disso
           só por acaso. Construído direto da silver, sem depender das outras tabelas da gold. Chave
-          primária: (ball_1_nbr a ball_5_nbr), garantida no PostgreSQL por um post-hook.
+          primária: (ball_1_nbr a ball_5_nbr), garantida por testes do dbt.
         description_es_419: >
           Cubo de la gold: una fila por cada combinación posible de 5 números (C(25,5) = 53,130),
           con cuántos concursos sortearon los 5 juntos. 5 es el mínimo matemático que dos sorteos de
@@ -1003,7 +1000,7 @@ models:
           observadas. En un sorteo justo, cada una sale en cerca del 5.65% de los concursos y, con
           53,130 combinaciones, algunas quedan lejos de eso solo por azar. Construido directamente a
           partir de la silver, sin depender de las demás tablas de la gold. Clave primaria:
-          (ball_1_nbr a ball_5_nbr), garantizada en PostgreSQL por un post-hook.
+          (ball_1_nbr a ball_5_nbr), garantizada por tests de dbt.
     tests:
       - unique_combination_of_columns:
           arguments:

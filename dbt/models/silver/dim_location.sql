@@ -5,7 +5,7 @@
 --   missing — so their location_nm is '---NAO SE APLICA---'. Draws also carry
 --   the venue (draw_location); when it is blank in the source it is
 --   '---NAO INFORMADO---'.
--- - Everything goes through the normalize_* macros (upper/trim/unaccent,
+-- - Everything goes through the normalize_* macros (upper/trim/strip accents,
 --   blanks -> '---NAO INFORMADO---', canal eletronico -> 'XX', "C"/"G" ->
 --   "CE"/"GO"), see dbt/macros/normalize_texts.sql. dim_contest and
 --   fact_winning_municipalities run the same macros so their joins here
@@ -15,18 +15,9 @@
 --   7 location_nm values are expected, enforced by an accepted_values test.
 -- - dim_location_id is a deterministic numeric md5 of the natural key (see
 --   dbt/macros/numeric_md5.sql), so it doesn't shift between rebuilds the way
---   row_number() would. The natural key stays enforced as UNIQUE.
+--   row_number() would. The natural key stays tested as unique.
 -- Not a complete list of Brazilian cities — only what has appeared so far.
--- Constraints are left unnamed on purpose: dbt rebuilds a table by building
--- the new one next to the old, and the post-hook runs before the old table
--- is dropped, so an explicitly-named index/constraint collides with the old
--- table's. Postgres auto-names (and de-duplicates) the unnamed ones.
-{{ config(
-    tags=["dim"],
-    post_hook=[
-    "alter table {{ this }} add primary key (dim_location_id)",
-    "alter table {{ this }} add unique (location_nm, city_nm, state_cd)"
-]) }}
+{{ config(tags=["dim"]) }}
 with from_winners as (
     select
         {{ not_applicable() }} as location_nm,

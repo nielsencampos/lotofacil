@@ -19,7 +19,7 @@ gold table.
 
 Lotofácil is a Brazilian lottery run by Caixa: each contest draws 15 balls out of 25. The project
 keeps every result Caixa publishes, one JSON file per contest in `data/raw/`, exactly as the API
-sent it, and builds a PostgreSQL database from those files in layers:
+sent it, and builds a DuckDB database from those files in layers:
 
 - **raw** (`transient.raw`): each payload untouched.
 - **bronze**: the same data typed and renamed to English, one table per JSON attribute.
@@ -28,6 +28,9 @@ sent it, and builds a PostgreSQL database from those files in layers:
 - **gold**: tables shaped for a reader. The report reads only two of them: `gold.cube_contest`
   (one row per contest) and `gold.similar_contests` (pairs of contests with 13 or more balls in
   common).
+
+The finished database, with silver and gold only, is a single file in the repository,
+`data/lotofacil.duckdb`. All the data in this notebook comes from it.
 
 Every table and column is described in the [data dictionary](../docs/DATA_DICTIONARY.md).
 
@@ -44,30 +47,30 @@ Every table and column is described in the [data dictionary](../docs/DATA_DICTIO
 
 ## How to run it
 
-Build the database (`./rebuild.sh`), install the notebook group (`uv sync --group notebook`) and
-start Jupyter from the project root (`uv run jupyter lab`). The connection settings come from
-`.env`, as for the rest of the project. This notebook is generated, with its outputs, by
+Install the notebook group (`uv sync --group notebook`) and start Jupyter from the project root
+(`uv run jupyter lab`). The database comes with the repository, so there is nothing to build and
+no server to start. This notebook is generated, with its outputs, by
 `uv run python scripts/notebooks.py` from `scripts/notebooks.en.toml`: change those to change it
-for good: edits made here are overwritten the next time it is generated.
+for good, because edits made here are overwritten the next time it is generated.
 """
 
 setup = """
 ## Setup
 
-The same setup as the other notebooks in the project: `pandas` reads each query and `itables`
-shows the result as a searchable, paginated table. `maxBytes` limits how much of a large result
-goes into the notebook (its first and last rows); the calculations still use every row. Raise it
-to `"8MB"` to browse all of them. `LANG` picks the language of the report's texts and number
-formats. The interactive tables need Jupyter and internet access, to load the itables library; a
-static viewer, such as GitHub's, shows only the report's own tables and charts.
+`pandas` runs each query and reads its result, and `itables` shows it as a searchable, paginated
+table. `maxBytes` limits how much of a large result goes into the notebook (its first and last
+rows); the calculations still use every row. Raise it to `"8MB"` to browse all of them. `LANG`
+picks the language of the report's texts and number formats. The interactive tables need Jupyter
+and internet access, to load the itables library; a static viewer, such as GitHub's, shows only the
+report's own tables and charts.
 """
 
 connection = """
 ## Connecting to the database
 
-The settings come from `.env` at the project root, the same ones the `lotofacil` command and dbt
-use, so nothing is hard-coded here. `autocommit=True` keeps the connection from holding a
-transaction open: an open transaction keeps a lock that blocks the next `dbt run`.
+DuckDB runs inside Python, with no server, user or password: connecting is opening the file.
+`ROOT` is the project's folder, wherever Jupyter was started. `read_only=True` keeps the notebook
+from changing the data and lets other programs read the file at the same time.
 """
 
 contests = """

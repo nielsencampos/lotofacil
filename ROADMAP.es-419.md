@@ -17,10 +17,10 @@ porcentaje, en varias ventanas), `gold.ball_gap` (por número, cuántos concurso
 desde la última vez que salió y cómo se compara eso con su propio historial) y
 `gold.ball_quintets` (cada combinación posible de 5 números, con cuántos concursos
 sortearon los 5 juntos; 5 porque ese es el piso matemático que dos sorteos siempre
-comparten). No hay más tablas gold planeadas; lo que queda es *usar* lo que ya existe y,
-en la versión 3.0.0, cambiar la base de datos que está por debajo. Además del informe, los
+comparten). No hay más tablas gold planeadas; lo que queda es *usar* lo que ya existe. La
+base de datos es un archivo DuckDB guardado en el repositorio. Además del informe, los
 notebooks y un servidor MCP de solo lectura también leen de ella, una imagen de Docker trae
-la base de datos ya construida, y la documentación está en inglés, portugués de Brasil y
+ese servidor listo para usar, y la documentación está en inglés, portugués de Brasil y
 español de Latinoamérica.
 
 ## Hecho en la versión 1.1.0: el informe de estadísticas
@@ -67,6 +67,9 @@ publiquen completos, y `main` exige los checks del CI antes de un merge.
 
 ## Hecho en la versión 2.1.0: consultas libres, prompts y una imagen de Docker
 
+La versión 3.0.0 reemplazó las partes de los puntos 1 y 3 que dependían de PostgreSQL (ver más
+abajo).
+
 1. **Consultas libres.** `query_sql` ejecuta un `select` propio del host sobre gold y
    silver, protegida por PostgreSQL, no por una revisión del texto del SQL. Los valores por
    defecto del rol (solo lectura y límite de tiempo) no alcanzaban por sí solos (la sesión
@@ -87,21 +90,37 @@ vienen del informe, ya corregidos. Con SQL libre, un modelo puede calcular cualq
 así que ahí las reglas pasan a ser un consejo para el host, no algo que el servidor pueda
 imponer.
 
-## Planeado para la versión 3.0.0: DuckDB en lugar de PostgreSQL
+## Hecho en la versión 3.0.0: DuckDB en lugar de PostgreSQL
 
-Decidido, pero todavía sin empezar. DuckDB reemplaza a PostgreSQL por completo:
+DuckDB reemplazó a PostgreSQL por completo. Primero hubo un prototipo, en el que las 24 tablas
+salieron idénticas a las de PostgreSQL, hasta el concurso 3861. Qué se decidió y por qué:
 
-- **La base de datos pasa a ser un solo archivo**, `data/lotofacil.duckdb`, guardado en el
-  repositorio y reconstruido a partir de `data/raw/`, que sigue siendo la fuente de verdad.
-  Todo se sigue reconstruyendo desde cero, nada incremental.
-- **El proyecto deja de necesitar Docker para ejecutarse.** La imagen de Docker queda solo
-  para el servidor MCP, con ese archivo adentro.
-- **Primero viene un prototipo.** Tiene que demostrar que todas las tablas salen idénticas y
-  definir cómo `query_sql` sigue siendo segura sin los roles de PostgreSQL, cómo se
-  garantizan las claves, cuánto pesa el archivo y cuánto agrega al historial del repositorio.
-- **Una `gold.similar_contests` más rápida.** Hoy ocupa la mayor parte del tiempo de
-  construcción (unos 66 de los 68 segundos de `dbt run` en una máquina), así que en esa
-  versión tendrá una consulta más rápida.
+- **La base de datos es un solo archivo, guardado en el repositorio.** `data/lotofacil.duckdb`
+  solo tiene silver y gold (5.8 MB). dbt construye todas las capas en
+  `dbt/target/build.duckdb`, que git ignora, y `lotofacil publish` escribe el archivo del
+  repositorio solo después de que pasan las pruebas. `data/raw/` sigue siendo la fuente de
+  verdad. Cada actualización de los datos suma entre 0.2 y 0.35 MB al historial de git.
+- **Las claves las garantizan solo las pruebas de dbt**: 24 primarias, 10 únicas y 11
+  foráneas. Declaradas en la base de datos, crearían índices que llevarían el archivo a
+  18.9 MB.
+- **Nada es incremental.** Se probó con `gold.similar_contests`: con 7 concursos nuevos tardó
+  0.14 s, frente a 0.16 s de la construcción completa, y una corrección en un concurso
+  antiguo dejó 9 filas desactualizadas.
+- **`query_sql` se ejecuta en un proceso aparte**, con límites del sistema operativo, porque
+  la configuración de DuckDB no contiene el tiempo ni la memoria en todos los casos. En macOS
+  y en Windows, el límite de memoria es más débil.
+- **El proyecto se ejecuta sin Docker.** La imagen de Docker solo tiene el servidor MCP y
+  copia el archivo ya listo.
+
+La construcción quedó más rápida, medida en una máquina en la nube con 4 núcleos:
+
+| | PostgreSQL | DuckDB |
+|---|---:|---:|
+| `dbt run` | 46.9 s | 6.5 s |
+| `gold.similar_contests` | 43.2 s | 0.16 s |
+
+La mayor parte de la mejora en `gold.similar_contests` viene de la consulta nueva, que compara
+los concursos como números de 25 bits: solo con ella, PostgreSQL ya tarda 1.0 s.
 
 ## Próximos pasos
 
@@ -137,7 +156,7 @@ Decidido, pero todavía sin empezar. DuckDB reemplaza a PostgreSQL por completo:
 - `matplotlib` es una dependencia de ejecución (los gráficos del informe); los valores p
   del chi cuadrado salen de una función exacta corta, así que `scipy` no hace falta. Agrega `statsmodels` al grupo `notebook` cuando un notebook lo necesite
   (`uv add --group notebook ...`).
-- Seguir con pandas, SQL o DuckDB. PySpark solo agregaría una JVM para unos pocos miles de
+- Seguir con pandas y SQL en DuckDB. PySpark solo agregaría una JVM para unos pocos miles de
   concursos.
 - [CLAUDE.md](CLAUDE.md) registra estas reglas y las limitaciones de los datos de abajo,
   para que cada sesión con un asistente de IA parta de ellas.
