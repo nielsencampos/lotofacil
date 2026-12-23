@@ -1,4 +1,4 @@
-"""Tests for the commands that ask the Caixa API: what they print and their exit codes."""
+"""Tests for the commands that ask Caixa or BrasilAPI: what they print and their exit codes."""
 
 from __future__ import annotations
 
@@ -13,6 +13,17 @@ from lotofacil.settings import settings
 
 BASE = "https://caixa.invalid/api/lotofacil"
 RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
+
+
+each_failure = pytest.mark.parametrize(
+    ("answer", "reason"),
+    [
+        (httpx.Response(403), "403 Forbidden"),
+        (httpx.ConnectError("no route to host"), "no route to host"),
+        (httpx.Response(200, html="<html>Acesso negado</html>"), "Expecting value"),
+    ],
+    ids=["403", "unreachable", "not JSON"],
+)
 
 
 @pytest.fixture(autouse=True)
@@ -45,15 +56,7 @@ def test_a_range_says_the_folder_it_was_saved_to(http, data_dir, tmp_path, optio
     ],
     ids=["latest", "contest", "range", "update"],
 )
-@pytest.mark.parametrize(
-    ("answer", "reason"),
-    [
-        (httpx.Response(403), "403 Forbidden"),
-        (httpx.ConnectError("no route to host"), "no route to host"),
-        (httpx.Response(200, html="<html>Acesso negado</html>"), "Expecting value"),
-    ],
-    ids=["403", "unreachable", "not JSON"],
-)
+@each_failure
 def test_an_api_error_is_one_line_on_stderr_and_exit_code_1(
     http, data_dir, args, url, answer, reason
 ):
@@ -66,3 +69,22 @@ def test_an_api_error_is_one_line_on_stderr_and_exit_code_1(
     assert reason in result.stderr
     assert result.stderr.count("\n") == 1
     assert list(data_dir.glob("*")) == []
+
+
+@each_failure
+def test_a_brasilapi_error_is_one_line_and_leaves_the_seed(
+    http, monkeypatch, tmp_path, answer, reason
+):
+    monkeypatch.setattr(settings, "holidays_api_base_url", "https://brasilapi.invalid")
+    http.routes["https://brasilapi.invalid/2018"] = answer
+    seed = tmp_path / "holidays.csv"
+    seed.write_text("old")
+    args = ["holidays", "--start-year", "2018", "--end-year", "2018", "--output", str(seed)]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 1
+    assert isinstance(result.exception, SystemExit)
+    assert result.stdout == ""
+    assert result.stderr.startswith("BrasilAPI error, the holidays file was not changed: ")
+    assert reason in result.stderr
+    assert result.stderr.count("\n") == 1
+    assert seed.read_text() == "old"

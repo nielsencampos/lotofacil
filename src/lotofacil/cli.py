@@ -43,16 +43,16 @@ def fetch(
         typer.echo(str(error), err=True)
         raise typer.Exit(1) from error
     except _API_ERRORS as error:
-        raise _api_failure(error) from error
+        raise _api_failure("Caixa API", "nothing was saved after it", error) from error
 
 
-def _api_failure(error: Exception) -> typer.Exit:
-    """Print a Caixa API error on one line of stderr and give the exit to raise.
+def _api_failure(source: str, effect: str, error: Exception) -> typer.Exit:
+    """Print an API error, and what it left undone, on one line of stderr; give the exit to raise.
 
     Only the first line of httpx's message is kept: the second is a link about the status code.
     """
     reason = str(error).partition("\n")[0]
-    typer.echo(f"Caixa API error, nothing was saved after it: {reason}", err=True)
+    typer.echo(f"{source} error, {effect}: {reason}", err=True)
     return typer.Exit(1)
 
 
@@ -129,7 +129,7 @@ def update(
     try:
         fetched, waiting = fetch_module.sync_new_contests(data_dir)
     except _API_ERRORS as error:
-        raise _api_failure(error) from error
+        raise _api_failure("Caixa API", "nothing was saved after it", error) from error
     if waiting is not None:
         typer.echo(f"Contest {waiting} is not published in full yet; it will be fetched later")
     if fetched:
@@ -148,7 +148,10 @@ def holidays(
     output: Path | None = typer.Option(None, help="CSV file to write (default: the dbt seed)."),
 ) -> None:
     """Rebuild the holidays dbt seed from BrasilAPI's national holiday calendar."""
-    path, count = holidays_module.write_seed(start_year, end_year, output)
+    try:
+        path, count = holidays_module.write_seed(start_year, end_year, output)
+    except _API_ERRORS as error:
+        raise _api_failure("BrasilAPI", "the holidays file was not changed", error) from error
     typer.echo(f"Wrote {count} holiday(s) to {path}")
 
 
