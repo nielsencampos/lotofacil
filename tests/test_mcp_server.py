@@ -511,7 +511,8 @@ async def test_tools_answer_from_the_database(client):
     assert quintet.structured_content["together_qtty"] > 0
 
     similar = await client.call_tool("similar_contests", {"min_shared": 15})
-    assert similar.structured_content["rows"] == []
+    # None so far, but a repeated draw is possible: it must not fail the build.
+    assert all(r["shared_ball_qtty"] == 15 for r in similar.structured_content["rows"])
 
     missing = await client.call_tool("get_contest", {"contest_nbr": 999_999})
     assert missing.is_error
@@ -697,6 +698,9 @@ def test_query_sql_cannot_spill_past_the_temp_file_limit(reader_unchanged):
     # the role's temp_file_limit, which only a superuser can change, PostgreSQL stops it.
     with pytest.raises(queries.QueryError, match="temporary disk"):
         queries.query_sql("select * from generate_series(1, 10000000000)", limit=1)
+    # Here the limit is passed while the rows are fetched, and a rollback would raise it again.
+    with pytest.raises(queries.QueryError, match="temporary disk"):
+        queries.query_sql("select repeat('x', 50000000) from generate_series(1, 10)", limit=500)
 
 
 @pytest.mark.database
