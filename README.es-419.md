@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/logo-wordmark.svg" alt="Logo de lotofacil: una cuadrícula de 5x5 con 25 bolas, 15 de ellas encendidas, junto al nombre, el lema Data pipeline and statistics, Lotofácil, y Python, dbt, PostgreSQL y MCP" width="480">
+  <img src="docs/assets/logo-wordmark.svg" alt="Logo de lotofacil: una cuadrícula de 5x5 con 25 bolas, 15 de ellas encendidas, junto al nombre, el lema Data pipeline and statistics, Lotofácil, y Python, dbt, DuckDB y MCP" width="480">
 </p>
 
 # lotofacil
@@ -9,12 +9,12 @@
 [![CI](https://github.com/nielsencampos/lotofacil/actions/workflows/ci.yml/badge.svg)](https://github.com/nielsencampos/lotofacil/actions/workflows/ci.yml)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)
 ![dbt](https://img.shields.io/badge/dbt-1.12+-FF694B.svg?logo=dbt&logoColor=white)
-![PostgreSQL 19](https://img.shields.io/badge/PostgreSQL-19-4169E1.svg?logo=postgresql&logoColor=white)
+![DuckDB 2.0+](https://img.shields.io/badge/DuckDB-2.0+-FFF000.svg?logo=duckdb&logoColor=black)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 ![Claude](https://img.shields.io/badge/Claude-claude--code-D97757?logo=anthropic&logoColor=white)
 
-Estadística descriptiva de la Lotofácil, una lotería brasileña: pipeline dbt medallion en PostgreSQL, informe trilingüe y servidor MCP de solo lectura.
+Estadística descriptiva de la Lotofácil, una lotería brasileña: pipeline dbt medallion en DuckDB, informe trilingüe y servidor MCP de solo lectura.
 
 > [!IMPORTANT]
 > **Un proyecto de estudio, no una forma de ganar.** Es un proyecto de ingeniería de datos
