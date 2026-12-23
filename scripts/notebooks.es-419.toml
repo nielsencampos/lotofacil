@@ -19,7 +19,7 @@ para cada tabla silver y gold.
 
 Lotofácil es una lotería brasileña de la Caixa: cada concurso sortea 15 números entre 25. El
 proyecto guarda todos los resultados que publica la Caixa, un archivo JSON por concurso en
-`data/raw/`, tal como los envió la API, y con ellos arma una base de datos PostgreSQL en capas:
+`data/raw/`, tal como los envió la API, y con ellos arma una base de datos DuckDB en capas:
 
 - La capa **raw** (`transient.raw`) guarda cada respuesta de la API, intacta.
 - La **bronze** tiene los mismos datos con tipos y nombres en inglés, una tabla por atributo del JSON.
@@ -27,6 +27,9 @@ proyecto guarda todos los resultados que publica la Caixa, un archivo JSON por c
   normalizados y claves.
 - La **gold** tiene tablas pensadas para quien las lee. El informe lee solo dos: `gold.cube_contest` (una
   fila por concurso) y `gold.similar_contests` (pares de concursos con 13 números o más en común).
+
+La base de datos terminada, solo con silver y gold, es un único archivo del repositorio,
+`data/lotofacil.duckdb`. Todos los datos de este notebook salen de ahí.
 
 Cada tabla y columna está descrita en el [diccionario de datos](../docs/DATA_DICTIONARY.es-419.md).
 
@@ -43,32 +46,32 @@ Cada tabla y columna está descrita en el [diccionario de datos](../docs/DATA_DI
 
 ## Cómo ejecutarlo
 
-Arma la base de datos (`./rebuild.sh`), instala el grupo de notebooks (`uv sync --group notebook`)
-y abre Jupyter en la raíz del proyecto (`uv run jupyter lab`). La configuración de la conexión
-sale del `.env`, como en el resto del proyecto. Este notebook se genera, con sus salidas, con
+Instala el grupo de notebooks (`uv sync --group notebook`) y abre Jupyter en la raíz del proyecto
+(`uv run jupyter lab`). La base de datos ya viene en el repositorio, así que no hay que armar nada
+ni iniciar un servidor. Este notebook se genera, con sus salidas, con
 `uv run python scripts/notebooks.py` a partir de `scripts/notebooks.es-419.toml`: para cambiarlo
-de forma permanente, hay que cambiar esos archivos: lo que se edite aquí se pierde la próxima vez
-que se genere.
+de forma permanente, hay que cambiar esos archivos, porque lo que se edite aquí se pierde la
+próxima vez que se genere.
 """
 
 setup = """
 ## Preparación
 
-La misma preparación que los otros notebooks del proyecto: `pandas` lee cada consulta e `itables`
-muestra el resultado como una tabla paginada y con búsqueda. `maxBytes` limita cuánto de un
-resultado grande entra en el notebook (las primeras y las últimas filas); los cálculos siguen
-usando todas las filas. Súbelo a `"8MB"` para verlas todas. `LANG` elige el idioma de los textos
-del informe y el formato de los números. Las tablas interactivas necesitan Jupyter y acceso a
-internet, para cargar la biblioteca de itables; un visor estático, como el de GitHub, muestra solo
-las tablas y los gráficos del propio informe.
+`pandas` ejecuta cada consulta y lee el resultado, e `itables` lo muestra como una tabla paginada y
+con búsqueda. `maxBytes` limita cuánto de un resultado grande entra en el notebook (las primeras y
+las últimas filas); los cálculos siguen usando todas las filas. Súbelo a `"8MB"` para verlas todas.
+`LANG` elige el idioma de los textos del informe y el formato de los números. Las tablas
+interactivas necesitan Jupyter y acceso a internet, para cargar la biblioteca de itables; un visor
+estático, como el de GitHub, muestra solo las tablas y los gráficos del propio informe.
 """
 
 connection = """
 ## Conexión con la base de datos
 
-La configuración sale del `.env` en la raíz del proyecto, la misma que usan el comando `lotofacil`
-y dbt, así que nada queda fijo en el código. `autocommit=True` evita que la conexión deje una
-transacción abierta: una transacción abierta mantiene un lock que bloquea el próximo `dbt run`.
+DuckDB funciona dentro del propio Python, sin servidor, usuario ni contraseña: conectarse es abrir
+el archivo. `ROOT` es la carpeta del proyecto, sin importar desde dónde se abrió Jupyter.
+`read_only=True` impide que el notebook cambie los datos y permite que otros programas lean el
+archivo al mismo tiempo.
 """
 
 contests = """
