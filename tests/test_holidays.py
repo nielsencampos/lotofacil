@@ -4,6 +4,7 @@ temporary folder."""
 from __future__ import annotations
 
 import json
+import resource
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -114,3 +115,19 @@ def test_an_error_in_a_later_year_leaves_the_seed_as_it_was(http, seed, answer, 
         assert files == [seed] and seed.read_bytes() == before
     else:
         assert files == []
+
+
+def test_a_write_that_fails_halfway_leaves_the_seed_as_it_was(http, seed):
+    http.routes[f"{BASE}/2018"] = httpx.Response(200, json=YEAR_2018)
+    before = b"holiday_date,holiday_name\n2017-12-25,NATAL\n"
+    seed.parent.mkdir()
+    seed.write_bytes(before)
+    # The system refuses to write past byte 40, as a full disk would, in the middle of a row.
+    soft, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
+    resource.setrlimit(resource.RLIMIT_FSIZE, (40, hard))
+    try:
+        with pytest.raises(OSError):
+            holidays.write_seed(2018, 2018)
+    finally:
+        resource.setrlimit(resource.RLIMIT_FSIZE, (soft, hard))
+    assert seed.read_bytes() == before

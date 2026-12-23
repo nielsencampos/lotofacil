@@ -9,12 +9,14 @@ whenever the calendar needs to grow (roughly once a year).
 from __future__ import annotations
 
 import csv
+import io
 import unicodedata
 from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
 
+from lotofacil.files import write_atomic
 from lotofacil.settings import settings
 
 _TIMEOUT = 30.0
@@ -84,7 +86,8 @@ def write_seed(
 ) -> tuple[Path, int]:
     """Rebuild the holidays seed CSV, replacing the file.
 
-    Every year is fetched before the file is opened, so an API error leaves the old one as it was.
+    Every year is fetched first and the file is replaced only once the new one is complete, so an
+    API error or an interrupted write leaves the old one as it was.
 
     Args:
         start_year: First year to include. The default is the year of the first contest.
@@ -103,9 +106,10 @@ def write_seed(
     end_year = end_year or datetime.now(tz=UTC).year + 1
     rows = build_rows(start_year, end_year)
 
+    text = io.StringIO()
+    writer = csv.writer(text, lineterminator="\n")
+    writer.writerow(["holiday_date", "holiday_name"])
+    writer.writerows(rows)
     output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open("w", encoding="utf-8", newline="") as file:
-        writer = csv.writer(file, lineterminator="\n")
-        writer.writerow(["holiday_date", "holiday_name"])
-        writer.writerows(rows)
+    write_atomic(output, text.getvalue())
     return output, len(rows)
