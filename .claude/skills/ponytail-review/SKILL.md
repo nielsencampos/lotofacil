@@ -44,8 +44,8 @@ tested and fixed later. This is a report the user asked for, so give it in full.
    time zones, a statistic computed on the wrong population.
 2. **Broken rule:** bronze with logic or joins, text normalized outside the
    `normalize_texts` macros, gold reading from bronze, a key without its
-   dbt tests (nothing else enforces it), an id that is not deterministic, a table or column with no
-   description, a raw JSON edited by hand.
+   dbt tests (nothing else enforces it), an id that is not deterministic, a
+   table or column with no description, a raw JSON edited by hand.
 3. **Misleading claim:** text, a chart or a name that suggests a number is
    "due", "hot" or predictable; a p-value without a multiple-testing
    correction; a pattern reported without saying how many things were tried.

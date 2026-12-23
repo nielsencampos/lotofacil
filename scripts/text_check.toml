@@ -12,7 +12,7 @@ words = [
     "nielsencampos",
     # Tools and technologies.
     "dbt", "uv", "Ruff", "ruff", "itables", "codespell", "sqlfluff", "Postgres", "PostgreSQL",
-    "DuckDB", "git", "PySpark", "JVM", "Jinja", "jinja", "unaccent", "trim", "Compose",
+    "DuckDB", "git", "PySpark", "JVM", "Jinja", "jinja", "trim",
     "Actions", "Pages", "Code", "act", "templater", "runner", "runners", "Airflow",
     # The dbt layers and objects.
     # "medallion" is the name of the bronze-silver-gold layout, kept in English.

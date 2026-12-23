@@ -152,8 +152,8 @@ en el [ROADMAP](ROADMAP.es-419.md).
 
 La imagen `ghcr.io/nielsencampos/lotofacil` contiene el servidor MCP y el archivo de la
 base de datos que está en el repositorio, `data/lotofacil.duckdb`. No hay nada que
-instalar ni construir después del pull; solo hace falta Docker, y esta es la única parte
-del proyecto que lo usa.
+instalar ni construir después del pull; solo hace falta Docker. En cambio, para ejecutar
+el proyecto desde un clon no se necesita Docker.
 
 Se comunica por stdio. El `-i` es obligatorio: sin él, el contenedor no
 recibe stdin y el servidor no escucha al host.

@@ -141,7 +141,7 @@ as 25-bit numbers: on PostgreSQL that query alone takes 1.0 s.
   from a short exact function, so `scipy` is not needed. Add `statsmodels` to the `notebook`
   group when a notebook needs it
   (`uv add --group notebook ...`).
-- Stay with pandas, SQL or DuckDB. PySpark would only add a JVM for a few thousand contests.
+- Stay with pandas and SQL on DuckDB. PySpark would only add a JVM for a few thousand contests.
 - [CLAUDE.md](CLAUDE.md) records these rules and the data caveats below, so every
   session with an AI assistant starts from them.
 

@@ -41,8 +41,8 @@ report the user asked for, so give it in full.
    two models, a statistic on the wrong population.
 2. **Broken rule:** bronze with logic or joins, text normalized outside the
    `normalize_texts` macros, gold reading from bronze, keys without
-   their dbt tests (nothing else enforces them), non-deterministic ids, tables or columns without a
-   description, raw JSON edited by hand.
+   their dbt tests (nothing else enforces them), non-deterministic ids,
+   tables or columns without a description, raw JSON edited by hand.
 3. **Misleading claim:** docs, report text, charts or names that suggest a
    number is "due", "hot" or predictable; p-values without a multiple-testing
    correction; patterns reported without saying how many things were tried.

@@ -146,7 +146,7 @@ what an MCP host sees, whatever the database engine; what comes next is in the
 
 The image `ghcr.io/nielsencampos/lotofacil` holds the MCP server and the committed
 database file, `data/lotofacil.duckdb`. Nothing to install or build after a pull;
-it needs only Docker, and it is the only part of the project that uses Docker.
+it needs only Docker. Running the project from a clone needs no Docker at all.
 
 It talks over stdio. The `-i` is required: without it the container
 gets no stdin and the server cannot hear the host.

@@ -150,7 +150,8 @@ que um host MCP enxerga, seja qual for o banco de dados; os próximos passos est
 
 A imagem `ghcr.io/nielsencampos/lotofacil` traz o servidor MCP e o arquivo do banco
 que está no repositório, o `data/lotofacil.duckdb`. Não há nada para instalar ou
-montar depois do pull; basta ter o Docker, e só esta parte do projeto usa Docker.
+montar depois do pull; basta ter o Docker. Já para rodar o projeto a partir de um clone,
+o Docker não é necessário.
 
 Ela conversa por stdio. O `-i` é obrigatório: sem ele o contêiner fica sem
 stdin e o servidor não ouve o host.

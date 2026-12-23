@@ -156,7 +156,7 @@ los concursos como números de 25 bits: solo con ella, PostgreSQL ya tarda 1.0 s
 - `matplotlib` es una dependencia de ejecución (los gráficos del informe); los valores p
   del chi cuadrado salen de una función exacta corta, así que `scipy` no hace falta. Agrega `statsmodels` al grupo `notebook` cuando un notebook lo necesite
   (`uv add --group notebook ...`).
-- Seguir con pandas, SQL o DuckDB. PySpark solo agregaría una JVM para unos pocos miles de
+- Seguir con pandas y SQL en DuckDB. PySpark solo agregaría una JVM para unos pocos miles de
   concursos.
 - [CLAUDE.md](CLAUDE.md) registra estas reglas y las limitaciones de los datos de abajo,
   para que cada sesión con un asistente de IA parta de ellas.
