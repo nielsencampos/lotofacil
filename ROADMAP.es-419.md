@@ -93,7 +93,7 @@ imponer.
    existe un efecto real.
 2. **El resultado de la frecuencia de los números.** El test de frecuencia del informe
    rechaza un sorteo justo (valor p ajustado de alrededor de 0.001 hasta el concurso
-   3859), mientras que pares e impares, sumas y rachas parecen justos. Mirando
+   3861), mientras que pares e impares, sumas y rachas parecen justos. Mirando
    después, la desviación está casi toda en la segunda mitad del historial. Esa división
    se eligió después de ver los datos, así que es una pista, no un resultado. Un estudio
    posterior debería decir de antemano qué va a probar (por ejemplo, cambios de equipo o
@@ -137,11 +137,11 @@ imponer.
 
 - **Solo hay ubicaciones para la categoría principal.** La lista de municipios ganadores
   no indica la categoría en la fuente. Existe para todo concurso con un ganador de 15
-  aciertos (3,360 de 3,859, hasta el concurso 3859) y para ninguno sin él, por eso el
+  aciertos (3,361 de 3,861, hasta el concurso 3861) y para ninguno sin él, por eso el
   cubo la llama `tier_15_*`. Es una inferencia, no algo que documente la Caixa. Las
   categorías de 11 a 14 no tienen ningún dato de ubicación.
 - **Los ganadores por municipio no siempre cuadran.** Su suma difiere de
-  `tier_15_winner_qtty` en 79 concursos (hasta el concurso 3859), casi siempre por pocas
+  `tier_15_winner_qtty` en 79 concursos (hasta el concurso 3861), casi siempre por pocas
   unidades. La mayor diferencia es la del concurso 2034: la fuente informa 103 ganadores,
   pero sus municipios suman 43. Ambos números se guardan tal como los envió la fuente.
 - **El precio de la apuesta no viene en la API.** Viene del seed `bet_prices`, armado a
