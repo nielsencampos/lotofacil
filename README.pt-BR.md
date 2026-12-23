@@ -415,11 +415,12 @@ CLAUDE.md               Regras do projeto para assistentes de IA
 
    Pergunta à API qual é o último concurso e baixa todos os que ainda não
    estão em `data/raw/` (a partir do 1, na primeira vez). Um concurso que a
-   API ainda não publicou por completo (com o rateio dos prêmios em andamento)
-   fica para a próxima execução, e um erro da API faz o comando falhar, em vez
-   de parecer que não há nada novo. Rode de novo quando quiser para pegar os
-   concursos sorteados depois (veja
-   [Atualizando os dados](#atualizando-os-dados)). Não precisa do PostgreSQL.
+   API ainda não publicou por completo (sem o rateio dos prêmios, as cidades
+   ganhadoras ou a data do próximo sorteio, por exemplo) fica para a próxima
+   execução, e um erro da API faz o comando falhar, em vez de parecer que não
+   há nada novo. Rode de novo quando quiser para pegar os concursos sorteados
+   depois (veja [Atualizando os dados](#atualizando-os-dados)). Não precisa do
+   PostgreSQL.
 
 3. Carregue tudo no PostgreSQL e construa os modelos:
 
@@ -451,7 +452,7 @@ passo também pode ser chamado direto com `uv run lotofacil <comando>`:
 
 ```bash
 uv run lotofacil init-db                        # cria o schema/tabela transient.raw
-uv run lotofacil update                         # busca concursos novos + carrega
+uv run lotofacil update                         # busca concursos novos + carrega tudo o que está em data/raw/
 uv run lotofacil update --skip-load             # só busca concursos novos (o que o update.sh roda)
 
 uv run lotofacil fetch --contest 3783           # busca um concurso específico
@@ -676,7 +677,9 @@ acrescentam o extra `mcp`, e o `dbt`, o grupo `notebook`), então uma mudança n
   publicado.
 
 A imagem é publicada no GitHub Packages pelo `.github/workflows/docker.yml`
-depois de um merge na `main` que mude os dados, o código ou a imagem.
+depois de um merge na `main` que mude os dados, o código ou a imagem. Também dá
+para rodar esse workflow à mão pela aba Actions, mas só na `main`: em qualquer
+outra branch ele não publica nada.
 
 Quando o `docs/report/` muda na `main`, ele é publicado no GitHub Pages pelo
 `.github/workflows/pages.yml`.

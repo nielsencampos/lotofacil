@@ -405,11 +405,11 @@ CLAUDE.md               Reglas del proyecto para asistentes de IA
 
    Le pregunta a la API cuál es su último concurso y descarga todos los que todavía no
    están en `data/raw/` (desde el 1, la primera vez). Un concurso que la API aún no
-   publicó completo (con los premios todavía en cálculo) queda para la próxima
-   ejecución, y un error de la API hace fallar el comando en lugar de pasar por "no hay
-   nada nuevo". Se puede volver a ejecutar en cualquier momento para traer los concursos
-   sorteados después (ver [Cómo actualizar los datos](#cómo-actualizar-los-datos)). No
-   necesita PostgreSQL.
+   publicó completo (si faltan, por ejemplo, los premios, las ciudades ganadoras o la
+   fecha del próximo sorteo) queda para la próxima ejecución, y un error de la API hace
+   fallar el comando en lugar de pasar por "no hay nada nuevo". Se puede volver a
+   ejecutar en cualquier momento para traer los concursos sorteados después (ver [Cómo
+   actualizar los datos](#cómo-actualizar-los-datos)). No necesita PostgreSQL.
 
 3. Cárgalos en PostgreSQL y construye los modelos:
 
@@ -442,7 +442,7 @@ también se puede llamar directamente con `uv run lotofacil <command>`:
 
 ```bash
 uv run lotofacil init-db                        # crea el schema/tabla transient.raw
-uv run lotofacil update                         # descarga los concursos nuevos + los carga
+uv run lotofacil update                         # descarga los concursos nuevos + carga todo lo que hay en data/raw/
 uv run lotofacil update --skip-load             # solo descarga los concursos nuevos (lo que corre update.sh)
 
 uv run lotofacil fetch --contest 3783           # descarga un concurso específico
@@ -659,7 +659,9 @@ el `uv.lock` correspondiente falla de inmediato.
   una conversación MCP por stdio con el contenedor. No se publica nada.
 
 `.github/workflows/docker.yml` publica la imagen en GitHub Packages después de un
-merge a `main` que cambie los datos, el código o la imagen.
+merge a `main` que cambie los datos, el código o la imagen. También se puede ejecutar a
+mano desde la pestaña Actions, pero solo en `main`: en cualquier otra branch no publica
+nada.
 
 `.github/workflows/pages.yml` publica `docs/report/` en GitHub Pages cuando cambia en
 `main`.
