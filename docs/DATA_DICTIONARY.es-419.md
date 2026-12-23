@@ -199,7 +199,7 @@ Una fila por concurso, solo con atributos descriptivos. Clave primaria: `dim_con
 | `dim_location_id` | Dónde se realizó el sorteo (lugar, ciudad y estado, en lugar de `draw_location` y `draw_city_state` de la capa bronze). Clave foránea hacia `dim_location`. |
 | `is_accumulated_flg` | Si la categoría principal (15 aciertos) quedó acumulada por no haber ganador. |
 | `show_city_detail_flg` | Si la API ofrece el desglose de ganadores por ciudad en este concurso. |
-| `independence_day_flg` | Si fue un sorteo de la Lotofácil da Independência. Verdadero cuando la API lo marca (`special_contest_indicator` = 2, solo 9 de los 14 sorteos) o, a partir de 2013, cuando es un concurso de septiembre cuyo monto acumulado especial es 0 (los 14 sorteos; la API no marca los de 2013 a 2016 ni el de 2019). Ver `dim_contest.sql`. |
+| `independence_day_flg` | Si fue un sorteo de la Lotofácil da Independência. Verdadero cuando la API lo marca (`special_contest_indicator` = 2, solo 9 de los 15 sorteos; no marca los de 2012 a 2016 ni el de 2019), cuando, a partir de 2013, es un concurso de septiembre cuyo monto acumulado especial es 0, o en el concurso 800 (2012), anunciado en las observaciones de los concursos anteriores. Ver `dim_contest.sql`. |
 | `remarks_desc` | Observaciones en texto libre sobre el concurso, normalizadas (mayúsculas, sin espacios en los extremos y sin acentos); casi siempre vacías. |
 | `previous_contest_nbr` | Número del concurso inmediatamente anterior. |
 | `final_contest_nbr` | Último concurso del ciclo de acumulación progresiva `"0-5"` actual (`final_contest_number_0_5` en la capa bronze). |

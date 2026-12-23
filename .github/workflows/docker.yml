@@ -2,7 +2,8 @@ name: Docker image
 
 # Publishes the Docker image (Dockerfile: PostgreSQL with the database built in, and the MCP
 # server) to GitHub Packages as ghcr.io/nielsencampos/lotofacil, after every merge to main that
-# changes the data, the code or the image, and when run by hand. Data updates are manual and
+# changes the data, the code or the image, and when run by hand on main (from any other branch
+# the job is skipped, so it never overwrites the published tags). Data updates are manual and
 # land on main through a pull request, so a new contest republishes the image in the same flow.
 #
 # Tags (docker/image_tags.sh): <version>-c<last contest> (fixed: this version with this data),
@@ -42,6 +43,7 @@ env:
 
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

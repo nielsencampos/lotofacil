@@ -120,22 +120,25 @@ models:
       - name: independence_day_flg
         description: >
           Whether this was a Lotofacil da Independencia draw. True when the
-          API marks it (special_contest_indicator = 2, only 9 of the 14
-          draws) or, from 2013 on, when it is a September contest whose
-          special accumulated amount is 0 (all 14 draws; the API misses
-          2013-2016 and 2019). See dim_contest.sql.
+          API marks it (special_contest_indicator = 2, only 9 of the 15
+          draws; it misses 2012-2016 and 2019), when, from 2013 on, it is a
+          September contest whose special accumulated amount is 0, or for
+          contest 800 (2012), which the remarks of the contests before it
+          announce. See dim_contest.sql.
         config:
           meta:
             description_pt_br: >
               Se foi um sorteio da Lotofácil da Independência. Verdadeiro quando a API marca o
-              concurso (special_contest_indicator = 2, só 9 dos 14 sorteios) ou, a partir de 2013,
-              quando é um concurso de setembro com valor acumulado especial igual a 0 (os 14
-              sorteios; a API deixa de marcar 2013 a 2016 e 2019). Veja dim_contest.sql.
+              concurso (special_contest_indicator = 2, só 9 dos 15 sorteios; ela deixa de marcar
+              2012 a 2016 e 2019), quando, a partir de 2013, é um concurso de setembro com valor
+              acumulado especial igual a 0, ou no concurso 800 (2012), anunciado nas observações
+              dos concursos anteriores. Veja dim_contest.sql.
             description_es_419: >
               Si fue un sorteo de la Lotofácil da Independência. Verdadero cuando la API lo marca
-              (special_contest_indicator = 2, solo 9 de los 14 sorteos) o, a partir de 2013, cuando
-              es un concurso de septiembre cuyo monto acumulado especial es 0 (los 14 sorteos; la
-              API no marca los de 2013 a 2016 ni el de 2019). Ver dim_contest.sql.
+              (special_contest_indicator = 2, solo 9 de los 15 sorteos; no marca los de 2012 a 2016
+              ni el de 2019), cuando, a partir de 2013, es un concurso de septiembre cuyo monto
+              acumulado especial es 0, o en el concurso 800 (2012), anunciado en las observaciones
+              de los concursos anteriores. Ver dim_contest.sql.
         tests:
           - not_null
       - name: remarks_desc

@@ -77,7 +77,10 @@ def update(
         False, "--skip-load", help="Only fetch, don't load into PostgreSQL."
     ),
 ) -> None:
-    """Fetch every new contest since the last one saved and load it into PostgreSQL."""
+    """Fetch every new contest since the last one saved and load every saved one into PostgreSQL.
+
+    The load runs even when nothing new was fetched: files already saved may not be loaded yet.
+    """
     try:
         fetched, waiting = fetch_module.sync_new_contests(data_dir)
     except httpx.HTTPError as error:
@@ -85,15 +88,13 @@ def update(
         raise typer.Exit(1) from error
     if waiting is not None:
         typer.echo(f"Contest {waiting} is not published in full yet; it will be fetched later")
-    if not fetched:
+    if fetched:
+        typer.echo(f"Fetched {len(fetched)} new contest(s): {fetched[0]}-{fetched[-1]}")
+    else:
         typer.echo("No new contests found")
-        return
-
-    typer.echo(f"Fetched {len(fetched)} new contest(s): {fetched[0]}-{fetched[-1]}")
 
     if not skip_load:
-        loaded = load_module.load_directory(data_dir)
-        typer.echo(f"Loaded {len(loaded)} contest(s) into transient.raw")
+        load(data_dir)
 
 
 @app.command()

@@ -216,9 +216,9 @@ Caixa API  -->  data/raw/*.json  -->  transient.raw (Postgres)  -->  bronze  -->
   number returns an HTTP error).
 - **`data/raw/`**: one JSON file per contest (e.g. `data/raw/1.json`,
   `data/raw/2.json`, ...), kept as the raw, versioned source of truth. There
-  is no "list all contests" endpoint, so the updater walks contest numbers
-  upward starting at 1 and stops as soon as the API errors out on a number
-  that doesn't exist yet.
+  is no "list all contests" endpoint, so the updater asks the API for its
+  latest contest and fetches the missing ones, from the first one not saved yet
+  up to that number. An API error is a failure, not the end of the list.
 - **PostgreSQL**: runs in Docker. `transient.raw` stores each contest's
   untouched JSON payload in a `JSONB` column, keyed by contest number.
 - **dbt (bronze layer)**: one table per JSON attribute that holds real data —
@@ -396,9 +396,10 @@ CLAUDE.md               Project rules for AI assistants
 
    Asks the API for its latest contest and fetches every one not yet in
    `data/raw/` (starting from 1 the first time). A contest the API has not
-   published in full yet (prizes still being worked out) is left for the next
-   run, and an API error fails the command instead of reading as "nothing
-   new". Run it again any time to pick up newly drawn contests (see
+   published in full yet (the prizes, the winning cities or the date of the
+   next draw still missing, for example) is left for the next run, and an API
+   error fails the command instead of reading as "nothing new". Run it again
+   any time to pick up newly drawn contests (see
    [Updating the data](#updating-the-data)). Does not require PostgreSQL.
 
 3. Load them into PostgreSQL and build every layer:
@@ -430,7 +431,7 @@ also available directly via `uv run lotofacil <command>`:
 
 ```bash
 uv run lotofacil init-db                        # create the transient.raw schema/table
-uv run lotofacil update                         # fetch new contests + load them
+uv run lotofacil update                         # fetch new contests + load every file in data/raw/
 uv run lotofacil update --skip-load             # fetch new contests only (what update.sh runs)
 
 uv run lotofacil fetch --contest 3783           # fetch one specific contest
@@ -644,7 +645,8 @@ fails fast.
   MCP conversation over stdio with the container. Nothing is pushed.
 
 `.github/workflows/docker.yml` publishes the image to GitHub Packages after a
-merge to `main` that changes the data, the code or the image.
+merge to `main` that changes the data, the code or the image. It can also be run
+by hand from the Actions tab, on `main` only: on any other branch it publishes nothing.
 
 `.github/workflows/pages.yml` publishes `docs/report/` to GitHub Pages when it
 changes on `main`.

@@ -10,13 +10,21 @@
 --   dimension. The next one uses a left join so a missing date could never
 --   make a contest disappear.
 -- - independence_day_flg: this was a Lotofacil da Independencia draw. The API
---   marks it (special_contest_indicator = 2) for only 9 of the 14 draws, so
---   the flag also uses the signature all 14 share: from 2013 on, in
---   September, the special accumulated amount is 0 (it resets on that draw;
---   it is 0 on exactly one contest per year, whereas before 2013 it was 0 on
---   every contest because the column didn't exist yet). The API does not
---   mark 2013-2016 and 2019. tests/independence_day_at_most_one_per_year.sql
---   guards the rule against over-flagging.
+--   marks it (special_contest_indicator = 2) for only 9 of the 15 draws (not
+--   2012-2016 and 2019), so the flag also uses the signature the 14 draws
+--   from 2013 on share: in September, the special accumulated amount is 0 (it
+--   resets on that draw; it is 0 on exactly one contest per year, whereas
+--   before 2013 it was 0 on every contest because the column didn't exist
+--   yet). tests/independence_day_at_most_one_per_year.sql guards the rule
+--   against over-flagging.
+--   The first draw, contest 800 (2012-09-06), has no such signature and is
+--   listed by number. The evidence is in the source: the remarks of contest
+--   799 give the net amount accumulated "PARA O CONCURSO ESPECIAL DA
+--   INDEPENDENCIA - R$ 28.995.651,80", contest 800 collected 122.8 million
+--   (799: 16.5, 801: 19.2), and in the remarks of contest 801 that fund starts
+--   again at R$ 350.745,84. The remarks first mention the fund on contest 712
+--   (2012-02-08), so no earlier contest is announced this way.
+--   tests/independence_day_flags_contest_800.sql keeps it flagged.
 -- - Bronze columns that carry no information were dropped in bronze itself
 --   (game type/number, publication type, heart team and is_last_contest have
 --   the same value on every contest).
@@ -79,6 +87,7 @@ select
     d.show_city_detail as show_city_detail_flg,
     coalesce(
         d.special_contest_indicator = 2
+        or d.contest_number = 800
         or (
             d.draw_date >= date '2013-01-01'
             and extract(month from d.draw_date) = 9

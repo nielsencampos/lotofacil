@@ -17,7 +17,9 @@ def payload(number: int, **changes: object) -> dict:
         "tipoPublicacao": 3,
         "listaDezenas": [f"{b:02d}" for b in range(1, 16)],
         "dezenasSorteadasOrdemSorteio": [f"{b:02d}" for b in range(15, 0, -1)],
-        "listaRateioPremio": [{"faixa": f} for f in range(1, 6)],
+        "listaRateioPremio": [{"faixa": f, "numeroDeGanhadores": f} for f in range(1, 6)],
+        "listaMunicipioUFGanhadores": [{"ganhadores": 1, "municipio": "SAO PAULO", "uf": "SP"}],
+        "dataProximoConcurso": "21/12/2026",
         "valorArrecadado": 1000.0,
     } | changes
 
@@ -78,11 +80,20 @@ def test_an_incomplete_contest_waits(api, tmp_path):
         {"dezenasSorteadasOrdemSorteio": None},
         {"dezenasSorteadasOrdemSorteio": ["01"] * 14},
         {"valorArrecadado": 0.0},
+        {"listaMunicipioUFGanhadores": []},
+        {"listaMunicipioUFGanhadores": None},
+        {"dataProximoConcurso": None},
+        {"dataProximoConcurso": " "},
     ],
 )
 def test_incomplete_payloads(changes):
     assert fetch.is_complete(payload(3000))
     assert not fetch.is_complete(payload(3000, **changes))
+
+
+def test_a_contest_without_a_15_hit_winner_has_no_cities_and_is_complete():
+    tiers = [{"faixa": f, "numeroDeGanhadores": f - 1} for f in range(1, 6)]
+    assert fetch.is_complete(payload(3000, listaRateioPremio=tiers, listaMunicipioUFGanhadores=[]))
 
 
 def test_early_contests_have_no_money_and_are_complete():
