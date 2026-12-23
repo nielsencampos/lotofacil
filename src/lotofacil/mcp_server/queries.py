@@ -59,7 +59,8 @@ class QueryError(Exception):
 def reader() -> Iterator[psycopg.Connection]:
     """A connection as the read-only role, every transaction read-only, under the server's
     own statement timeout (not only the role's default, which a session could change), and
-    rolled back."""
+    never committed: closing the connection discards the transaction. An explicit rollback
+    could fail on its own (past temp_file_limit, for one) and hide the caller's error."""
     try:
         conn = psycopg.connect(settings.mcp_conninfo, autocommit=False)
     except psycopg.Error:
@@ -74,7 +75,6 @@ def reader() -> Iterator[psycopg.Connection]:
         conn.execute(sql.SQL("set local statement_timeout = {}").format(sql.Literal(TIMEOUT)))
         yield conn
     finally:
-        conn.rollback()
         conn.close()
 
 
