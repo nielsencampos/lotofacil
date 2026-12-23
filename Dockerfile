@@ -6,7 +6,7 @@
 # CI's dbt job checks that the file matches what data/raw/ gives, so building the image only
 # installs Python packages. Every version is pinned (no latest): the images below, and the
 # packages by uv.lock, with their hashes.
-FROM python:3.13.18-slim-trixie AS base
+FROM python:3.15.2-slim-trixie AS base
 
 FROM base AS build
 COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /usr/local/bin/uv
