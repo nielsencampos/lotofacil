@@ -270,7 +270,7 @@ def money(contests: list[Contest]) -> Money:
             k,
             stats.hits_probability(k),
             sum(c.winners[k] for c in paid),
-            sum(c.collected / c.bet_price for c in paid) * stats.hits_probability(k),
+            bets * stats.hits_probability(k),
         )
         for k in stats.TIERS
     ]
