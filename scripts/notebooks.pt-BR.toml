@@ -19,7 +19,7 @@ cada tabela silver e gold.
 
 A Lotofácil é uma loteria da Caixa: cada concurso sorteia 15 dezenas entre 25. O projeto guarda
 todos os resultados que a Caixa publica, um arquivo JSON por concurso em `data/raw/`, do jeito que
-a API mandou, e monta com eles um banco PostgreSQL em camadas:
+a API mandou, e monta com eles um banco DuckDB em camadas:
 
 - A camada **raw** (`transient.raw`) guarda cada resposta da API, intacta.
 - A camada **bronze** tem os mesmos dados com tipos e nomes em inglês, uma tabela por atributo do JSON.
@@ -28,6 +28,9 @@ a API mandou, e monta com eles um banco PostgreSQL em camadas:
 - A **gold** tem tabelas feitas para quem lê. O relatório lê só duas delas: `gold.cube_contest` (uma
   linha por concurso) e `gold.similar_contests` (pares de concursos com 13 dezenas ou mais em
   comum).
+
+O banco pronto, só com a silver e a gold, é um único arquivo no repositório, o
+`data/lotofacil.duckdb`. Todos os dados deste notebook vêm dele.
 
 Cada tabela e coluna está descrita no [dicionário de dados](../docs/DATA_DICTIONARY.pt-BR.md).
 
@@ -44,31 +47,31 @@ Cada tabela e coluna está descrita no [dicionário de dados](../docs/DATA_DICTI
 
 ## Como rodar
 
-Monte o banco (`./rebuild.sh`), instale o grupo de notebooks (`uv sync --group notebook`) e abra o
-Jupyter na raiz do projeto (`uv run jupyter lab`). As configurações de conexão vêm do `.env`, como
-no resto do projeto. Este notebook é gerado, com as saídas, pelo
-`uv run python scripts/notebooks.py` a partir do `scripts/notebooks.pt-BR.toml`: para mudá-lo de
-vez, mude esses arquivos: o que for editado aqui some na próxima vez que ele for gerado.
+Instale o grupo de notebooks (`uv sync --group notebook`) e abra o Jupyter na raiz do projeto
+(`uv run jupyter lab`). O banco já vem no repositório, então não é preciso montar nada nem subir
+servidor. Este notebook é gerado, com as saídas, pelo `uv run python scripts/notebooks.py` a
+partir do `scripts/notebooks.pt-BR.toml`: para mudá-lo de vez, mude esses arquivos, porque o que
+for editado aqui some na próxima vez que ele for gerado.
 """
 
 setup = """
 ## Preparação
 
-A mesma preparação dos outros notebooks do projeto: o `pandas` lê cada consulta e o `itables`
-mostra o resultado como uma tabela paginada e com busca. O `maxBytes` limita quanto de um
-resultado grande entra no notebook (as primeiras e as últimas linhas); as contas continuam usando
-todas as linhas. Aumente para `"8MB"` para ver todas. O `LANG` escolhe a língua dos textos do
-relatório e o formato dos números. As tabelas interativas precisam do Jupyter e de acesso à
-internet, para carregar a biblioteca do itables; um visualizador estático, como o do GitHub,
-mostra só as tabelas e os gráficos do próprio relatório.
+O `pandas` roda cada consulta e lê o resultado, e o `itables` mostra esse resultado como uma tabela
+paginada e com busca. O `maxBytes` limita quanto de um resultado grande entra no notebook (as
+primeiras e as últimas linhas); as contas continuam usando todas as linhas. Aumente para `"8MB"`
+para ver todas. O `LANG` escolhe a língua dos textos do relatório e o formato dos números. As
+tabelas interativas precisam do Jupyter e de acesso à internet, para carregar a biblioteca do
+itables; um visualizador estático, como o do GitHub, mostra só as tabelas e os gráficos do próprio
+relatório.
 """
 
 connection = """
 ## Conexão com o banco
 
-As configurações vêm do `.env` na raiz do projeto, as mesmas que o comando `lotofacil` e o dbt
-usam, então nada fica fixo no código. O `autocommit=True` evita que a conexão deixe uma transação
-aberta: uma transação aberta segura um lock que trava o próximo `dbt run`.
+O DuckDB roda dentro do próprio Python, sem servidor, usuário nem senha: conectar é abrir o
+arquivo. `ROOT` é a pasta do projeto, não importa de onde o Jupyter foi aberto. O `read_only=True`
+impede que o notebook mude os dados e deixa outros programas lerem o arquivo ao mesmo tempo.
 """
 
 contests = """
