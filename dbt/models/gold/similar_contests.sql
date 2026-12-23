@@ -16,7 +16,7 @@
 --   municipalities are handled exactly like cube_contest does: winner_qtty
 --   is a plain count of tier-15 winners (always present, so inner join),
 --   winning_locations is the same source's per-municipality breakdown
---   (a contest can have none, so left join + coalesce to 0 / '[]'). Only
+--   (a contest can have none, so left join + coalesce to 0 / []). Only
 --   tier 15 (the top prize) is unfolded -- the other tiers aren't about the
 --   pair's similarity.
 -- The primary key is the pair (contest_a_nbr, contest_b_nbr).

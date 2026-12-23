@@ -504,8 +504,8 @@ yml de dbt.
 `cube_contest` trae la fecha y el lugar del sorteo, los números sorteados en dos arrays
 de enteros (`balls_draw_order`, en el orden en que salieron, y `balls_sorted`, en orden
 numérico), los ganadores y el premio de cada categoría (de `tier_15_*` a `tier_11_*`),
-los municipios ganadores de la categoría de 15 aciertos (`tier_15_winning_locations`, un
-array JSON; la fuente no indica la categoría, pero la lista solo existe en los concursos
+los municipios ganadores de la categoría de 15 aciertos (`tier_15_winning_locations`, una
+lista de structs; la fuente no indica la categoría, pero la lista solo existe en los concursos
 con algún ganador de 15 aciertos, y las categorías de 11 a 14 no tienen datos de lugar)
 y las medidas de dinero, entre ellas el precio de una apuesta cuando se vendió el
 concurso (`bet_price_amt`). Como en la fuente los ganadores de esos municipios no
@@ -541,7 +541,8 @@ porcentajes de cada ventana siempre suman 100.
 `ball_gap` tiene, por número, `current_gap_qtty` (concursos desde su última aparición;
 0 si salió en el concurso más reciente) junto a `max_gap_qtty` y `avg_gap_avg` (el
 intervalo más largo y el intervalo promedio que tuvo entre dos apariciones
-consecutivas), para que se pueda ver si la ausencia actual es inusual para ese número.
+consecutivas). Solo describen el pasado: un intervalo largo no aumenta la probabilidad de
+que el número salga en el próximo concurso.
 `max_gap_qtty`/`avg_gap_avg` solo cuentan intervalos ya cerrados, así que un número
 puede estar superando su propio récord (`current_gap_qtty` mayor que su
 `max_gap_qtty`) hasta que ese intervalo se cierre.

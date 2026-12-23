@@ -512,7 +512,7 @@ do dbt.
 arrays de inteiros (`balls_draw_order`, na ordem em que saíram, e
 `balls_sorted`, em ordem numérica), os ganhadores e o prêmio de cada faixa
 (de `tier_15_*` a `tier_11_*`), os municípios ganhadores da faixa de 15
-acertos (`tier_15_winning_locations`, um array JSON; a fonte não diz a
+acertos (`tier_15_winning_locations`, uma lista de structs; a fonte não diz a
 faixa, mas a lista só existe nos concursos com ganhador de 15 acertos, e as
 faixas de 11 a 14 não têm dado de local) e as medidas de dinheiro, entre
 elas o preço da aposta quando o concurso foi vendido (`bet_price_amt`). Como a
@@ -551,8 +551,8 @@ de cada janela sempre somam 100.
 `ball_gap` traz, por dezena, o `current_gap_qtty` (concursos desde a última
 aparição; 0 se ela saiu no concurso mais recente) ao lado do `max_gap_qtty`
 e do `avg_gap_avg` (o maior intervalo e o intervalo médio que ela já teve
-entre duas aparições seguidas), para dar para ver se o intervalo atual é
-incomum para aquela dezena. `max_gap_qtty`/`avg_gap_avg` só contam
+entre duas aparições seguidas). Eles só descrevem o passado: um intervalo longo
+não aumenta a chance de a dezena sair no próximo concurso. `max_gap_qtty`/`avg_gap_avg` só contam
 intervalos já encerrados, então uma dezena pode estar batendo o próprio recorde
 (`current_gap_qtty` maior que o próprio `max_gap_qtty`) até esse intervalo
 terminar.

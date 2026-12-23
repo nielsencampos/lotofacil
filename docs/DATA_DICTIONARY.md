@@ -385,7 +385,7 @@ Gold cube: one row per contest with everything about it in one place (draw date 
 | `tier_11_prize_amt` | Prize paid to each winner with 11 hits, in BRL. |
 | `winner_total_qtty` | Winners across all prize tiers (11 to 15 hits). |
 | `tier_15_winning_municipality_qtty` | Number of entries in the winning municipalities list (0 when the source lists none). The source does not label the tier, but the list only exists for contests with a 15-hit winner. Not reconciled with `tier_15_winner_qtty`. |
-| `tier_15_winning_locations` | JSON array with one object per winning municipality entry of the 15-hit tier, in source order, each with `city_nm`, `state_cd` and `winner_qtty`. Empty array when there are none. Tiers 11 to 14 have no location data in the source. |
+| `tier_15_winning_locations` | List with one struct per winning municipality entry of the 15-hit tier, in source order, each with `city_nm`, `state_cd` and `winner_qtty`. Empty list when there are none. Tiers 11 to 14 have no location data in the source. |
 | `collected_amt` | Total amount collected from bets, in BRL. |
 | `accumulated_amt` | Amount accumulated for the 0-5 cycle, in BRL. |
 | `special_accumulated_amt` | Amount accumulated for the special draw, in BRL. |
@@ -408,7 +408,7 @@ Gold bridge: one row per pair of contests that drew at least 13 of the same 15 b
 | `contest_a_state_cd` | Two-letter state code of the earlier contest's draw city. |
 | `contest_a_tier_15_winner_qtty` | Winners with all 15 hits (the top prize) in the earlier contest. |
 | `contest_a_tier_15_winning_municipality_qtty` | Number of entries in the earlier contest's winning municipalities list (0 when the source lists none). Not reconciled with `contest_a_tier_15_winner_qtty`, same as `cube_contest`. |
-| `contest_a_tier_15_winning_locations` | JSON array with one object per winning municipality entry of the earlier contest's tier-15 winners, in source order, each with `city_nm`, `state_cd` and `winner_qtty`. Empty array when there are none. |
+| `contest_a_tier_15_winning_locations` | List with one struct per winning municipality entry of the earlier contest's tier-15 winners, in source order, each with `city_nm`, `state_cd` and `winner_qtty`. Empty list when there are none. |
 | `contest_b_nbr` | Number of the later contest in the pair. |
 | `contest_b_draw_dt` | Day the later contest was drawn. |
 | `contest_b_location_nm` | Venue where the later contest was drawn. |
@@ -416,7 +416,7 @@ Gold bridge: one row per pair of contests that drew at least 13 of the same 15 b
 | `contest_b_state_cd` | Two-letter state code of the later contest's draw city. |
 | `contest_b_tier_15_winner_qtty` | Winners with all 15 hits (the top prize) in the later contest. |
 | `contest_b_tier_15_winning_municipality_qtty` | Number of entries in the later contest's winning municipalities list (0 when the source lists none). Not reconciled with `contest_b_tier_15_winner_qtty`, same as `cube_contest`. |
-| `contest_b_tier_15_winning_locations` | JSON array with one object per winning municipality entry of the later contest's tier-15 winners, in source order, each with `city_nm`, `state_cd` and `winner_qtty`. Empty array when there are none. |
+| `contest_b_tier_15_winning_locations` | List with one struct per winning municipality entry of the later contest's tier-15 winners, in source order, each with `city_nm`, `state_cd` and `winner_qtty`. Empty list when there are none. |
 | `shared_ball_qtty` | How many of the 15 balls the two contests have in common, 13 to 15. |
 | `shared_balls` | The ball numbers the two contests have in common, ascending. |
 
@@ -443,7 +443,7 @@ Gold cube: one row per ball (1-25), its share of the balls drawn (not of the con
 
 ### `gold.ball_gap`
 
-Gold cube: one row per ball (1-25), how many contests since it last came out (`current_gap_qtty`, 0 if it came out in the most recent contest) alongside its historical max and average gap between consecutive appearances, so a reader can tell whether the current dry spell is unusual. Built directly from silver, independent of the other gold tables. Primary key: `ball_nbr`, enforced by dbt tests.
+Gold cube: one row per ball (1-25), how many contests since it last came out (`current_gap_qtty`, 0 if it came out in the most recent contest) alongside its historical max and average gap between consecutive appearances. The gaps describe the past only: a long one does not make the ball more likely in the next contest. Built directly from silver, independent of the other gold tables. Primary key: `ball_nbr`, enforced by dbt tests.
 
 | Column | Description |
 |---|---|
