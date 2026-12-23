@@ -59,8 +59,20 @@ extend-exclude = ["data"]
 # idiomatic pattern, not the mutable-default-argument bug this rule targets.
 ignore = ["B008"]
 # E501 (line too long) isn't in ruff's default rule set; opt into it so the
-# 100-character line-length limit above is actually enforced.
-extend-select = ["E501"]
+# 100-character line-length limit above is actually enforced. D (pydocstyle) requires a
+# docstring on every public module, class and function.
+extend-select = ["E501", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# A test's name and its asserts say what it checks, and a notebook has its markdown cells.
+"tests/**" = ["D"]
+"notebooks/**" = ["D"]
+# D205, D209: the tools' docstrings are sent to the host's model exactly as written, so their
+# layout follows what the model reads: no forced summary line, no trailing line break.
+"src/lotofacil/mcp_server/server.py" = ["D205", "D209"]
 
 [tool.sqlfluff.core]
 dialect = "postgres"

@@ -22,6 +22,8 @@ words = [
     "Lint", "format", "rebuild", "hook", "hooks", "skills", "Seed", "Array", "transient",
     # The Model Context Protocol and the names of its parts, as developers write them.
     "MCP", "stdio", "tool", "tools", "Tools", "Resources",
+    # The text that documents a Python function or class, a term developers do not translate.
+    "docstring", "docstrings",
     # Git and GitHub.
     "commit", "Commit", "commits", "Commits", "branch", "branches",
     "diff", "worktree",

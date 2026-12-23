@@ -109,6 +109,12 @@ Everything is rebuilt from scratch on every run. Nothing is incremental.
 - SQL style is checked by sqlfluff (lower-case keywords, explicit `as`, 100 columns). Jinja loops
   that sqlfluff cannot lay out are fenced with `-- noqa: disable=...` / `enable=...`.
 - Python style is Ruff (lint and format, 100 columns). `notebooks/` code cells are linted too.
+- Docstrings are Google style (`Args:`, `Returns:`, `Yields:`, `Raises:`, `Attributes:`) on every
+  module, class and function of `src/` and `scripts/`, checked by Ruff's `D` rules on the public
+  ones. The first line says what it does; the sections say what the signature does not (units,
+  formats, defaults, special cases, side effects). A small private helper needs one sentence.
+  Typer prints the command docstrings in `--help`, and the MCP SDK sends the tools' and the
+  `Filter` model's to the host's model: keep those plain prose, with no sections.
 - New dependencies go through `uv add` (`--dev` or `--group notebook` when they are not runtime).
 
 ## Ground rules (from the ROADMAP)

@@ -47,6 +47,12 @@ ajustadas para este pipeline.
   formatação), sqlfluff (modelos e testes do dbt) e duas checagens de que o dicionário de dados
   e os notebooks batem com os geradores deles. Para rodar em tudo, use
   `uv run pre-commit run --all-files`. O CI roda os mesmos hooks.
+- Todo módulo, classe e função em `src/` e `scripts/` tem uma docstring em inglês, no estilo do
+  Google: uma frase dizendo o que faz e depois `Args:`, `Returns:`, `Raises:` ou `Attributes:`
+  com o que a assinatura não diz (unidades, formatos, casos especiais, arquivos ou banco de
+  dados afetados). Uma função auxiliar pequena e privada só precisa da frase. O Ruff confere as
+  públicas. As docstrings dos comandos da CLI e das ferramentas do MCP aparecem para o usuário
+  ou vão para o modelo, então escreva-as em texto corrido, sem seções.
 - Se mudar um texto em português ou espanhol (`*.pt-BR.md`, `*.es-419.md`, `*pt-BR.toml` ou
   `*es-419.toml`), confira com o LanguageTool (precisa de Java 17+):
   `scripts/languagetool.sh --background && uv run python scripts/check_text.py`.
