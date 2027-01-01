@@ -102,6 +102,7 @@ def context(report: Report, lang: str, env: Environment) -> dict[str, Any]:
         "money_first_year": str(money.first_date.year),
         "first_year_partial": money.first_date.year in money.partial_years,
         "last_year": str(report.last.draw_date.year),
+        "last_year_partial": report.last.draw_date.year in money.partial_years,
         "winners_15": n(top.winners),
         "expected_winners_15": n(top.expected_winners),
         "per_bet_15": fmt.money(top.per_bet, lang, 4),
@@ -237,6 +238,7 @@ def context(report: Report, lang: str, env: Environment) -> dict[str, Any]:
         "payout_svg": charts.payout_by_year(
             money.payout_by_year, t["money"]["chart"], lang, money.partial_years
         ),
+        "partial_years": money.partial_years,
         "payout_rows": [
             (f"{y}*" if y in money.partial_years else str(y), fmt.percent(v, lang))
             for y, v in money.payout_by_year.items()

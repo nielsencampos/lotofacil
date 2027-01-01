@@ -145,7 +145,8 @@ table_year_head = ["Ano", "Arrecadação paga em prêmios"]
 partial_note = """
 * Ano incompleto, marcado no gráfico com o ponto vazado:{% if first_year_partial %}
 {{ money_first_year }} começa no concurso {{ first_contest }}, de {{ money_first_date }}, o primeiro
-com valores em dinheiro, e{% endif %} {{ last_year }} vai até {{ last_date }}.
+com valores em dinheiro.{% endif %}{% if last_year_partial %}
+{{ last_year }} vai até {{ last_date }}.{% endif %}
 """
 value_title = "Quanto volta de uma aposta"
 value_body = """

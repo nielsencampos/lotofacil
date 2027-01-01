@@ -105,8 +105,8 @@ class Money:
         bets: Simple-bet equivalents sold in them.
         winners: Winners of each tier against the odds, from 15 hits to 11.
         payout_by_year: Year -> percentage (0-100) of the money collected paid as prizes.
-        partial_years: Years the data covers only in part: the last one always, and the first
-            when the money data starts after its first contest.
+        partial_years: Years the data covers only in part: the first when the money data starts
+            after its first contest, and the last unless its next draw is in a later year.
         payout_total: The same percentage over every contest with money data.
         price: Current price of the minimum bet, BRL.
         price_since: First contest with money data at that price.
@@ -282,15 +282,17 @@ def money(contests: list[Contest]) -> Money:
         totals[1] += c.collected
     payout_by_year = {year: 100 * p / t for year, (p, t) in sorted(by_year.items())}
     payout_total = 100 * sum(payout(c) for c in paid) / sum(c.collected for c in paid)
-    # The first year is partial when money data starts after its first contest. The last year is
-    # always the one in progress: its share is from the draws so far.
+    # The first year is partial when money data starts after its first contest. The last one is in
+    # progress, its share coming from the draws so far, until the next draw falls in a later year.
     first_year, last_year = paid[0].draw_date.year, paid[-1].draw_date.year
-    partial_years = [last_year]
+    next_draw = paid[-1].next_draw_date
+    in_progress = next_draw is None or next_draw.year <= last_year
     starts_late = any(
         c.draw_date.year == first_year and c.number < paid[0].number for c in contests
     )
-    if starts_late and first_year != last_year:
-        partial_years.insert(0, first_year)
+    partial_years = [first_year] if starts_late else []
+    if in_progress and last_year not in partial_years:
+        partial_years.append(last_year)
 
     price = contests[-1].bet_price
     era = [c for c in paid if c.bet_price == price]

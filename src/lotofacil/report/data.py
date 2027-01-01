@@ -20,6 +20,7 @@ class Contest:
     Attributes:
         number: Contest number.
         draw_date: Date of the draw.
+        next_draw_date: Date the source gives for the next draw. None when it is null.
         balls: The 15 balls drawn, in ascending order.
         winners: Tier (hits) -> winning bets.
         prizes: Tier (hits) -> prize per winning bet, BRL.
@@ -29,6 +30,7 @@ class Contest:
 
     number: int
     draw_date: date
+    next_draw_date: date | None
     balls: tuple[int, ...]
     winners: dict[int, int]
     prizes: dict[int, float]
@@ -75,6 +77,7 @@ CONTESTS_SQL = f"""
 select
     contest_nbr,
     draw_dt,
+    next_draw_dt,
     balls_sorted,
     {", ".join(f"tier_{k}_winner_qtty, tier_{k}_prize_amt" for k in TIERS)},
     collected_amt,
@@ -123,19 +126,20 @@ def contest_from_row(row: tuple) -> Contest:
     """Convert a row of `CONTESTS_SQL` to a Contest.
 
     Args:
-        row: The columns in the query's order: number, date, balls, winners and prize of each tier
-            from 15 to 11 hits, money collected and bet price.
+        row: The columns in the query's order: number, date, next draw's date, balls, winners and
+            prize of each tier from 15 to 11 hits, money collected and bet price.
 
     Returns:
         The contest, with its amounts as floats and a null winner count, prize or collected amount
         as 0.
     """
-    number, draw_date, balls, *tiers, collected, bet_price = row
+    number, draw_date, next_draw_date, balls, *tiers, collected, bet_price = row
     winners = {k: int(tiers[2 * i] or 0) for i, k in enumerate(TIERS)}
     prizes = {k: float(tiers[2 * i + 1] or 0) for i, k in enumerate(TIERS)}
     return Contest(
         number,
         draw_date,
+        next_draw_date,
         tuple(balls),
         winners,
         prizes,

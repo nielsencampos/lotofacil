@@ -10,7 +10,7 @@
 --   = 11 hits): the winners and the prize each one won. winner_total_qtty adds
 --   the winners of every tier.
 -- - tier_15_winning_municipality_qtty and tier_15_winning_locations come from the
---   winning municipalities fact: one JSON entry per source row, with city, state
+--   winning municipalities fact: one struct per source row, with city, state
 --   and winners, in source order. The source does not say which tier that list
 --   is for, but it only exists for contests with a 15-hit winner
 --   and never for the others, so it is the top tier's list and named so;
