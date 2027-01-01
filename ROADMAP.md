@@ -116,7 +116,7 @@ as 25-bit numbers: on PostgreSQL that query alone takes 1.0 s.
 1. **Sales behavior.** How `collected_amt` moves with the accumulated prize, the day of
    the week, holidays and the Independence draws. This is where a real effect exists.
 2. **The ball-frequency result.** The report's frequency test rejects a fair draw
-   (adjusted p-value about 0.001 as of contest 3861), while odd/even, sums and runs look
+   (adjusted p-value about 0.001 as of contest 3867), while odd/even, sums and runs look
    fair. Looking afterwards, the deviation sits mostly in the second half of the history.
    That split was chosen after seeing the data, so it is a lead, not a result. A follow-up
    should say up front what it tests (for example, changes of equipment or venue, via
@@ -155,17 +155,17 @@ as 25-bit numbers: on PostgreSQL that query alone takes 1.0 s.
   Caixa sent.
 
 - **Locations exist only for the top tier.** The winning-municipalities list has no tier
-  in the source. It exists for every contest with a 15-hit winner (3,361 of 3,861, as of
-  contest 3861) and for none without, so the cube names it `tier_15_*`. That is an
+  in the source. It exists for every contest with a 15-hit winner (3,367 of 3,867, as of
+  contest 3867) and for none without, so the cube names it `tier_15_*`. That is an
   inference, not something the Caixa documents. Tiers 11 to 14 have no location data at
   all.
 - **Municipality winners don't always add up.** Their sum differs from
-  `tier_15_winner_qtty` in 79 contests (as of contest 3861), usually by a few units. The
+  `tier_15_winner_qtty` in 79 contests (as of contest 3867), usually by a few units. The
   largest gap is contest 2034: the source reports 103 winners, but its municipalities
   add up to 43. Both are kept as the source sent them.
 - **Some next-draw dates are wrong in the source.** `next_draw_dt` is kept as sent. Contest
   2581 (2022) gives a date in 2008, contest 845 one a week before its own draw and contest
-  3715 the day of its own draw. In 13 contests (as of contest 3861) it is not the date the
+  3715 the day of its own draw. In 13 contests (as of contest 3867) it is not the date the
   next contest was drawn on.
 - **The price of a bet is not in the API.** It comes from the `bet_prices` seed, built
   from official acts and Caixa announcements. For 2009, 2014 and 2015 the source gives
