@@ -144,8 +144,8 @@ table_year_head = ["Year", "Collected paid as prizes"]
 partial_note = """
 * Incomplete year, shown in the chart with a hollow marker:{% if first_year_partial %}
 {{ money_first_year }} starts at contest {{ first_contest }}, on {{ money_first_date }}, the first
-with money figures{% if last_year_partial %}, and{% endif %}{% endif %}{% if last_year_partial %}
-{{ last_year }} runs until {{ last_date }}{% endif %}.
+with money figures.{% endif %}{% if last_year_partial %}
+{{ last_year }} runs until {{ last_date }}.{% endif %}
 """
 value_title = "How much a bet returns"
 value_body = """

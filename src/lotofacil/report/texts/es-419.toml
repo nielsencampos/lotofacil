@@ -149,8 +149,8 @@ table_year_head = ["Año", "Recaudación pagada en premios"]
 partial_note = """
 * Año incompleto, marcado en la gráfica con un punto hueco:{% if first_year_partial %}
 {{ money_first_year }} empieza en el concurso {{ first_contest }}, del {{ money_first_date }}, el
-primero con montos de dinero{% if last_year_partial %}, y{% endif %}{% endif %}{% if last_year_partial %}
-{{ last_year }} llega hasta el {{ last_date }}{% endif %}.
+primero con montos de dinero.{% endif %}{% if last_year_partial %}
+{{ last_year }} llega hasta el {{ last_date }}.{% endif %}
 """
 value_title = "Cuánto devuelve una apuesta"
 value_body = """
