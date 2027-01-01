@@ -1575,7 +1575,7 @@ wheels = [
 
 [[package]]
 name = "lotofacil"
-version = "3.0.2"
+version = "3.0.3"
 source = { editable = "." }
 dependencies = [
     { name = "dbt-core" },
