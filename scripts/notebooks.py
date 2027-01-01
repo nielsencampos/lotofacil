@@ -76,6 +76,7 @@ contests_df = pandas.read_sql(
     select
         contest_nbr,
         draw_dt,
+        next_draw_dt,
         balls_sorted,
         tier_15_winner_qtty, tier_15_prize_amt,
         tier_14_winner_qtty, tier_14_prize_amt,
@@ -220,7 +221,8 @@ show(payout_df, maxBytes=maxBytes)
 report_text(t["money"]["body"])
 display(SVG(ctx["payout_svg"]))
 report_table(t["money"]["table_year_head"], ctx["payout_rows"])
-report_text(t["money"]["partial_note"])'''
+if money.partial_years:
+    report_text(t["money"]["partial_note"])'''
 
 VALUE = """\
 show(pandas.DataFrame([asdict(v) for v in money.value]), maxBytes=maxBytes)

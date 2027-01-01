@@ -36,6 +36,7 @@ def report_with(identical: int) -> dict[str, str]:
         Contest(
             number=i + 1,
             draw_date=start + timedelta(days=i),
+            next_draw_date=start + timedelta(days=i + 1),
             balls=tuple(sorted(rng.sample(range(1, 26), 15))),
             winners=dict.fromkeys(stats.TIERS, 1),
             prizes=dict.fromkeys(stats.TIERS, 10.0),

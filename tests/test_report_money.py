@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -14,11 +15,18 @@ NO_WINNERS = dict.fromkeys(stats.TIERS, 0)
 NO_PRIZES = dict.fromkeys(stats.TIERS, 0.0)
 
 
-def contest(number: int, day: date, collected: float, price: float, **winners: int) -> Contest:
+def contest(
+    number: int,
+    day: date,
+    collected: float,
+    price: float,
+    next_day: date | None = None,
+    **winners: int,
+) -> Contest:
     """A contest where each tier k in `winners` (as t15=...) had that many winners of R$ 10."""
     won = NO_WINNERS | {int(k[1:]): v for k, v in winners.items()}
     prizes = NO_PRIZES | {int(k[1:]): 10.0 for k in winners}
-    return Contest(number, day, tuple(range(1, 16)), won, prizes, collected, price)
+    return Contest(number, day, next_day, tuple(range(1, 16)), won, prizes, collected, price)
 
 
 CONTESTS = [
@@ -38,6 +46,20 @@ def test_partial_years_are_the_late_first_year_and_the_last_one():
 
 def test_first_year_is_complete_when_money_data_starts_with_it():
     assert money(CONTESTS[1:]).partial_years == [2011]
+
+
+@pytest.mark.parametrize(
+    ("next_draw", "partial"),
+    [
+        (date(2011, 12, 31), [2009, 2011]),
+        (date(2012, 1, 2), [2009]),  # the last draw of 2011 is already in the data
+        (date(2008, 2, 1), [2009, 2011]),  # the source sends some wrong dates
+        (None, [2009, 2011]),
+    ],
+)
+def test_the_last_year_is_complete_when_the_next_draw_is_in_another_year(next_draw, partial):
+    last = replace(CONTESTS[-1], next_draw_date=next_draw)
+    assert money([*CONTESTS[:-1], last]).partial_years == partial
 
 
 def test_value_per_bet_uses_the_winners_there_were():
