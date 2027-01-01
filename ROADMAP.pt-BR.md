@@ -180,6 +180,12 @@ como números de 25 bits: só com ela, o PostgreSQL já leva 1,0 s.
   então o primeiro concurso com o preço novo é o primeiro sorteado depois dela; a data de
   2009 é a que tem a fonte mais fraca. O número de apostas é estimado como
   `collected_amt / bet_price_amt`, em apostas simples equivalentes.
+- **O concurso 3780 tem metade dos prêmios fixos.** Os prêmios de 11, 12 e 13 acertos valem
+  2, 4 e 10 vezes o preço da aposta simples, mas, neste concurso da Independência
+  (15/09/2026), a fonte traz R$ 3,50, R$ 7,00 e R$ 17,50 em vez de R$ 7,00, R$ 14,00 e
+  R$ 35,00. O motivo não foi confirmado, então os valores ficam como vieram. Eles reduzem o
+  retorno médio de uma aposta ao preço atual no relatório: até o concurso 3867, ele é de
+  R$ 1,37 e seria de cerca de R$ 1,39 com os prêmios de sempre.
 - **A arrecadação começa no concurso 429.** Antes dele, o `collected_amt` (e as colunas do
   concurso especial e da reserva) vêm zerados na fonte, embora o prêmio de cada faixa
   esteja lá, então as seções de dinheiro do relatório começam ali.

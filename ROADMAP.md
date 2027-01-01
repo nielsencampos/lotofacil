@@ -172,6 +172,12 @@ as 25-bit numbers: on PostgreSQL that query alone takes 1.0 s.
   only a date, so the first contest at the new price is the first one drawn after it;
   the 2009 date has the weakest source. The number of bets is estimated as
   `collected_amt / bet_price_amt` in simple-bet equivalents.
+- **Contest 3780 has half of the fixed prizes.** The prizes for 11, 12 and 13 hits are 2, 4
+  and 10 times the price of a simple bet, but for this Independence draw (2026-09-15) the
+  source sends R$ 3.50, R$ 7.00 and R$ 17.50 instead of R$ 7.00, R$ 14.00 and R$ 35.00. The
+  reason is not confirmed, so the values are kept as sent. They lower the average return of a
+  bet at the current price in the report: as of contest 3867 it is R$ 1.37, and it would be
+  about R$ 1.39 with the usual prizes.
 - **Money collected starts at contest 429.** Before it, `collected_amt` (and the
   special-draw and reserve columns) are 0 in the source, while the prize per tier is filled
   in, so the report's money sections start there.
